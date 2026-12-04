@@ -1,0 +1,1 @@
+aiogram>=3.4,<4\nyt-dlp[default]\npython-dotenv>=1.0\n
