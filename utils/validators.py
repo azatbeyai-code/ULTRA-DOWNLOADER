@@ -9,11 +9,15 @@ ALLOWED_HOSTS = {
 def is_supported_public_url(value: str) -> bool:
     if not isinstance(value, str):
         return False
+
     try:
         parsed = urlparse(value.strip())
+
         if parsed.scheme not in ("http", "https"):
             return False
+
         host = (parsed.hostname or "").lower()
         return host in ALLOWED_HOSTS and bool(parsed.path and parsed.path != "/")
+
     except (ValueError, TypeError):
         return False
