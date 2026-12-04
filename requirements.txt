@@ -1,4 +1,0 @@
-aiogram>=3.13,<4
-yt-dlp
-python-dotenv
-pytest
