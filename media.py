@@ -24,8 +24,8 @@ class PreparedMedia:
 
 
 def safe_filename(value: str) -> str:
-    value = re.sub(r"[^\\w\\- ]+", "", value, flags=re.UNICODE).strip()
-    value = re.sub(r"\\s+", "_", value)
+    value = re.sub(r"[^\w -]+", "", value, flags=re.UNICODE).strip()
+    value = re.sub(r"\s+", "_", value)
     return value[:80] or "video"
 
 
