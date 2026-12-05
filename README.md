@@ -15,7 +15,7 @@ Telegram bot for publicly accessible videos from YouTube, YouTube Shorts, Instag
 5. Start: python bot.py
 
 ## FadeHost
-Set BOT_TOKEN (required), MAX_FILE_MB (default 49), MAX_CONCURRENT (default 2), and TEMP_DIR (default temp).
+Set BOT_TOKEN (required), MAX_FILE_MB (default 49), MAX_CONCURRENT (default 1), and TEMP_DIR (default temp).
 Start command: python bot.py (also defined in Procfile).
 
 ## Notes
