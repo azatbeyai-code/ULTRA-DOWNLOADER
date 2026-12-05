@@ -61,9 +61,9 @@ def is_abusive(text):
 def nick_page_text(uid, page):
     variants=states.get(uid,{}).get("nick_variants",[])
     start=page*25
-    title="✨ 50 ta kreativ nik" if (get_language(uid) or "ru")=="ru" else "✨ 50 creative nicknames"
-    lines="\\n".join(f"{i+1+start}. {html.escape(v)}" for i,v in enumerate(variants[start:start+25]))
-    return f"<b>{title} — {page+1}/2</b>\\n\\n<pre>{lines}</pre>\\n\\n{html.escape(ad_line(uid))}"
+    title="✨ 50 креативных ников" if (get_language(uid) or "ru")=="ru" else "✨ 50 creative nicknames"
+    lines="\n".join(f"{i+1+start}. {html.escape(v)}" for i,v in enumerate(variants[start:start+25]))
+    return f"<b>{title} — {page+1}/2</b>\n\n<pre>{lines}</pre>\n\n{html.escape(ad_line(uid))}"
 
 def nick_page_keyboard(page):
     buttons=[]
@@ -227,7 +227,7 @@ async def main():
         if lang:
             await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
         else:
-            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\\n"+TEXT["ru"]["choose"],reply_markup=lang_keyboard())
+            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+TEXT["ru"]["choose"],reply_markup=lang_keyboard())
 
     @dp.callback_query(F.data.startswith("lang:"))
     async def language(c:CallbackQuery):
@@ -270,14 +270,14 @@ async def main():
                     try:
                         await make_images_file([path],fmt,single)
                         named=branded_file(single)
-                        await c.message.answer_document(FSInputFile(named),caption=f"{tr(uid,'format_ready')} {index}/{len(paths)}\\n{ad_line(uid)}")
+                        await c.message.answer_document(FSInputFile(named),caption=f"{tr(uid,'format_ready')} {index}/{len(paths)}\n{ad_line(uid)}")
                     finally:
                         single.unlink(missing_ok=True)
                         if named: named.unlink(missing_ok=True)
             else:
                 await make_images_file(paths,fmt,out)
                 named=branded_file(out)
-                await c.message.answer_document(FSInputFile(named),caption=f"{tr(uid,'format_ready')}\\n{ad_line(uid)}")
+                await c.message.answer_document(FSInputFile(named),caption=f"{tr(uid,'format_ready')}\n{ad_line(uid)}")
         except Exception:
             log.exception("image conversion failed")
             await c.message.answer(tr(uid,"invalid"))
@@ -399,6 +399,8 @@ async def main():
             return
         if m.text==tr(uid,"back"):
             states.pop(uid,None); image_batches.pop(uid,None)
+            task=image_batch_tasks.pop(uid,None)
+            if task and not task.done(): task.cancel()
             await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid)); return
         state=states.get(uid,{})
         if uid==ADMIN_ID and state.get("action"):
@@ -446,7 +448,7 @@ async def main():
         if text==tr(uid,"admin") and uid==ADMIN_ID:
             await m.answer("🛠️ Admin panel",reply_markup=admin_keyboard(uid)); return
         if state.get("action")=="support_wait":
-            day=datetime.now().strftime("%Y-%m-%d")
+            day=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%Y-%m-%d")
             if m.photo:
                 if state.get("support_photos",0)>=3:
                     await m.answer("Максимум 3 фото в одном обращении." if (get_language(uid) or "ru")=="ru" else "Maximum 3 photos per request."); return
@@ -496,8 +498,8 @@ async def main():
             if not 10<=count<=10000:
                 await m.answer(tr(uid,"choose_count")); return
             content=state.get("text","")
-            signature="\\n"+ad_line(uid)
-            unit=content+"\\n"
+            signature="\n"+ad_line(uid)
+            unit=content+"\n"
             if len(unit.encode("utf-8"))*count > min(cfg.max_file_size_bytes,2_000_000):
                 await m.answer(tr(uid,"repeat_large")); states.pop(uid,None); return
             limit=3400-len(signature)
@@ -559,7 +561,7 @@ async def main():
                 msg=e.ru_message if (get_language(uid) or "ru")=="ru" else "Please send a valid, supported public video link."
                 await m.answer(msg); return
             work=TMP/f"u{uid}_{uuid.uuid4().hex[:8]}"; work.mkdir(exist_ok=True)
-            status=await m.answer("⏳ Downloading…")
+            status=await m.answer("⏳ Загрузка…" if (get_language(uid) or "ru")=="ru" else "⏳ Downloading…")
             try:
                 mode=state.get("action","video")
                 downloaded=await downloader.download(url,platform,work,lambda p: status.edit_text(f"📥 {p}%"),mode=mode)
