@@ -324,8 +324,15 @@ async def main():
 
     @dp.callback_query(F.data=="support:write")
     async def support_start(c:CallbackQuery):
-        states[c.from_user.id]={"action":"support_wait"}
-        await c.message.answer(tr(c.from_user.id,"support_wait"),reply_markup=back_keyboard(c.from_user.id))
+        uid=c.from_user.id
+        day=datetime.now().strftime("%Y-%m-%d")
+        usage=support_usage(uid,day)
+        if usage["requests"]>=3:
+            msg="На сегодня лимит обращений исчерпан (3 в день)." if (get_language(uid) or "ru")=="ru" else "You have reached today's limit of 3 support requests."
+            await c.answer(msg,show_alert=True); return
+        add_support_request(uid,day)
+        states[uid]={"action":"support_wait","support_photos":0,"support_videos":0}
+        await c.message.answer(tr(uid,"support_wait"),reply_markup=back_keyboard(uid))
         await c.answer()
 
     @dp.callback_query(F.data.startswith("adm:"))
@@ -422,12 +429,22 @@ async def main():
         if text==tr(uid,"admin") and uid==ADMIN_ID:
             await m.answer("🛠️ Admin panel",reply_markup=admin_keyboard(uid)); return
         if state.get("action")=="support_wait":
+            day=datetime.now().strftime("%Y-%m-%d")
+            if m.photo:
+                if state.get("support_photos",0)>=3:
+                    await m.answer("Максимум 3 фото в одном обращении." if (get_language(uid) or "ru")=="ru" else "Maximum 3 photos per request."); return
+                state["support_photos"]=state.get("support_photos",0)+1
+                add_support_media(uid,day,"photos")
+            if m.video:
+                if state.get("support_videos",0)>=3:
+                    await m.answer("Максимум 3 видео в одном обращении." if (get_language(uid) or "ru")=="ru" else "Maximum 3 videos per request."); return
+                state["support_videos"]=state.get("support_videos",0)+1
+                add_support_media(uid,day,"videos")
             try:
                 who=f"📩 Support message\nUser: {m.from_user.full_name}\nID: {uid}\nUsername: @{m.from_user.username or '—'}"
                 await bot.send_message(ADMIN_ID,who)
                 await bot.copy_message(ADMIN_ID,m.chat.id,m.message_id)
-                states.pop(uid,None)
-                await m.answer(tr(uid,"support_sent"),reply_markup=main_keyboard(uid))
+                await m.answer(tr(uid,"support_sent"),reply_markup=back_keyboard(uid))
             except TelegramAPIError:
                 log.exception("support delivery failed")
                 await m.answer(tr(uid,"invalid"))
