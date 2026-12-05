@@ -293,17 +293,6 @@ async def main():
         await c.message.answer(tr(uid,"choose_format"),reply_markup=fmt_keyboard())
         await c.answer()
 
-    @dp.callback_query(F.data=="images:done")
-    async def images_done(c:CallbackQuery):
-        uid=c.from_user.id; paths=image_batches.get(uid,[])
-        if not paths: await c.answer(tr(uid,"invalid"),show_alert=True); return
-        if len(paths)==1:
-            states.setdefault(uid,{})["image_mode"]="separate"
-            await c.message.answer(tr(uid,"choose_format"),reply_markup=fmt_keyboard())
-        else:
-            await c.message.answer(tr(uid,"choose_image_mode"),reply_markup=image_mode_keyboard(uid))
-        await c.answer()
-
     @dp.callback_query(F.data=="support:write")
     async def support_start(c:CallbackQuery):
         uid=c.from_user.id
