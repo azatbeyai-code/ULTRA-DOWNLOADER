@@ -64,10 +64,10 @@ def branded_file(path):
 def is_abusive(text):
     value=(text or "").lower()
     import re
-    value=re.sub(r"[\\W_]+","",value,flags=re.UNICODE)
+    value=re.sub(r"[\W_]+","",value,flags=re.UNICODE)
     terms=("сука","бляд","бля","хуй","пизд","еба","ебл","мудак","долбоеб","нахуй","гандон","мразь",
            "fuck","bitch","shit","asshole","motherfucker","cunt","dickhead",
-           "котак","котек","ахмак","хароми","сик","жин","пахас","далбайоб")
+           "котак","котек","ахмак","хароми","пахас","далбайоб")
     return any(term in value for term in terms)
 
 def nick_page_text(uid, page):
