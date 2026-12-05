@@ -480,11 +480,36 @@ async def main():
             await m.answer(nick_page_text(uid,0),parse_mode="HTML",reply_markup=nick_page_keyboard(0))
             return
         if state.get("action")=="repeat_wait" and m.text:
-            states[uid]={"action":"repeat_count","text":m.text}
-            await m.answer(tr(uid,"choose_count"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-              [InlineKeyboardButton(text="1 000",callback_data="repeat:1000"),InlineKeyboardButton(text="10 000",callback_data="repeat:10000")],
-              [InlineKeyboardButton(text="100 000",callback_data="repeat:100000")]
-            ])); return
+            states[uid]={"action":"repeat_count_input","text":m.text}
+            await m.answer(tr(uid,"choose_count"),reply_markup=back_keyboard(uid)); return
+        if state.get("action")=="repeat_count_input" and m.text:
+            try: count=int(m.text.strip())
+            except ValueError:
+                await m.answer(tr(uid,"choose_count")); return
+            if not 10<=count<=10000:
+                await m.answer(tr(uid,"choose_count")); return
+            content=state.get("text","")
+            signature="\\n"+ad_line(uid)
+            unit=content+"\\n"
+            if len(unit.encode("utf-8"))*count > min(cfg.max_file_size_bytes,2_000_000):
+                await m.answer(tr(uid,"repeat_large")); states.pop(uid,None); return
+            limit=3400-len(signature)
+            chunk=""
+            for _ in range(count):
+                part=unit
+                while part:
+                    room=limit-len(chunk)
+                    if room<=0:
+                        await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
+                        await asyncio.sleep(1.05); chunk=""; room=limit
+                    take=min(room,len(part)); chunk+=part[:take]; part=part[take:]
+                    if len(chunk)>=limit:
+                        await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
+                        await asyncio.sleep(1.05); chunk=""
+            if chunk:
+                await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
+            await m.answer(tr(uid,"repeat_done"),reply_markup=main_keyboard(uid))
+            states.pop(uid,None); return
         if state.get("action")=="images" and m.photo:
             if len(image_batches.setdefault(uid,[]))>=10:
                 await m.answer(tr(uid,"image_limit")); return
