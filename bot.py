@@ -30,7 +30,7 @@ from utils.validators import extract_and_validate_url, URLValidationError
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
 log=logging.getLogger("ultra")
 ADMIN_ID=8501495238
-BRAND_LINE="✨ Скачивай легко — наслаждайся без границ!\n— Juklep24 bot"
+BRAND_LINE="@juklep24_bot — качественный сервис!"
 ACTIVE_MINUTES=10
 TMP=Path("temp")
 TMP.mkdir(exist_ok=True)
@@ -38,14 +38,14 @@ states={}
 image_batches={}
 TEXT={
 "ru":{
-"choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
+"choose":"🌐 Выберите язык / Choose language","welcome":"Ассаляму алейкум ва рахматуллахи ва баракатух!\nДобро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
 "convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
-"send_link":"Отправьте ссылку YouTube, Instagram или TikTok.","nick_prompt":"Отправьте имя или слово для создания 20 красивых ников с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
+"send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово для создания 50 оригинальных ников на двух страницах с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
-"choose_count":"Сколько раз повторить текст?","repeat_done":"Готово! Текст отправлен сообщениями.",
-"help_text":"Напишите сообщение для службы поддержки — оно будет отправлено администратору.", "support_btn":"✉️ Написать в поддержку", "support_wait":"Напишите сообщение, которое хотите отправить администратору.", "support_sent":"✅ Сообщение отправлено в поддержку.", "repeat_large":"⚠️ Слишком большой текст. Отправьте более короткий текст или выберите меньше повторений.","blocked":"⛔ Доступ к боту ограничен администратором.",
+"choose_count":"Введите количество повторений числом от 10 до 10 000.","repeat_done":"Готово! Текст отправлен сообщениями.",
+"help_text":"Правила поддержки: до 3 обращений в день. В каждом обращении до 3 фото и 3 видео. Первое оскорбление — предупреждение, повторное — блокировка. Нажмите кнопку ниже, чтобы написать администратору.", "support_btn":"✉️ Написать в поддержку", "support_wait":"Отправьте сообщение или медиа администратору. До 3 фото и 3 видео; нажмите «Назад», когда закончите.", "support_sent":"✅ Сообщение отправлено в поддержку.", "repeat_large":"⚠️ Слишком большой текст. Отправьте более короткий текст или выберите меньше повторений.","blocked":"⛔ Доступ к боту ограничен администратором.",
 "sub":"Для использования бота подпишитесь на все каналы ниже, затем нажмите «Проверить подписку».",
 "check":"🔄 Проверить подписку","not_sub":"Вы ещё не подписались на все обязательные каналы.",
 "users":"👥 Пользователи","subadmin":"📢 Обязательная подписка","broadcast":"📨 Рассылка всем",
@@ -60,14 +60,14 @@ TEXT={
 "image_limit":"Можно отправить максимум 10 изображений.","format_ready":"Файл готов:"
 },
 "en":{
-"choose":"🌐 Choose language / Выберите язык","welcome":"Welcome to my bot Juklep24! Choose a service:", "admin":"🛠️ Admin panel",
+"choose":"🌐 Choose language / Выберите язык","welcome":"Assalamu alaikum wa rahmatullahi wa barakatuh!\nWelcome to my bot Juklep24! Choose a service:", "admin":"🛠️ Admin panel",
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
 "convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","admin":"🛠️ Admin panel","back":"⬅️ Back",
-"send_link":"Send a YouTube, Instagram or TikTok link.","nick_prompt":"Send a name or word and I will create 20 stylish nicknames with symbols and emojis.","send_bg":"Send an image to remove its background.",
+"send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word and I will create 50 creative nicknames across two pages with symbols and emojis.","send_bg":"Send an image to remove its background.",
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
-"choose_count":"How many times should it be repeated?","repeat_done":"Done! Your text has been sent in chat messages.",
-"help_text":"Send a message to support and it will be delivered to the administrator.", "support_btn":"✉️ Write to support", "support_wait":"Write the message you want to send to the administrator.", "support_sent":"✅ Your message was sent to support.", "repeat_large":"⚠️ The text is too large. Use shorter text or choose fewer repetitions.","blocked":"⛔ Your access to this bot has been restricted.",
+"choose_count":"Enter the number of repetitions (10–10,000).","repeat_done":"Done! Your text has been sent in chat messages.",
+"help_text":"Support rules: up to 3 requests per day, with up to 3 photos and 3 videos per request. First abuse gets a warning; repeated abuse results in a block. Tap below to contact the administrator.", "support_btn":"✉️ Write to support", "support_wait":"Send your message or media to the administrator. Up to 3 photos and 3 videos; tap Back when finished.", "support_sent":"✅ Your message was sent to support.", "repeat_large":"⚠️ The text is too large. Use shorter text or choose fewer repetitions.","blocked":"⛔ Your access to this bot has been restricted.",
 "sub":"Join all channels below, then tap Check subscription.","check":"🔄 Check subscription",
 "not_sub":"You have not joined all required channels yet.","users":"👥 Users","subadmin":"📢 Mandatory subscription",
 "broadcast":"📨 Broadcast to all","blacklist":"🚫 Blacklist",
