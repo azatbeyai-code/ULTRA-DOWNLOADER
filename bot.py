@@ -70,8 +70,14 @@ async def handle_video_link(
             url=url, platform=platform, user_dir=work_dir, on_progress=progress
         )
         await safe_edit(status, "⚙️ Обработка видео…")
+        async def audio_stage() -> None:
+            await safe_edit(status, "🎵 Подготовка MP3…")
+
         prepared = await prepare_mp4_and_mp3(
-            downloaded.video_path, work_dir, downloaded.title
+            downloaded.video_path,
+            work_dir,
+            downloaded.title,
+            on_audio_start=audio_stage,
         )
 
         files = [prepared.mp4_path]
@@ -96,7 +102,6 @@ async def handle_video_link(
                 supports_streaming=True,
             )
             if prepared.mp3_path:
-                await safe_edit(status, "🎵 Подготовка MP3…")
                 await message.answer_audio(
                     audio=FSInputFile(prepared.mp3_path),
                     title=prepared.safe_title,
