@@ -29,7 +29,7 @@ from storage import (
     init_db, touch_user, set_language, get_language, get_setting, set_setting, is_blocked, add_block,
     remove_block, blocked_users, user_stats, all_user_ids, add_channel,
     remove_channel, get_channels, force_sub_enabled, set_force_sub,
-    support_usage, add_support_request, add_support_media, add_moderation_warning,
+    add_moderation_warning,
     store_qr_file
 )
 from utils.validators import extract_and_validate_url, URLValidationError
