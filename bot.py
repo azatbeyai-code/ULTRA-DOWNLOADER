@@ -44,7 +44,7 @@ TEXT={
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
 "choose_count":"Сколько раз повторить текст?","repeat_done":"Готово! Повторённый текст прикреплён файлом.",
-"help_text":"По вопросам и предложениям напишите администратору:","blocked":"⛔ Доступ к боту ограничен администратором.",
+"help_text":"По вопросам и предложениям напишите администратору. Telegram ID: 8501495238","blocked":"⛔ Доступ к боту ограничен администратором.",
 "sub":"Для использования бота подпишитесь на все каналы ниже, затем нажмите «Проверить подписку».",
 "check":"🔄 Проверить подписку","not_sub":"Вы ещё не подписались на все обязательные каналы.",
 "users":"👥 Пользователи","subadmin":"📢 Обязательная подписка","broadcast":"📨 Рассылка всем",
@@ -66,7 +66,7 @@ TEXT={
 "send_images":"Send 1 to 10 images. When finished, tap Done.","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
 "choose_count":"How many times should it be repeated?","repeat_done":"Done! The repeated text is attached as a file.",
-"help_text":"For help or suggestions, contact the administrator:","blocked":"⛔ Your access to this bot has been restricted.",
+"help_text":"For help or suggestions, contact the administrator. Telegram ID: 8501495238","blocked":"⛔ Your access to this bot has been restricted.",
 "sub":"Join all channels below, then tap Check subscription.","check":"🔄 Check subscription",
 "not_sub":"You have not joined all required channels yet.","users":"👥 Users","subadmin":"📢 Mandatory subscription",
 "broadcast":"📨 Broadcast to all","blacklist":"🚫 Blacklist",
@@ -328,9 +328,7 @@ async def main():
             states[uid]={"action":"repeat_wait"}
             await m.answer(tr(uid,"send_text"),reply_markup=back_keyboard(uid)); return
         if text==tr(uid,"help"):
-            await m.answer(tr(uid,"help_text"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
-                InlineKeyboardButton(text="💬 Contact admin",url="tg://user?id=8501495238")
-            ]])); return
+            await m.answer(tr(uid,"help_text")); return
         if text==tr(uid,"admin") and uid==ADMIN_ID:
             await m.answer("🛠️ Admin panel",reply_markup=admin_keyboard(uid)); return
         if state.get("action")=="repeat_wait" and m.text:
