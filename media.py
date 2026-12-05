@@ -3,6 +3,7 @@ import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Awaitable, Callable
 
 
 class MediaProcessingError(Exception):
@@ -44,7 +45,10 @@ async def has_audio(path: Path) -> bool:
 
 
 async def prepare_mp4_and_mp3(
-    source_path: Path, work_dir: Path, raw_title: str
+    source_path: Path,
+    work_dir: Path,
+    raw_title: str,
+    on_audio_start: Callable[[], Awaitable[None]] | None = None,
 ) -> PreparedMedia:
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         raise MediaProcessingError(
@@ -52,7 +56,7 @@ async def prepare_mp4_and_mp3(
         )
 
     title = safe_filename(raw_title)
-    mp4_path = work_dir / f"{title}.mp4"
+    mp4_path = work_dir / f"processed_{title}.mp4"
     mp3_path = work_dir / f"{title}.mp3"
 
     code, _ = await run_command(
@@ -68,6 +72,8 @@ async def prepare_mp4_and_mp3(
 
     audio_present = await has_audio(mp4_path)
     if audio_present:
+        if on_audio_start is not None:
+            await on_audio_start()
         code, _ = await run_command(
             "ffmpeg", "-y", "-i", str(mp4_path), "-vn",
             "-codec:a", "libmp3lame", "-q:a", "2", str(mp3_path)
