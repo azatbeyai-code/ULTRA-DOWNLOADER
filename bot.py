@@ -92,7 +92,7 @@ TEXT={
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
 "choose_count":"Введите количество повторений от 10 до 10.000.","repeat_done":"Готово! Повторённый текст подготовлен для копирования.",
-"help_text":"🆘 Поддержка Juklep24\nОпишите проблему одним сообщением. Можно приложить до 3 фото и 3 видео. Нажмите кнопку отправки, когда всё будет готово. Первое оскорбление — предупреждение, повторное — блокировка.", "support_btn":"✉️ Написать в поддержку", "support_wait":"Напишите сообщение и/или прикрепите до 3 фото и 3 видео. Когда закончите, нажмите «Отправить обращение».", "support_sent":"✅ Обращение отправлено. Спасибо!", "repeat_large":"⚠️ Слишком большой текст. Отправьте более короткий текст или выберите меньше повторений.","blocked":"⛔ Доступ к боту ограничен администратором.",
+"help_text":"🆘 Поддержка Juklep24\nОпишите проблему одним сообщением. Можно прикрепить любое количество фото и видео. Нажмите кнопку отправки, когда всё будет готово. Первое оскорбление — предупреждение, повторное — блокировка.", "support_btn":"✉️ Написать в поддержку", "support_wait":"Напишите сообщение и прикрепите любое количество фото и видео. Когда закончите, нажмите «Отправить обращение».", "support_sent":"✅ Обращение отправлено. Спасибо!", "repeat_large":"⚠️ Слишком большой текст. Отправьте более короткий текст или выберите меньше повторений.","blocked":"⛔ Доступ к боту ограничен администратором.",
 "sub":"Для использования бота подпишитесь на все каналы ниже, затем нажмите «Проверить подписку».",
 "check":"🔄 Проверить подписку","not_sub":"Вы ещё не подписались на все обязательные каналы.","support_submit":"📨 Отправить обращение","support_empty":"Сначала напишите сообщение или прикрепите фото/видео.",
 "users":"👥 Пользователи","subadmin":"📢 Обязательная подписка","broadcast":"📨 Рассылка всем",
@@ -115,7 +115,7 @@ TEXT={
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
 "choose_count":"Enter the number of repetitions (10–10,000).","repeat_done":"Done! Your repeated text is ready to copy.",
-"help_text":"🆘 Juklep24 Support\nDescribe the issue in one message. You can attach up to 3 photos and 3 videos. Tap Send request when everything is ready. First abuse gets a warning; repeated abuse results in a block.", "support_btn":"✉️ Contact support", "support_wait":"Write your message and/or attach up to 3 photos and 3 videos. When ready, tap Send request.", "support_sent":"✅ Your request has been sent. Thank you!", "repeat_large":"⚠️ The text is too large. Use shorter text or choose fewer repetitions.","blocked":"⛔ Your access to this bot has been restricted.",
+"help_text":"🆘 Juklep24 Support\nDescribe the issue in one message. You can attach any number of photos and videos. Tap Send request when everything is ready. First abuse gets a warning; repeated abuse results in a block.", "support_btn":"✉️ Contact support", "support_wait":"Write your message and attach any number of photos and videos. When ready, tap Send request.", "support_sent":"✅ Your request has been sent. Thank you!", "repeat_large":"⚠️ The text is too large. Use shorter text or choose fewer repetitions.","blocked":"⛔ Your access to this bot has been restricted.",
 "sub":"Join all channels below, then tap Check subscription.","check":"🔄 Check subscription",
 "not_sub":"You have not joined all required channels yet.","support_submit":"📨 Send request","support_empty":"Write a message or attach a photo/video first.","users":"👥 Users","subadmin":"📢 Mandatory subscription",
 "broadcast":"📨 Broadcast to all","blacklist":"🚫 Blacklist",
@@ -148,8 +148,8 @@ TEXT["uz"] = {
 "choose_image_mode":"Rasmlarni qanday tayyorlaymiz?","separate":"Alohida fayllar","together":"Bitta faylga birlashtirish",
 "done":"✅ Tayyor","choose_format":"Natija formatini tanlang:","send_text":"Takrorlanishi kerak bo‘lgan matnni yuboring.",
 "choose_count":"Takrorlash sonini 10 dan 10 000 gacha kiriting.","repeat_done":"Tayyor! Matn nusxalash uchun tayyorlandi.",
-"help_text":"🆘 Juklep24 yordam xizmati\nMuammoingizni yozing. Bitta murojaatga 3 tagacha rasm va 3 tagacha video biriktirishingiz mumkin. Hammasini yuborgach, «Murojaatni yuborish» tugmasini bosing. Haqorat uchun avval ogohlantirish beriladi, takrorlansa bloklanadi.",
-"support_btn":"✉️ Yordamga yozish","support_wait":"Xabaringizni yozing va/yoki 3 tagacha rasm hamda 3 tagacha video biriktiring. Tayyor bo‘lgach, «Murojaatni yuborish» tugmasini bosing.",
+"help_text":"🆘 Juklep24 yordam xizmati\nMuammoingizni yozing. Bitta murojaatga istalgancha rasm va video biriktirishingiz mumkin. Hammasini yuborgach, «Murojaatni yuborish» tugmasini bosing. Haqorat uchun avval ogohlantirish beriladi, takrorlansa bloklanadi.",
+"support_btn":"✉️ Yordamga yozish","support_wait":"Xabaringizni yozing va istalgancha rasm hamda video biriktiring. Tayyor bo‘lgach, «Murojaatni yuborish» tugmasini bosing.",
 "support_sent":"✅ Murojaatingiz yuborildi. Rahmat!","support_submit":"📨 Murojaatni yuborish","support_empty":"Avval xabar yozing yoki rasm/video biriktiring.",
 "repeat_large":"⚠️ Matn juda katta. Qisqaroq matn yoki kamroq takrorlash sonini tanlang.",
 "blocked":"⛔ Botdan foydalanishingiz administrator tomonidan cheklangan.",
@@ -440,21 +440,30 @@ async def main():
             if not media:
                 await bot.send_message(support_chat_id,header,parse_mode="HTML")
             else:
-                items=[]
-                for index,item in enumerate(media):
-                    caption=header if index==0 else None
-                    if item["kind"]=="photo":
-                        items.append(InputMediaPhoto(media=item["file_id"],caption=caption,parse_mode="HTML" if caption else None))
-                    else:
-                        items.append(InputMediaVideo(media=item["file_id"],caption=caption,parse_mode="HTML" if caption else None))
-                if len(items)==1:
+                if len(media)==1:
                     item=media[0]
                     if item["kind"]=="photo":
                         await bot.send_photo(support_chat_id,item["file_id"],caption=header,parse_mode="HTML")
                     else:
                         await bot.send_video(support_chat_id,item["file_id"],caption=header,parse_mode="HTML")
                 else:
-                    await bot.send_media_group(support_chat_id,items)
+                    for offset in range(0,len(media),10):
+                        batch=media[offset:offset+10]
+                        items=[]
+                        for index,item in enumerate(batch):
+                            caption=header if offset==0 and index==0 else None
+                            if item["kind"]=="photo":
+                                items.append(InputMediaPhoto(media=item["file_id"],caption=caption,parse_mode="HTML" if caption else None))
+                            else:
+                                items.append(InputMediaVideo(media=item["file_id"],caption=caption,parse_mode="HTML" if caption else None))
+                        if len(items)==1:
+                            item=batch[0]
+                            if item["kind"]=="photo":
+                                await bot.send_photo(support_chat_id,item["file_id"],caption=header if offset==0 else None,parse_mode="HTML" if offset==0 else None)
+                            else:
+                                await bot.send_video(support_chat_id,item["file_id"],caption=header if offset==0 else None,parse_mode="HTML" if offset==0 else None)
+                        else:
+                            await bot.send_media_group(support_chat_id,items)
             states.pop(uid,None)
             await c.message.answer(tr(uid,"support_sent"),reply_markup=back_keyboard(uid))
         except TelegramAPIError:
@@ -683,14 +692,10 @@ async def main():
             is_photo=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
             is_video=bool(m.video) or bool(m.document and (m.document.mime_type or "").startswith("video/"))
             if is_photo:
-                if state.get("support_photos",0)>=3:
-                    await m.answer({"uz":"Bitta murojaatga ko‘pi bilan 3 ta rasm qo‘shish mumkin.","ru":"Максимум 3 фото в одном обращении.","en":"Maximum 3 photos per request."}.get(get_language(uid) or "ru")); return
                 state["support_photos"]=state.get("support_photos",0)+1
                 file_id=m.photo[-1].file_id if m.photo else m.document.file_id
                 state.setdefault("support_media",[]).append({"kind":"photo","file_id":file_id})
             elif is_video:
-                if state.get("support_videos",0)>=3:
-                    await m.answer({"uz":"Bitta murojaatga ko‘pi bilan 3 ta video qo‘shish mumkin.","ru":"Максимум 3 видео в одном обращении.","en":"Maximum 3 videos per request."}.get(get_language(uid) or "ru")); return
                 state["support_videos"]=state.get("support_videos",0)+1
                 file_id=m.video.file_id if m.video else m.document.file_id
                 state.setdefault("support_media",[]).append({"kind":"video","file_id":file_id})
