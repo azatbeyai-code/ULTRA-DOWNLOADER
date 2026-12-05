@@ -20,7 +20,7 @@ class Config:
         if not token:
             raise RuntimeError("BOT_TOKEN environment variable is required")
         max_file_mb = int(os.getenv("MAX_FILE_MB", "49"))
-        max_concurrent = int(os.getenv("MAX_CONCURRENT", "2"))
+        max_concurrent = int(os.getenv("MAX_CONCURRENT", "1"))
         if not 1 <= max_file_mb <= 49:
             raise RuntimeError("MAX_FILE_MB must be between 1 and 49")
         if not 1 <= max_concurrent <= 5:
