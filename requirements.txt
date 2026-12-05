@@ -4,4 +4,6 @@ python-dotenv>=1.0,<2
 Pillow>=10.4,<12
 python-docx>=1.1,<2
 rembg[cpu]>=2.0.67,<3
-pytest>=8.0,<9\nqrcode[pil]>=8.0,<9\naiohttp>=3.10,<4\n
+pytest>=8.0,<9
+qrcode[pil]>=8.0,<9
+aiohttp>=3.10,<4
