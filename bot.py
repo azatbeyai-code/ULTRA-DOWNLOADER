@@ -1,154 +1,391 @@
 import asyncio
+import io
 import logging
+import os
 import shutil
+import time
 import uuid
+import zipfile
 from pathlib import Path
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.exceptions import TelegramAPIError
 from aiogram.filters import CommandStart
-from aiogram.types import FSInputFile, Message
+from aiogram.types import (
+    Message, CallbackQuery, FSInputFile, InlineKeyboardMarkup,
+    InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
+)
+from PIL import Image, ImageOps
 
 from config import Config
 from downloader import DownloadError, VideoDownloader
 from media import MediaProcessingError, prepare_mp4_and_mp3
-from utils.validators import URLValidationError, extract_and_validate_url
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+from storage import (
+    init_db, touch_user, set_language, get_language, is_blocked, add_block,
+    remove_block, blocked_users, user_stats, all_user_ids, add_channel,
+    remove_channel, get_channels, force_sub_enabled, set_force_sub
 )
-logger = logging.getLogger(__name__)
+from utils.validators import extract_and_validate_url, URLValidationError
 
-START_MESSAGE = (
-    "Привет! 👋\n\n"
-    "Я — ULTRA DOWNLOADER.\n\n"
-    "Отправь ссылку на видео из YouTube, Instagram или TikTok.\n\n"
-    "Я подготовлю для тебя:\n"
-    "🎬 Видео в формате MP4\n"
-    "🎵 Аудио в формате MP3\n\n"
-    "Просто отправь ссылку!"
-)
-MEDIA_CAPTION = (
-    "@Juklep24_bot\n\n"
-    "✨ Скачивай легко — наслаждайся без границ!"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
+log=logging.getLogger("ultra")
+ADMIN_ID=8501495238
+ACTIVE_MINUTES=10
+TMP=Path("temp")
+TMP.mkdir(exist_ok=True)
+states={}
+image_batches={}
+TEXT={
+"ru":{
+"choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в ULTRA DOWNLOADER! Выберите нужную функцию:",
+"video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
+"convert":"📄 Фото в файл","help":"🆘 Помощь","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
+"send_link":"Отправьте ссылку YouTube, Instagram или TikTok.","send_bg":"Отправьте изображение для удаления фона.",
+"send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».",
+"done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
+"choose_count":"Сколько раз повторить текст?","repeat_done":"Готово! Повторённый текст прикреплён файлом.",
+"help_text":"По вопросам и предложениям напишите администратору:","blocked":"⛔ Доступ к боту ограничен администратором.",
+"sub":"Для использования бота подпишитесь на все каналы ниже, затем нажмите «Проверить подписку».",
+"check":"🔄 Проверить подписку","not_sub":"Вы ещё не подписались на все обязательные каналы.",
+"users":"👥 Пользователи","subadmin":"📢 Обязательная подписка","broadcast":"📨 Рассылка всем",
+"blacklist":"🚫 Чёрный список","stats":"Всего пользователей: {total}\nАктивны за 10 минут: {active}\n\nПоследние пользователи:\n{list}",
+"sub_status":"Обязательная подписка: {status}\nКаналы: {channels}","on":"Включена","off":"Выключена",
+"add_channel":"➕ Добавить канал","remove_channel":"➖ Удалить канал","toggle":"🔁 Вкл./выкл. подписку",
+"add_block":"➕ Заблокировать ID","remove_block":"➖ Разблокировать ID","list_block":"📋 Список заблокированных",
+"broadcast_prompt":"Отправьте сообщение (текст, фото или видео) для рассылки всем пользователям.",
+"channel_prompt":"Отправьте @username или ID канала. Бот должен быть администратором канала.",
+"id_prompt":"Отправьте числовой Telegram ID пользователя.","sent":"Готово. Успешно: {ok}, ошибки: {bad}.",
+"saved":"Сохранено.","removed":"Удалено.","invalid":"Не удалось обработать запрос. Проверьте данные и попробуйте снова.",
+"image_limit":"Можно отправить максимум 10 изображений.","format_ready":"Файл готов:"
+},
+"en":{
+"choose":"🌐 Choose language / Выберите язык","welcome":"Welcome to ULTRA DOWNLOADER! Choose a service:",
+"video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
+"convert":"📄 Images to file","help":"🆘 Help","admin":"🛠️ Admin panel","back":"⬅️ Back",
+"send_link":"Send a YouTube, Instagram or TikTok link.","send_bg":"Send an image to remove its background.",
+"send_images":"Send 1 to 10 images. When finished, tap Done.","done":"✅ Done",
+"choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
+"choose_count":"How many times should it be repeated?","repeat_done":"Done! The repeated text is attached as a file.",
+"help_text":"For help or suggestions, contact the administrator:","blocked":"⛔ Your access to this bot has been restricted.",
+"sub":"Join all channels below, then tap Check subscription.","check":"🔄 Check subscription",
+"not_sub":"You have not joined all required channels yet.","users":"👥 Users","subadmin":"📢 Mandatory subscription",
+"broadcast":"📨 Broadcast to all","blacklist":"🚫 Blacklist",
+"stats":"Total users: {total}\nActive in last 10 minutes: {active}\n\nRecent users:\n{list}",
+"sub_status":"Mandatory subscription: {status}\nChannels: {channels}","on":"On","off":"Off",
+"add_channel":"➕ Add channel","remove_channel":"➖ Remove channel","toggle":"🔁 Toggle subscription",
+"add_block":"➕ Block user ID","remove_block":"➖ Unblock user ID","list_block":"📋 Blocked users",
+"broadcast_prompt":"Send the message (text, photo or video) to broadcast to all users.",
+"channel_prompt":"Send channel @username or ID. The bot must be an administrator there.",
+"id_prompt":"Send the user's numeric Telegram ID.","sent":"Done. Success: {ok}, failed: {bad}.",
+"saved":"Saved.","removed":"Removed.","invalid":"Could not process that request. Check the details and try again.",
+"image_limit":"You can send up to 10 images.","format_ready":"File ready:"
+}}
+def tr(uid,key,**kwargs):
+    lang=get_language(uid) or "ru"
+    return TEXT[lang].get(key,key).format(**kwargs)
 
+def main_keyboard(uid):
+    rows=[
+      [KeyboardButton(text=tr(uid,"video")),KeyboardButton(text=tr(uid,"audio"))],
+      [KeyboardButton(text=tr(uid,"bg")),KeyboardButton(text=tr(uid,"repeat"))],
+      [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"help"))]
+    ]
+    if uid==ADMIN_ID: rows.append([KeyboardButton(text=tr(uid,"admin"))])
+    return ReplyKeyboardMarkup(keyboard=rows,resize_keyboard=True)
 
-def cleanup_dir(path: Path) -> None:
-    shutil.rmtree(path, ignore_errors=True)
+def back_keyboard(uid):
+    return ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=tr(uid,"back"))]],resize_keyboard=True)
 
+def lang_keyboard():
+    return InlineKeyboardMarkup(inline_keyboard=[[
+      InlineKeyboardButton(text="🇷🇺 Русский",callback_data="lang:ru"),
+      InlineKeyboardButton(text="🇬🇧 English",callback_data="lang:en")
+    ]])
 
-async def safe_edit(message: Message, text: str) -> None:
-    try:
-        await message.edit_text(text)
-    except TelegramAPIError:
-        pass
+def fmt_keyboard():
+    return InlineKeyboardMarkup(inline_keyboard=[
+      [InlineKeyboardButton(text=x,callback_data=f"fmt:{x}") for x in ("PDF","DOCX","ZIP")],
+      [InlineKeyboardButton(text=x,callback_data=f"fmt:{x}") for x in ("JPG","PNG")]
+    ])
+def admin_keyboard(uid):
+    return InlineKeyboardMarkup(inline_keyboard=[
+      [InlineKeyboardButton(text=tr(uid,"users"),callback_data="adm:users")],
+      [InlineKeyboardButton(text=tr(uid,"subadmin"),callback_data="adm:sub")],
+      [InlineKeyboardButton(text=tr(uid,"broadcast"),callback_data="adm:broadcast")],
+      [InlineKeyboardButton(text=tr(uid,"blacklist"),callback_data="adm:black")]
+    ])
+def admin_back(uid):
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=tr(uid,"back"),callback_data="adm:home")]])
 
-
-async def handle_video_link(
-    message: Message, config: Config, downloader: VideoDownloader
-) -> None:
-    raw_text = message.text or message.caption or ""
-    try:
-        url, platform = extract_and_validate_url(raw_text)
-    except URLValidationError as exc:
-        await message.answer(exc.ru_message)
-        return
-
-    user_id = message.from_user.id if message.from_user else 0
-    config.temp_dir.mkdir(parents=True, exist_ok=True)
-    work_dir = config.temp_dir / f"user_{user_id}_{uuid.uuid4().hex[:10]}"
-    work_dir.mkdir(parents=True, exist_ok=True)
-    status = await message.answer("⏳ Скачивание началось…")
-
-    async def progress(percent: int) -> None:
-        await safe_edit(status, f"📥 Загрузка: {percent}%")
-
-    try:
-        downloaded = await downloader.download(
-            url=url, platform=platform, user_dir=work_dir, on_progress=progress
-        )
-        await safe_edit(status, "⚙️ Обработка видео…")
-        async def audio_stage() -> None:
-            await safe_edit(status, "🎵 Подготовка MP3…")
-
-        async with downloader.semaphore:
-            prepared = await prepare_mp4_and_mp3(
-                downloaded.video_path,
-                work_dir,
-                downloaded.title,
-                on_audio_start=audio_stage,
-            )
-
-        files = [prepared.mp4_path]
-        if prepared.mp3_path:
-            files.append(prepared.mp3_path)
-        if any(file.stat().st_size > config.max_file_size_bytes for file in files):
-            limit = config.max_file_size_bytes // (1024 * 1024)
-            await safe_edit(
-                status,
-                f"📦 Файл превышает лимит {limit} МБ. Попробуйте более короткое видео."
-            )
-            return
-
-        caption = MEDIA_CAPTION
-        if not prepared.has_audio:
-            caption = "🔇 Видео без звука\n\n" + MEDIA_CAPTION
-
+async def subscription_ok(bot,user_id):
+    if not force_sub_enabled(): return True
+    channels=get_channels()
+    if not channels: return True
+    for ch in channels:
         try:
-            await message.answer_video(
-                video=FSInputFile(prepared.mp4_path),
-                caption=caption,
-                supports_streaming=True,
-            )
-            if prepared.mp3_path:
-                await message.answer_audio(
-                    audio=FSInputFile(prepared.mp3_path),
-                    title=prepared.safe_title,
-                    caption=MEDIA_CAPTION,
-                )
-        except TelegramAPIError as exc:
-            logger.warning("Telegram upload error: %s", exc)
-            await safe_edit(
-                status,
-                "📤 Не удалось отправить файл в Telegram. Проверьте размер файла и попробуйте позже."
-            )
-            return
+            member=await bot.get_chat_member(ch,user_id)
+            if member.status in ("left","kicked"): return False
+        except TelegramAPIError:
+            return False
+    return True
 
-        await safe_edit(status, "✅ Готово! Твои файлы ниже.")
-    except (DownloadError, MediaProcessingError) as exc:
-        await safe_edit(status, exc.ru_message)
-    except Exception:
-        logger.exception("Unexpected processing error")
-        await safe_edit(status, "⚠️ Произошла непредвиденная ошибка. Попробуйте позже.")
-    finally:
-        cleanup_dir(work_dir)
+async def gate(message,bot):
+    uid=message.from_user.id
+    if is_blocked(uid):
+        await message.answer(tr(uid,"blocked")); return False
+    if not await subscription_ok(bot,uid):
+        rows=[[InlineKeyboardButton(text=c, url=f"https://t.me/{c.lstrip('@')}")] for c in get_channels() if c.startswith("@")]
+        rows.append([InlineKeyboardButton(text=tr(uid,"check"),callback_data="sub:check")])
+        await message.answer(tr(uid,"sub"),reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return False
+    return True
 
+async def make_images_file(paths,fmt,out):
+    images=[]
+    for p in paths:
+        im=Image.open(p)
+        if im.mode not in ("RGB","RGBA"): im=im.convert("RGBA")
+        images.append(im.copy())
+    if fmt=="PDF":
+        pages=[im.convert("RGB") for im in images]
+        pages[0].save(out,save_all=True,append_images=pages[1:])
+    elif fmt=="DOCX":
+        from docx import Document
+        from docx.shared import Inches
+        doc=Document()
+        for i,p in enumerate(paths):
+            if i: doc.add_page_break()
+            doc.add_picture(str(p),width=Inches(6))
+        doc.save(out)
+    elif fmt=="ZIP":
+        with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z:
+            for i,p in enumerate(paths,1): z.write(p,arcname=f"image_{i}{p.suffix.lower()}")
+    else:
+        # JPG/PNG: combine up to ten pictures into a single contact sheet.
+        thumbs=[]
+        for im in images:
+            im.thumbnail((900,900))
+            canvas=Image.new("RGB",(920,960),"white")
+            x=(920-im.width)//2; y=(960-im.height)//2
+            canvas.paste(im.convert("RGB"),(x,y))
+            thumbs.append(canvas)
+        cols=2 if len(thumbs)>1 else 1
+        rows=(len(thumbs)+cols-1)//cols
+        sheet=Image.new("RGB",(cols*920,rows*960),"white")
+        for i,im in enumerate(thumbs): sheet.paste(im,((i%cols)*920,(i//cols)*960))
+        sheet.save(out,format=fmt,quality=95)
 
-async def main() -> None:
-    config = Config.from_env()
-    config.temp_dir.mkdir(parents=True, exist_ok=True)
-    bot = Bot(token=config.bot_token)
-    dp = Dispatcher()
-    downloader = VideoDownloader(config)
+async def main():
+    cfg=Config.from_env(); init_db()
+    bot=Bot(token=cfg.bot_token); dp=Dispatcher()
+    downloader=VideoDownloader(cfg)
 
     @dp.message(CommandStart())
-    async def start_handler(message: Message) -> None:
-        await message.answer(START_MESSAGE)
+    async def start(m:Message):
+        uid=m.from_user.id
+        lang=touch_user(uid,m.from_user.username,m.from_user.first_name)
+        states.pop(uid,None)
+        if lang:
+            await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
+        else:
+            await m.answer(TEXT["ru"]["choose"],reply_markup=lang_keyboard())
 
-    @dp.message(F.text | F.caption)
-    async def link_handler(message: Message) -> None:
-        if message.text and message.text.startswith("/"):
+    @dp.callback_query(F.data.startswith("lang:"))
+    async def language(c:CallbackQuery):
+        lang=c.data.split(":")[1]; set_language(c.from_user.id,lang)
+        await c.message.edit_reply_markup(reply_markup=None)
+        await c.message.answer(TEXT[lang]["welcome"],reply_markup=main_keyboard(c.from_user.id))
+        await c.answer()
+
+    @dp.callback_query(F.data=="sub:check")
+    async def check_sub(c:CallbackQuery):
+        if await subscription_ok(bot,c.from_user.id):
+            await c.message.answer(tr(c.from_user.id,"welcome"),reply_markup=main_keyboard(c.from_user.id))
+        else: await c.answer(tr(c.from_user.id,"not_sub"),show_alert=True)
+        await c.answer()
+
+    @dp.callback_query(F.data.startswith("fmt:"))
+    async def choose_format(c:CallbackQuery):
+        uid=c.from_user.id
+        paths=image_batches.get(uid,[])
+        if not paths:
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        fmt=c.data.split(":")[1]
+        out=TMP/f"images_{uid}_{uuid.uuid4().hex[:8]}.{fmt.lower()}"
+        try:
+            await make_images_file(paths,fmt,out)
+            await c.message.answer_document(FSInputFile(out),caption=tr(uid,"format_ready"))
+        except Exception:
+            log.exception("image conversion failed")
+            await c.message.answer(tr(uid,"invalid"))
+        finally:
+            for p in paths: p.unlink(missing_ok=True)
+            out.unlink(missing_ok=True); image_batches.pop(uid,None)
+        await c.answer()
+
+    @dp.callback_query(F.data=="images:done")
+    async def images_done(c:CallbackQuery):
+        uid=c.from_user.id; paths=image_batches.get(uid,[])
+        if not paths: await c.answer(tr(uid,"invalid"),show_alert=True); return
+        await c.message.answer(tr(uid,"choose_format"),reply_markup=fmt_keyboard()); await c.answer()
+
+    @dp.callback_query(F.data.startswith("repeat:"))
+    async def repeat_count(c:CallbackQuery):
+        uid=c.from_user.id; count=int(c.data.split(":")[1]); content=states.get(uid,{}).get("text","")
+        if not content: await c.answer(tr(uid,"invalid"),show_alert=True); return
+        out=TMP/f"repeat_{uid}_{uuid.uuid4().hex[:8]}.txt"
+        try:
+            with out.open("w",encoding="utf-8") as f:
+                for _ in range(count): f.write(content+"\n")
+            await c.message.answer_document(FSInputFile(out),caption=tr(uid,"repeat_done"))
+        finally:
+            out.unlink(missing_ok=True); states.pop(uid,None)
+        await c.answer()
+
+    @dp.callback_query(F.data.startswith("adm:"))
+    async def admin_actions(c:CallbackQuery):
+        uid=c.from_user.id
+        if uid!=ADMIN_ID: await c.answer("No access",show_alert=True); return
+        action=c.data.split(":")[1]
+        if action=="home":
+            states.pop(uid,None); await c.message.answer("🛠️ Admin panel",reply_markup=admin_keyboard(uid))
+        elif action=="users":
+            total,active,users=user_stats(ACTIVE_MINUTES)
+            listing="\n".join(f"• {u['first_name'] or '—'} (@{u['username'] or '—'}) — {u['user_id']}" for u in users) or "—"
+            await c.message.answer(tr(uid,"stats",total=total,active=active,list=listing),
+                reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=tr(uid,"blacklist"),callback_data="adm:black")],[InlineKeyboardButton(text=tr(uid,"back"),callback_data="adm:home")]]))
+        elif action=="sub":
+            chans="\n".join(get_channels()) or "—"
+            status=tr(uid,"on") if force_sub_enabled() else tr(uid,"off")
+            kb=InlineKeyboardMarkup(inline_keyboard=[
+              [InlineKeyboardButton(text=tr(uid,"toggle"),callback_data="adm:toggle")],
+              [InlineKeyboardButton(text=tr(uid,"add_channel"),callback_data="adm:addch"),InlineKeyboardButton(text=tr(uid,"remove_channel"),callback_data="adm:delch")],
+              [InlineKeyboardButton(text=tr(uid,"back"),callback_data="adm:home")]
+            ])
+            await c.message.answer(tr(uid,"sub_status",status=status,channels=chans),reply_markup=kb)
+        elif action=="toggle":
+            set_force_sub(not force_sub_enabled())
+            await c.message.answer(tr(uid,"saved"),reply_markup=admin_back(uid))
+        elif action in ("addch","delch","broadcast","block","unblock"):
+            states[uid]={"action":action}
+            key={"addch":"channel_prompt","delch":"channel_prompt","broadcast":"broadcast_prompt","block":"id_prompt","unblock":"id_prompt"}[action]
+            await c.message.answer(tr(uid,key),reply_markup=back_keyboard(uid))
+        elif action=="black":
+            rows=[[InlineKeyboardButton(text=tr(uid,"add_block"),callback_data="adm:block")],
+                  [InlineKeyboardButton(text=tr(uid,"remove_block"),callback_data="adm:unblock")],
+                  [InlineKeyboardButton(text=tr(uid,"list_block"),callback_data="adm:listblack")],
+                  [InlineKeyboardButton(text=tr(uid,"back"),callback_data="adm:users")]]
+            await c.message.answer(tr(uid,"blacklist"),reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+        elif action=="listblack":
+            items=blocked_users()
+            text="\n".join(str(x["user_id"]) for x in items) or "—"
+            await c.message.answer(text,reply_markup=admin_back(uid))
+        await c.answer()
+
+    @dp.message()
+    async def all_messages(m:Message):
+        uid=m.from_user.id
+        touch_user(uid,m.from_user.username,m.from_user.first_name)
+        if not await gate(m,bot): return
+        if m.text==tr(uid,"back"):
+            states.pop(uid,None); image_batches.pop(uid,None)
+            await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid)); return
+        state=states.get(uid,{})
+        if uid==ADMIN_ID and state.get("action"):
+            action=state["action"]
+            if action=="broadcast":
+                ok=bad=0
+                for target in all_user_ids():
+                    try: await bot.copy_message(target,m.chat.id,m.message_id); ok+=1
+                    except TelegramAPIError: bad+=1
+                    await asyncio.sleep(0.04)
+                states.pop(uid,None); await m.answer(tr(uid,"sent",ok=ok,bad=bad),reply_markup=admin_keyboard(uid)); return
+            if action in ("addch","delch"):
+                channel=(m.text or "").strip()
+                if action=="addch": add_channel(channel)
+                else: remove_channel(channel)
+                states.pop(uid,None); await m.answer(tr(uid,"saved"),reply_markup=admin_keyboard(uid)); return
+            if action in ("block","unblock"):
+                try:
+                    target=int((m.text or "").strip())
+                    add_block(target) if action=="block" else remove_block(target)
+                    states.pop(uid,None); await m.answer(tr(uid,"saved"),reply_markup=admin_keyboard(uid))
+                except ValueError: await m.answer(tr(uid,"invalid"))
+                return
+        text=m.text or ""
+        if text==tr(uid,"video") or text==tr(uid,"audio"):
+            states[uid]={"action":"video" if text==tr(uid,"video") else "audio"}
+            await m.answer(tr(uid,"send_link"),reply_markup=back_keyboard(uid)); return
+        if text==tr(uid,"bg"):
+            states[uid]={"action":"bg"}; await m.answer(tr(uid,"send_bg"),reply_markup=back_keyboard(uid)); return
+        if text==tr(uid,"convert"):
+            image_batches[uid]=[]
+            states[uid]={"action":"images"}
+            await m.answer(tr(uid,"send_images"),reply_markup=back_keyboard(uid)); return
+        if text==tr(uid,"repeat"):
+            states[uid]={"action":"repeat_wait"}
+            await m.answer(tr(uid,"send_text"),reply_markup=back_keyboard(uid)); return
+        if text==tr(uid,"help"):
+            await m.answer(tr(uid,"help_text"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+                InlineKeyboardButton(text="💬 Contact admin",url="tg://user?id=8501495238")
+            ]])); return
+        if text==tr(uid,"admin") and uid==ADMIN_ID:
+            await m.answer("🛠️ Admin panel",reply_markup=admin_keyboard(uid)); return
+        if state.get("action")=="repeat_wait" and m.text:
+            states[uid]={"action":"repeat_count","text":m.text}
+            await m.answer(tr(uid,"choose_count"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+              [InlineKeyboardButton(text="1 000",callback_data="repeat:1000"),InlineKeyboardButton(text="10 000",callback_data="repeat:10000")],
+              [InlineKeyboardButton(text="100 000",callback_data="repeat:100000")]
+            ])); return
+        if state.get("action")=="images" and m.photo:
+            if len(image_batches.setdefault(uid,[]))>=10:
+                await m.answer(tr(uid,"image_limit")); return
+            photo=m.photo[-1]
+            file=await bot.get_file(photo.file_id)
+            path=TMP/f"img_{uid}_{uuid.uuid4().hex[:8]}.jpg"
+            await bot.download_file(file.file_path,destination=path)
+            image_batches[uid].append(path)
+            await m.answer(f"📷 {len(image_batches[uid])}/10",reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+              [InlineKeyboardButton(text=tr(uid,"done"),callback_data="images:done")]
+            ])); return
+        if state.get("action")=="bg" and m.photo:
+            path=TMP/f"bg_{uid}_{uuid.uuid4().hex[:8]}.png"
+            file=await bot.get_file(m.photo[-1].file_id); await bot.download_file(file.file_path,destination=path)
+            out=TMP/f"nobg_{uid}_{uuid.uuid4().hex[:8]}.png"
+            try:
+                from rembg import remove
+                source=path.read_bytes()
+                result=await asyncio.to_thread(remove,source)
+                out.write_bytes(result)
+                await m.answer_document(FSInputFile(out),caption="✨ Background removed!")
+            except Exception:
+                log.exception("background removal failed")
+                await m.answer("Background removal is temporarily unavailable. Please try again later.")
+            finally: path.unlink(missing_ok=True); out.unlink(missing_ok=True)
             return
-        await handle_video_link(message, config, downloader)
+        if state.get("action") in ("video","audio") or (m.text and ("http://" in m.text or "https://" in m.text)):
+            try: url,platform=extract_and_validate_url(m.text or "")
+            except URLValidationError as e: await m.answer(e.ru_message); return
+            work=TMP/f"u{uid}_{uuid.uuid4().hex[:8]}"; work.mkdir(exist_ok=True)
+            status=await m.answer("⏳ Downloading…")
+            try:
+                downloaded=await downloader.download(url,platform,work,lambda p: status.edit_text(f"📥 {p}%"))
+                prepared=await prepare_mp4_and_mp3(downloaded.video_path,work,downloaded.title)
+                if state.get("action")=="audio":
+                    if prepared.mp3_path: await m.answer_audio(FSInputFile(prepared.mp3_path),title=prepared.safe_title)
+                    else: await m.answer("No audio stream was found.")
+                else:
+                    await m.answer_video(FSInputFile(prepared.mp4_path),supports_streaming=True)
+                await status.edit_text("✅ Done")
+            except (DownloadError,MediaProcessingError) as e: await status.edit_text(e.ru_message)
+            except Exception:
+                log.exception("download failed"); await status.edit_text("⚠️ Download failed. Try again later.")
+            finally: shutil.rmtree(work,ignore_errors=True); states.pop(uid,None)
+            return
+        await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
 
-    logger.info("ULTRA DOWNLOADER starting")
-    try:
-        await dp.start_polling(bot)
-    finally:
-        await bot.session.close()
+    log.info("ULTRA DOWNLOADER starting")
+    try: await dp.start_polling(bot)
+    finally: await bot.session.close()
 
-
-if __name__ == "__main__":
+if __name__=="__main__":
     asyncio.run(main())
