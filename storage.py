@@ -20,6 +20,14 @@ def init_db():
         CREATE TABLE IF NOT EXISTS blacklist(user_id INTEGER PRIMARY KEY, added_at INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS channels(channel TEXT PRIMARY KEY, added_at INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS support_daily(
+            user_id INTEGER NOT NULL, day TEXT NOT NULL, requests INTEGER NOT NULL DEFAULT 0,
+            photos INTEGER NOT NULL DEFAULT 0, videos INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY(user_id,day)
+        );
+        CREATE TABLE IF NOT EXISTS moderation(
+            user_id INTEGER PRIMARY KEY, warnings INTEGER NOT NULL DEFAULT 0
+        );
         """)
         db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('force_sub','0')")
         db.commit()
@@ -90,3 +98,52 @@ def force_sub_enabled():
 def set_force_sub(enabled):
     with connect() as db:
         db.execute("UPDATE settings SET value=? WHERE key='force_sub'",("1" if enabled else "0",)); db.commit()
+
+
+def support_usage(user_id, day):
+    with connect() as db:
+        row = db.execute(
+            "SELECT requests,photos,videos FROM support_daily WHERE user_id=? AND day=?",
+            (user_id, day)
+        ).fetchone()
+        return dict(row) if row else {"requests": 0, "photos": 0, "videos": 0}
+
+
+def add_support_request(user_id, day):
+    with connect() as db:
+        db.execute(
+            """INSERT INTO support_daily(user_id,day,requests) VALUES(?,?,1)
+               ON CONFLICT(user_id,day) DO UPDATE SET requests=requests+1""",
+            (user_id, day)
+        )
+        db.commit()
+
+
+def add_support_media(user_id, day, kind, amount=1):
+    if kind not in ("photos", "videos"):
+        return
+    with connect() as db:
+        db.execute(
+            """INSERT INTO support_daily(user_id,day,requests,photos,videos)
+               VALUES(?,?,0,0,0)
+               ON CONFLICT(user_id,day) DO NOTHING""",
+            (user_id, day)
+        )
+        db.execute(
+            f"UPDATE support_daily SET {kind}={kind}+? WHERE user_id=? AND day=?",
+            (amount, user_id, day)
+        )
+        db.commit()
+
+
+def add_moderation_warning(user_id):
+    with connect() as db:
+        db.execute(
+            """INSERT INTO moderation(user_id,warnings) VALUES(?,1)
+               ON CONFLICT(user_id) DO UPDATE SET warnings=warnings+1""",
+            (user_id,)
+        )
+        db.commit()
+        return db.execute(
+            "SELECT warnings FROM moderation WHERE user_id=?", (user_id,)
+        ).fetchone()["warnings"]
