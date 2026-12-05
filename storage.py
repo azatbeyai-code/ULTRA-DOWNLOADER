@@ -174,3 +174,15 @@ def expired_qr_files(now=None):
     with connect() as db:
         rows=db.execute("SELECT token,file_name FROM qr_files WHERE expires_at<=?",(now,)).fetchall()
         return [dict(row) for row in rows]
+
+
+def get_setting(key, default=None):
+    with connect() as db:
+        row=db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+        return row["value"] if row else default
+
+
+def set_setting(key, value):
+    with connect() as db:
+        db.execute("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, str(value)))
+        db.commit()
