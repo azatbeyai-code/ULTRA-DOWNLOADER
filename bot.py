@@ -270,10 +270,10 @@ async def main():
                 while part:
                     room=limit-len(chunk)
                     if room<=0:
-                        await c.message.answer(chunk+signature); chunk=""; room=limit
+                        await c.message.answer(chunk+signature); await asyncio.sleep(1.05); chunk=""; room=limit
                     take=min(room,len(part)); chunk+=part[:take]; part=part[take:]
                     if len(chunk)>=limit:
-                        await c.message.answer(chunk+signature); chunk=""
+                        await c.message.answer(chunk+signature); await asyncio.sleep(1.05); chunk=""
             if chunk: await c.message.answer(chunk+signature)
             await c.message.answer(tr(uid,"repeat_done"))
         finally: states.pop(uid,None)
