@@ -92,7 +92,10 @@ class VideoDownloader:
                             ]
                             if not files:
                                 raise RuntimeError("Downloaded file not found")
-                            return files[0], title
+                            # Prefer the merged output over separate video/audio streams.
+                            unique_files = list(dict.fromkeys(files))
+                            unique_files.sort(key=lambda item: item.stat().st_size, reverse=True)
+                            return unique_files[0], title
                     except Exception as exc:
                         error = exc
                         logger.warning("Download attempt %s failed: %s", attempt + 1, exc)
