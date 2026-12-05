@@ -264,13 +264,18 @@ async def main():
             if mode=="separate" and len(paths)>1:
                 for index,path in enumerate(paths,1):
                     single=TMP/f"image_{uid}_{index}_{uuid.uuid4().hex[:6]}.{fmt.lower()}"
+                    named=None
                     try:
                         await make_images_file([path],fmt,single)
-                        await c.message.answer_document(FSInputFile(single),caption=f"{tr(uid,'format_ready')} {index}/{len(paths)}")
-                    finally: single.unlink(missing_ok=True)
+                        named=branded_file(single)
+                        await c.message.answer_document(FSInputFile(named),caption=f"{tr(uid,'format_ready')} {index}/{len(paths)}\\n{ad_line(uid)}")
+                    finally:
+                        single.unlink(missing_ok=True)
+                        if named: named.unlink(missing_ok=True)
             else:
                 await make_images_file(paths,fmt,out)
-                await c.message.answer_document(FSInputFile(out),caption=tr(uid,"format_ready"))
+                named=branded_file(out)
+                await c.message.answer_document(FSInputFile(named),caption=f"{tr(uid,'format_ready')}\\n{ad_line(uid)}")
         except Exception:
             log.exception("image conversion failed")
             await c.message.answer(tr(uid,"invalid"))
@@ -539,21 +544,8 @@ async def main():
                 source=path.read_bytes()
                 result=await asyncio.to_thread(remove,source)
                 out.write_bytes(result)
-                # Keep the transparent background and add an outlined brand signature.
-                branded=Image.open(out).convert("RGBA")
-                from PIL import ImageDraw, ImageFont
-                draw=ImageDraw.Draw(branded)
-                try:
-                    font=ImageFont.truetype("DejaVuSans.ttf", max(14, branded.width//38))
-                except OSError:
-                    font=ImageFont.load_default()
-                lines=["✨ Скачивай легко — наслаждайся без границ!", "— Juklep24 bot"]
-                y=branded.height-max(52, branded.height//12)
-                for line in lines:
-                    draw.text((12,y),line,font=font,fill=(255,255,255,255),stroke_width=2,stroke_fill=(0,0,0,220))
-                    y += max(20, branded.height//32)
-                branded.save(out)
-                await m.answer_document(FSInputFile(out),caption=BRAND_LINE)
+                named=branded_file(out)
+                await m.answer_document(FSInputFile(named),caption=ad_line(uid))
             except Exception:
                 log.exception("background removal failed")
                 await m.answer("Background removal is temporarily unavailable. Please try again later.")
