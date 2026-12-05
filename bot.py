@@ -211,14 +211,22 @@ def admin_back(uid):
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=tr(uid,"back"),callback_data="adm:home")]])
 
 async def subscription_ok(bot,user_id):
+    # Administrator must never be blocked by mandatory-subscription checks.
+    if user_id == ADMIN_ID: return True
     if not force_sub_enabled(): return True
     channels=get_channels()
     if not channels: return True
     for ch in channels:
         try:
             member=await bot.get_chat_member(ch,user_id)
-            if member.status in ("left","kicked"): return False
-        except TelegramAPIError:
+            if member.status in ("left","kicked"):
+                return False
+            if member.status == "restricted" and not getattr(member,"is_member",False):
+                return False
+        except TelegramAPIError as exc:
+            # Keep the gate closed when Telegram cannot verify membership,
+            # but log the exact channel/error so the administrator can fix setup.
+            log.error("Mandatory subscription check failed for channel %r: %s",ch,exc)
             return False
     return True
 
