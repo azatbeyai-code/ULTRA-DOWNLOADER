@@ -68,8 +68,13 @@ class VideoDownloader:
                 "restrictfilenames": True,
             }
             if mode == "audio":
-                options["format"] = "bestaudio/best"
+                options["format"] = "bestaudio[acodec!=none]/best"
                 options.pop("merge_output_format", None)
+                options["postprocessors"] = [{
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "mp3",
+                    "preferredquality": "192",
+                }]
             elif platform == "youtube":
                 options["format"] = (
                     "bestvideo[ext=mp4]+bestaudio[ext=m4a]/"
