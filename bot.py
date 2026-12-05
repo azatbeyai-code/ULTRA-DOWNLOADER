@@ -470,7 +470,7 @@ async def main():
             escaped_units=0
             for _ in range(count):
                 for char in unit:
-                    cost=len(html.escape(char))
+                    cost=len(html.escape(char).encode("utf-16-le"))//2
                     if chunk and escaped_units+cost>3650:
                         await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
                         await asyncio.sleep(1.05)
