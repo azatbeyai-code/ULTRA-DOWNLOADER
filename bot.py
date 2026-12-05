@@ -75,7 +75,7 @@ def nick_page_text(uid, page):
     start=page*25
     title={"uz":"✨ 100 kreativ nik","ru":"✨ 100 креативных ников"}.get(get_language(uid) or "ru","✨ 100 creative nicknames")
     lines="\n".join(f"{i+1+start:02d}  │  {html.escape(v)}" for i,v in enumerate(variants[start:start+25]))
-    return f"<b>{title}  ·  {page+1}/4</b>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n<pre>{lines}</pre>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n{html.escape(ad_line(uid))}"
+    return f"<b>{title}  ·  {page+1}/4</b>\n<code>{lines}</code>\n{html.escape(ad_line(uid))}"
 
 def nick_page_keyboard(page):
     buttons=[]
@@ -409,74 +409,8 @@ async def main():
     async def support_start(c:CallbackQuery):
         if not await callback_gate(c,bot): return
         uid=c.from_user.id
-        states[uid]={"action":"support_wait","support_photos":0,"support_videos":0,"support_media":[],"support_text":""}
-        kb=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=tr(uid,"support_submit"),callback_data="support:send")]])
-        await c.message.answer(tr(uid,"support_wait"),reply_markup=kb)
-        await c.answer()
-
-    @dp.callback_query(F.data=="support:send")
-    async def support_send(c:CallbackQuery):
-        uid=c.from_user.id
-        if not await callback_gate(c,bot): return
-        state=states.get(uid,{})
-        if state.get("action")!="support_wait":
-            await c.answer(tr(uid,"invalid"),show_alert=True); return
-        media=state.get("support_media",[])
-        body=(state.get("support_text") or "").strip()
-        if not media and not body:
-            await c.answer(tr(uid,"support_empty"),show_alert=True); return
-        support_chat_id=int(get_setting("support_chat_id",str(SUPPORT_CHAT_ID or 0)) or 0)
-        if not support_chat_id:
-            await c.message.answer({"uz":"⚠️ Yordam guruhi ulanmagan. Botni guruhga qo‘shib, guruhda /set_support buyrug‘ini yuboring.","ru":"⚠️ Группа поддержки ещё не подключена. Добавьте бота в группу и отправьте там команду /set_support.","en":"⚠️ The support group is not connected yet. Add the bot to the group and send /set_support there."}.get(get_language(uid) or "ru"))
-            await c.answer(); return
-        stamp=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%d.%m.%Y %H:%M:%S")
-        username=f"@{c.from_user.username}" if c.from_user.username else "—"
-        lang=get_language(uid) or "ru"
-        labels={
-          "uz":("YANGI MUROJAAT","yozdi","Vaqti","Ismi","Yozgan xabar"),
-          "ru":("НОВОЕ ОБРАЩЕНИЕ","написал(а)","Время","Имя","Текст обращения"),
-          "en":("NEW SUPPORT REQUEST","wrote","Time","Username","Message")
-        }
-        title,verb,time_label,name_label,body_label=labels.get(lang,labels["en"])
-        header=(f"📩 <b>{title}</b>\\n\\n"
-                f"👤 <b>{html.escape(c.from_user.full_name)}</b> {verb}\\n"
-                f"🕒 <b>{time_label}:</b> {stamp}\\n"
-                f"🔗 <b>{name_label}:</b> {html.escape(username)}\\n"
-                f"🆔 <b>Telegram ID:</b> <code>{uid}</code>\\n\\n"
-                f"💬 <b>{body_label}:</b>\\n{html.escape(body) if body else '—'}")
-        try:
-            if not media:
-                await bot.send_message(support_chat_id,header,parse_mode="HTML")
-            else:
-                if len(media)==1:
-                    item=media[0]
-                    if item["kind"]=="photo":
-                        await bot.send_photo(support_chat_id,item["file_id"],caption=header,parse_mode="HTML")
-                    else:
-                        await bot.send_video(support_chat_id,item["file_id"],caption=header,parse_mode="HTML")
-                else:
-                    for offset in range(0,len(media),10):
-                        batch=media[offset:offset+10]
-                        items=[]
-                        for index,item in enumerate(batch):
-                            caption=header if offset==0 and index==0 else None
-                            if item["kind"]=="photo":
-                                items.append(InputMediaPhoto(media=item["file_id"],caption=caption,parse_mode="HTML" if caption else None))
-                            else:
-                                items.append(InputMediaVideo(media=item["file_id"],caption=caption,parse_mode="HTML" if caption else None))
-                        if len(items)==1:
-                            item=batch[0]
-                            if item["kind"]=="photo":
-                                await bot.send_photo(support_chat_id,item["file_id"],caption=header if offset==0 else None,parse_mode="HTML" if offset==0 else None)
-                            else:
-                                await bot.send_video(support_chat_id,item["file_id"],caption=header if offset==0 else None,parse_mode="HTML" if offset==0 else None)
-                        else:
-                            await bot.send_media_group(support_chat_id,items)
-            states.pop(uid,None)
-            await c.message.answer(tr(uid,"support_sent"),reply_markup=back_keyboard(uid))
-        except TelegramAPIError:
-            log.exception("support delivery failed")
-            await c.message.answer(tr(uid,"invalid"))
+        states[uid]={"action":"support_wait"}
+        await c.message.answer(tr(uid,"support_wait"),reply_markup=back_keyboard(uid))
         await c.answer()
 
     @dp.callback_query(F.data.startswith("adm:"))
@@ -699,22 +633,37 @@ async def main():
         if state.get("action")=="support_wait":
             is_photo=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
             is_video=bool(m.video) or bool(m.document and (m.document.mime_type or "").startswith("video/"))
-            if is_photo:
-                state["support_photos"]=state.get("support_photos",0)+1
-                file_id=m.photo[-1].file_id if m.photo else m.document.file_id
-                state.setdefault("support_media",[]).append({"kind":"photo","file_id":file_id})
-            elif is_video:
-                state["support_videos"]=state.get("support_videos",0)+1
-                file_id=m.video.file_id if m.video else m.document.file_id
-                state.setdefault("support_media",[]).append({"kind":"video","file_id":file_id})
-            elif m.text:
-                state["support_text"]=(state.get("support_text","")+"\n"+m.text).strip()
-            elif m.caption:
-                state["support_text"]=(state.get("support_text","")+"\n"+m.caption).strip()
-            else:
-                await m.answer({"uz":"Faqat matn, rasm va video yuborish mumkin.","ru":"Только текст, фото и видео.","en":"Only text, photos and videos are supported."}.get(get_language(uid) or "ru")); return
-            await m.answer({"uz":"➕ Qabul qilindi. Tugatgach, «Murojaatni yuborish» tugmasini bosing.","ru":"➕ Принято. Когда закончите, нажмите «Отправить обращение».","en":"➕ Added. Tap Send request when finished."}.get(get_language(uid) or "ru"))
+            body=(m.text or m.caption or "").strip()
+            if not (is_photo or is_video or body):
+                await m.answer({"uz":"Faqat matn, rasm va video yuborishingiz mumkin.","ru":"Можно отправить только текст, фото или видео.","en":"Only text, photos and videos are supported."}.get(get_language(uid) or "ru")); return
+            support_chat_id=int(get_setting("support_chat_id",str(SUPPORT_CHAT_ID or 0)) or 0)
+            if not support_chat_id:
+                await m.answer({"uz":"⚠️ Yordam guruhi ulanmagan. Botni guruhga qo‘shib, /set_support buyrug‘ini yuboring.","ru":"⚠️ Группа поддержки не подключена. Добавьте бота в группу и отправьте /set_support.","en":"⚠️ Support group is not connected. Add the bot to the group and send /set_support."}.get(get_language(uid) or "ru")); return
+            stamp=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%d.%m.%Y %H:%M:%S")
+            username=f"@{m.from_user.username}" if m.from_user.username else "—"
+            lang=get_language(uid) or "ru"
+            labels={"uz":("Ism","Nik","Vaqti","Xabar"),"ru":("Имя","Ник","Время","Сообщение"),"en":("Name","Username","Time","Message")}
+            name_label,nick_label,time_label,body_label=labels.get(lang,labels["en"])
+            header=(f"👤 <b>{name_label}:</b> {html.escape(m.from_user.full_name)}\n"
+                    f"🔗 <b>{nick_label}:</b> {html.escape(username)}\n"
+                    f"🕒 <b>{time_label}:</b> {stamp}\n"
+                    f"💬 <b>{body_label}:</b> {html.escape(body) if body else '—'}\n"
+                    f"🆔 <b>Telegram ID:</b> <code>{uid}</code>")
+            try:
+                if is_photo:
+                    file_id=m.photo[-1].file_id if m.photo else m.document.file_id
+                    await bot.send_photo(support_chat_id,file_id,caption=header,parse_mode="HTML")
+                elif is_video:
+                    file_id=m.video.file_id if m.video else m.document.file_id
+                    await bot.send_video(support_chat_id,file_id,caption=header,parse_mode="HTML")
+                else:
+                    await bot.send_message(support_chat_id,header,parse_mode="HTML")
+                await m.answer({"uz":"✅ Xabaringiz avtomatik yuborildi. Yana xabar yoki fayl yuborishingiz mumkin. Tugatgach «Orqaga»ni bosing.","ru":"✅ Сообщение отправлено автоматически. Можете отправить ещё текст или файл. Когда закончите, нажмите «Назад».","en":"✅ Your message was sent automatically. You can send more text or files; tap Back when finished."}.get(lang))
+            except TelegramAPIError:
+                log.exception("support delivery failed")
+                await m.answer(tr(uid,"invalid"))
             return
+
         if state.get("action")=="nick_wait" and m.text:
             base=m.text.strip()[:24]
             if not base:
@@ -763,13 +712,13 @@ async def main():
             for char in repeated:
                 cost=len(html.escape(char).encode("utf-16-le"))//2
                 if chunk and escaped_units+cost>3600:
-                    await m.answer("<pre>"+html.escape(chunk)+"</pre>",parse_mode="HTML")
+                    await m.answer("<code>"+html.escape(chunk)+"</code>",parse_mode="HTML")
                     await asyncio.sleep(1.05)
                     chunk=""; escaped_units=0
                 chunk+=char
                 escaped_units+=cost
             if chunk:
-                await m.answer("<pre>"+html.escape(chunk)+"</pre>\n"+html.escape(ad_line(uid)),parse_mode="HTML")
+                await m.answer("<code>"+html.escape(chunk)+"</code>\n"+html.escape(ad_line(uid)),parse_mode="HTML")
             await m.answer(tr(uid,"repeat_done"),reply_markup=main_keyboard(uid))
             states.pop(uid,None); return
         if state.get("action")=="images" and (m.photo or (m.document and (m.document.mime_type or "").startswith("image/"))):
