@@ -37,7 +37,7 @@ states={}
 image_batches={}
 TEXT={
 "ru":{
-"choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в ULTRA DOWNLOADER! Выберите нужную функцию:",
+"choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в ULTRA DOWNLOADER! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
 "convert":"📄 Фото в файл","help":"🆘 Помощь","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
 "send_link":"Отправьте ссылку YouTube, Instagram или TikTok.","send_bg":"Отправьте изображение для удаления фона.",
@@ -59,7 +59,7 @@ TEXT={
 "image_limit":"Можно отправить максимум 10 изображений.","format_ready":"Файл готов:"
 },
 "en":{
-"choose":"🌐 Choose language / Выберите язык","welcome":"Welcome to ULTRA DOWNLOADER! Choose a service:",
+"choose":"🌐 Choose language / Выберите язык","welcome":"Welcome to ULTRA DOWNLOADER! Choose a service:", "admin":"🛠️ Admin panel",
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
 "convert":"📄 Images to file","help":"🆘 Help","admin":"🛠️ Admin panel","back":"⬅️ Back",
 "send_link":"Send a YouTube, Instagram or TikTok link.","send_bg":"Send an image to remove its background.",
@@ -285,7 +285,7 @@ async def main():
     async def all_messages(m:Message):
         uid=m.from_user.id
         touch_user(uid,m.from_user.username,m.from_user.first_name)
-        if not await gate(m,bot): return
+        if uid!=ADMIN_ID and not await gate(m,bot): return
         if m.text==tr(uid,"back"):
             states.pop(uid,None); image_batches.pop(uid,None)
             await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid)); return
