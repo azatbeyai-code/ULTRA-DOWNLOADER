@@ -234,6 +234,9 @@ async def main():
         if not content: await c.answer(tr(uid,"invalid"),show_alert=True); return
         out=TMP/f"repeat_{uid}_{uuid.uuid4().hex[:8]}.txt"
         try:
+            if len(content.encode("utf-8")) * count > cfg.max_file_size_bytes:
+                await c.message.answer("⚠️ The generated text is larger than the file size limit. Use shorter text.")
+                return
             with out.open("w",encoding="utf-8") as f:
                 for _ in range(count): f.write(content+"\n")
             await c.message.answer_document(FSInputFile(out),caption=tr(uid,"repeat_done"))
