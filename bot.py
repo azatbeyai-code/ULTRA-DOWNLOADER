@@ -518,9 +518,18 @@ async def main():
             path=TMP/f"img_{uid}_{uuid.uuid4().hex[:8]}.jpg"
             await bot.download_file(file.file_path,destination=path)
             image_batches[uid].append(path)
-            await m.answer(f"📷 {len(image_batches[uid])}/10",reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-              [InlineKeyboardButton(text=tr(uid,"done"),callback_data="images:done")]
-            ])); return
+            old_task=image_batch_tasks.get(uid)
+            if old_task and not old_task.done(): old_task.cancel()
+            async def prompt_after_album():
+                try:
+                    await asyncio.sleep(1.5)
+                    await m.answer(f"📷 {len(image_batches.get(uid,[]))}/10",reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                      [InlineKeyboardButton(text=tr(uid,"done"),callback_data="images:done")]
+                    ]))
+                except asyncio.CancelledError:
+                    pass
+            image_batch_tasks[uid]=asyncio.create_task(prompt_after_album())
+            return
         if state.get("action")=="bg" and m.photo:
             path=TMP/f"bg_{uid}_{uuid.uuid4().hex[:8]}.png"
             file=await bot.get_file(m.photo[-1].file_id); await bot.download_file(file.file_path,destination=path)
