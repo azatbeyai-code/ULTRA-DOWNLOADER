@@ -242,6 +242,15 @@ async def main():
         else: await c.answer(tr(c.from_user.id,"not_sub"),show_alert=True); return
         await c.answer()
 
+    @dp.callback_query(F.data.startswith("nick:page:"))
+    async def nick_page(c:CallbackQuery):
+        uid=c.from_user.id
+        page=int(c.data.rsplit(":",1)[1])
+        if uid not in states or not states[uid].get("nick_variants"):
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        await c.message.edit_text(nick_page_text(uid,page),parse_mode="HTML",reply_markup=nick_page_keyboard(page))
+        await c.answer()
+
     @dp.callback_query(F.data.startswith("fmt:"))
     async def choose_format(c:CallbackQuery):
         uid=c.from_user.id
@@ -427,17 +436,22 @@ async def main():
             base=m.text.strip()[:24]
             if not base:
                 await m.answer(tr(uid,"nick_prompt")); return
-            decorations=[
-                ("꧁༺","༻꧂"),("『","』"),("亗","亗"),("么","么"),("ツ",""),
-                ("★彡","彡★"),("乂","乂"),("♛","♛"),("✿","✿"),("⚡","⚡"),
-                ("𓆩","𓆪"),("•","•"),("彡",""),("么★","★么"),("ঔৣ","ঔৣ"),
-                ("♡","♡"),("☯","☯"),("࿐","࿐"),("『ᴾᴿᴼ』",""),("✨","✨")
+            styles=[
+                ("꧁༺","༻꧂","🔥"),("『","』","👑"),("亗","亗","⚡"),("么","么","🐉"),("ツ","","🌙"),
+                ("★彡","彡★","💎"),("乂","乂","🦅"),("♛","♛","🖤"),("✿","✿","🦋"),("⚡","⚡","🚀"),
+                ("𓆩","𓆪","🌟"),("•","•","🎯"),("彡","","💫"),("么★","★么","😈"),("ঔৣ","ঔৣ","🍀"),
+                ("♡","♡","🌹"),("☯","☯","☯"),("࿐","࿐","🪽"),("『ᴾᴿᴼ』","ツ","🎮"),("✨","✨","⭐"),
+                ("乛","乛","🧊"),("〆","〆","🐺"),("乄","乄","🦈"),("♜","♜","🏆"),("♕","♕","💫"),
+                ("⫷","⫸","🌪️"),("༒","༒","🦂"),("◥","◤","🔥"),("◤","◢","🌌"),("꧁","꧂","💠"),
+                ("么","ツ","🎧"),("『ᴳᴼᴰ』","","⚔️"),("ᵛⁱᵖ","ᵛⁱᵖ","👑"),("ᶻᶻ","ᶻᶻ","🌙"),("乂","么","💥"),
+                ("✧","✧","✨"),("☬","☬","🐲"),("♠","♠","🖤"),("♣","♣","🍀"),("♦","♦","💎"),
+                ("◈","◈","🌠"),("⟡","⟡","🪐"),("⛧","⛧","😈"),("⚜","⚜","🏅"),("❖","❖","🦚"),
+                ("╰☆☆","☆☆╯","🌈"),("ミ","彡","🎌"),("⸙","⸙","🪽"),("𖤍","𖤍","🐉")
             ]
-            emojis=["🔥","👑","💎","⚡","🦅","🌙","🐉","🖤","💫","🎯","🪽","🌟","😈","🚀","🦋","🍀","🎮","💥","🌹","⭐"]
-            variants=[f"{left}{base}{right} {emojis[i]}" for i,(left,right) in enumerate(decorations)]
-            result="\n".join(f"{i+1}. {nick}" for i,nick in enumerate(variants))
-            await m.answer("✨ Juklep24 — 20 ta tayyor nik ✨\n\n"+result,reply_markup=main_keyboard(uid))
-            states.pop(uid,None); return
+            variants=[f"{left}{base}{right} {emoji}" for left,right,emoji in styles]
+            states[uid]={"action":"nick_pages","nick_variants":variants}
+            await m.answer(nick_page_text(uid,0),parse_mode="HTML",reply_markup=nick_page_keyboard(0))
+            return
         if state.get("action")=="repeat_wait" and m.text:
             states[uid]={"action":"repeat_count","text":m.text}
             await m.answer(tr(uid,"choose_count"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[
