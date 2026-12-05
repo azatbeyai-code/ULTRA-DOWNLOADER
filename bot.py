@@ -26,7 +26,7 @@ from config import Config
 from downloader import DownloadError, VideoDownloader
 from media import MediaProcessingError, prepare_mp4_and_mp3
 from storage import (
-    init_db, touch_user, set_language, get_language, is_blocked, add_block,
+    init_db, touch_user, set_language, get_language, get_setting, set_setting, is_blocked, add_block,
     remove_block, blocked_users, user_stats, all_user_ids, add_channel,
     remove_channel, get_channels, force_sub_enabled, set_force_sub,
     support_usage, add_support_request, add_support_media, add_moderation_warning,
@@ -38,7 +38,7 @@ from qr_service import create_qr_image, parse_interval, cut_video, serve_media, 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
 log=logging.getLogger("ultra")
 ADMIN_ID=8501495238
-SUPPORT_CHAT_ID=int(os.getenv("SUPPORT_CHAT_ID") or ADMIN_ID)
+SUPPORT_CHAT_ID=int(os.getenv("SUPPORT_CHAT_ID") or "0")
 BRAND_LINE="@juklep24_bot — качественный сервис!"
 ACTIVE_MINUTES=10
 TMP=Path("temp")
@@ -48,7 +48,7 @@ image_batches={}
 image_batch_tasks={}
 
 def ad_line(uid):
-    return "@juklep24_bot — качественный сервис!" if (get_language(uid) or "ru")=="ru" else "@juklep24_bot — quality service!"
+    return {"uz":"@juklep24_bot — sifatli xizmat!","ru":"@juklep24_bot — качественный сервис!"}.get(get_language(uid) or "ru","@juklep24_bot — quality service!")
 
 def branded_file(path):
     path=Path(path)
@@ -63,8 +63,11 @@ def branded_file(path):
 
 def is_abusive(text):
     value=(text or "").lower()
-    terms=("сука","бляд","бля","хуй","пизд","еба","ебл","мудак","долбоеб","нахуй",
-           "fuck","bitch","shit","asshole","motherfucker","cunt","котак","ахмак")
+    import re
+    value=re.sub(r"[\\W_]+","",value,flags=re.UNICODE)
+    terms=("сука","бляд","бля","хуй","пизд","еба","ебл","мудак","долбоеб","нахуй","гандон","мразь",
+           "fuck","bitch","shit","asshole","motherfucker","cunt","dickhead",
+           "котак","котек","ахмак","хароми","сик","жин","пахас","далбайоб")
     return any(term in value for term in terms)
 
 def nick_page_text(uid, page):
@@ -72,7 +75,7 @@ def nick_page_text(uid, page):
     start=page*25
     title="✨ 100 креативных ников" if (get_language(uid) or "ru")=="ru" else "✨ 100 creative nicknames"
     lines="\n".join(f"{i+1+start:02d}  │  {html.escape(v)}" for i,v in enumerate(variants[start:start+25]))
-    return f"<b>{title}  ·  {page+1}/4</b>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n<pre>{lines}</pre>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n{html.escape(ad_line(uid))}
+    return f"<b>{title}  ·  {page+1}/4</b>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n<pre>{lines}</pre>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n{html.escape(ad_line(uid))}"
 
 def nick_page_keyboard(page):
     buttons=[]
@@ -126,6 +129,44 @@ TEXT={
 "saved":"Saved.","removed":"Removed.","invalid":"Could not process that request. Check the details and try again.",
 "image_limit":"You can send up to 10 images.","format_ready":"File ready:"
 }}
+
+TEXT["uz"] = {
+"choose":"🌐 Tilni tanlang / Выберите язык / Choose language",
+"welcome":"✨ Juklep24 — foydali vositalar bir joyda. Kerakli bo‘limni tanlang:",
+"admin":"🛠️ Admin panel","video":"🎬 Video yuklab olish","audio":"🎵 Audioni ajratib olish",
+"bg":"🖼️ Rasm fonini olib tashlash","repeat":"🔢 Matnni takrorlash","convert":"📄 Rasmlarni faylga aylantirish",
+"help":"🆘 Yordam","nick":"✨ Nik yaratish","qr":"🔳 QR-kod yaratish","back":"⬅️ Orqaga",
+"send_link":"Kerakli video havolasini yuboring.","nick_prompt":"Ism yoki so‘z yuboring — 4 sahifada 100 ta kreativ nik tayyorlayman.",
+"send_bg":"Fonini olib tashlash uchun rasm yuboring.","qr_prompt":"Istalgan HTTP/HTTPS havolani yuboring yoki video yuklang. Videodan 1–60 soniyalik parcha tanlashingiz mumkin.",
+"qr_interval":"Parcha boshlanishi va tugashini yuboring. Masalan: 1:20-1:40. Eng ko‘pi 60 soniya.",
+"qr_bad_interval":"Vaqt oralig‘i noto‘g‘ri. Masalan: 1:20-1:40. Parcha 1–60 soniya bo‘lishi kerak.",
+"qr_ready":"✅ QR-kod tayyor. Video havolasi 24 soat davomida hammaga ochiq bo‘ladi.",
+"qr_link_ready":"✅ QR-kod tayyor. Skaner qiling va havola ochiladi.",
+"qr_public_missing":"Videoni ommaga chiqarish uchun administrator hostingda PUBLIC_BASE_URL va portni sozlashi kerak. Oddiy havolalar QR-kodga aylantiriladi.",
+"qr_upload_error":"Videoni tayyorlab bo‘lmadi. Boshqa fayl yoki havolani sinab ko‘ring.",
+"send_images":"1 tadan 10 tagacha rasm yuboring. Tugatgach, «Tayyor» tugmasini bosing.",
+"choose_image_mode":"Rasmlarni qanday tayyorlaymiz?","separate":"Alohida fayllar","together":"Bitta faylga birlashtirish",
+"done":"✅ Tayyor","choose_format":"Natija formatini tanlang:","send_text":"Takrorlanishi kerak bo‘lgan matnni yuboring.",
+"choose_count":"Takrorlash sonini 10 dan 10 000 gacha kiriting.","repeat_done":"Tayyor! Matn nusxalash uchun tayyorlandi.",
+"help_text":"🆘 Juklep24 yordam xizmati\nMuammoingizni yozing. Bitta murojaatga 3 tagacha rasm va 3 tagacha video biriktirishingiz mumkin. Hammasini yuborgach, «Murojaatni yuborish» tugmasini bosing. Haqorat uchun avval ogohlantirish beriladi, takrorlansa bloklanadi.",
+"support_btn":"✉️ Yordamga yozish","support_wait":"Xabaringizni yozing va/yoki 3 tagacha rasm hamda 3 tagacha video biriktiring. Tayyor bo‘lgach, «Murojaatni yuborish» tugmasini bosing.",
+"support_sent":"✅ Murojaatingiz yuborildi. Rahmat!","support_submit":"📨 Murojaatni yuborish","support_empty":"Avval xabar yozing yoki rasm/video biriktiring.",
+"repeat_large":"⚠️ Matn juda katta. Qisqaroq matn yoki kamroq takrorlash sonini tanlang.",
+"blocked":"⛔ Botdan foydalanishingiz administrator tomonidan cheklangan.",
+"sub":"Botdan foydalanish uchun quyidagi kanallarga obuna bo‘ling, so‘ng «Obunani tekshirish» tugmasini bosing.",
+"check":"🔄 Obunani tekshirish","not_sub":"Siz hali barcha majburiy kanallarga obuna bo‘lmagansiz.",
+"users":"👥 Foydalanuvchilar","subadmin":"📢 Majburiy obuna","broadcast":"📨 Barchaga xabar yuborish","blacklist":"🚫 Qora ro‘yxat",
+"stats":"Jami foydalanuvchilar: {total}\nOxirgi 10 daqiqada faol: {active}\n\nSo‘nggi foydalanuvchilar:\n{list}",
+"sub_status":"Majburiy obuna: {status}\nKanallar: {channels}","on":"Yoqilgan","off":"O‘chirilgan",
+"add_channel":"➕ Kanal qo‘shish","remove_channel":"➖ Kanalni o‘chirish","toggle":"🔁 Obunani yoqish/o‘chirish",
+"add_block":"➕ ID bo‘yicha bloklash","remove_block":"➖ Blokdan chiqarish","list_block":"📋 Bloklanganlar ro‘yxati",
+"broadcast_prompt":"Barcha foydalanuvchilarga yuboriladigan matn, rasm yoki videoni yuboring.",
+"channel_prompt":"Kanal @username yoki ID sini yuboring. Bot kanal administratori bo‘lishi kerak.",
+"id_prompt":"Foydalanuvchining raqamli Telegram ID sini yuboring.","sent":"Tayyor. Yuborildi: {ok}, xatolar: {bad}.",
+"saved":"Saqlandi.","removed":"O‘chirildi.","invalid":"So‘rovni bajarib bo‘lmadi. Ma’lumotlarni tekshirib, qayta urinib ko‘ring.",
+"image_limit":"Ko‘pi bilan 10 ta rasm yuborishingiz mumkin.","format_ready":"Fayl tayyor:"
+}
+
 def tr(uid,key,**kwargs):
     lang=get_language(uid) or "ru"
     return TEXT[lang].get(key,key).format(**kwargs)
@@ -144,6 +185,7 @@ def back_keyboard(uid):
 
 def lang_keyboard():
     return InlineKeyboardMarkup(inline_keyboard=[[
+      InlineKeyboardButton(text="🇺🇿 O‘zbekcha",callback_data="lang:uz"),
       InlineKeyboardButton(text="🇷🇺 Русский",callback_data="lang:ru"),
       InlineKeyboardButton(text="🇬🇧 English",callback_data="lang:en")
     ]])
@@ -280,7 +322,7 @@ async def main():
             if not await gate(m,bot): return
             await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
         else:
-            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+TEXT["ru"]["choose"],reply_markup=lang_keyboard())
+            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+TEXT["uz"]["choose"],reply_markup=lang_keyboard())
 
     @dp.callback_query(F.data.startswith("lang:"))
     async def language(c:CallbackQuery):
@@ -375,17 +417,28 @@ async def main():
         body=(state.get("support_text") or "").strip()
         if not media and not body:
             await c.answer(tr(uid,"support_empty"),show_alert=True); return
+        support_chat_id=int(get_setting("support_chat_id",str(SUPPORT_CHAT_ID or 0)) or 0)
+        if not support_chat_id:
+            await c.message.answer("⚠️ Yordam guruhi ulanmagan. Botni guruhga qo‘shib, guruhda /set_support buyrug‘ini yuboring.")
+            await c.answer(); return
         stamp=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%d.%m.%Y %H:%M:%S")
         username=f"@{c.from_user.username}" if c.from_user.username else "—"
-        header=("📩 <b>YANGI MUROJAAT</b>\n\n"
-                f"👤 <b>{html.escape(c.from_user.full_name)}</b> yozdi\n"
-                f"🕒 <b>Vaqti:</b> {stamp}\n"
-                f"🔗 <b>Ismi:</b> {html.escape(username)}\n"
-                f"🆔 <b>ID:</b> <code>{uid}</code>\n\n"
-                f"💬 <b>Yozgan xabar:</b>\n{html.escape(body) if body else '—'}")
+        lang=get_language(uid) or "ru"
+        labels={
+          "uz":("YANGI MUROJAAT","yozdi","Vaqti","Ismi","Yozgan xabar"),
+          "ru":("НОВОЕ ОБРАЩЕНИЕ","написал(а)","Время","Имя","Текст обращения"),
+          "en":("NEW SUPPORT REQUEST","wrote","Time","Username","Message")
+        }
+        title,verb,time_label,name_label,body_label=labels.get(lang,labels["en"])
+        header=(f"📩 <b>{title}</b>\\n\\n"
+                f"👤 <b>{html.escape(c.from_user.full_name)}</b> {verb}\\n"
+                f"🕒 <b>{time_label}:</b> {stamp}\\n"
+                f"🔗 <b>{name_label}:</b> {html.escape(username)}\\n"
+                f"🆔 <b>Telegram ID:</b> <code>{uid}</code>\\n\\n"
+                f"💬 <b>{body_label}:</b>\\n{html.escape(body) if body else '—'}")
         try:
             if not media:
-                await bot.send_message(SUPPORT_CHAT_ID,header,parse_mode="HTML")
+                await bot.send_message(support_chat_id,header,parse_mode="HTML")
             else:
                 items=[]
                 for index,item in enumerate(media):
@@ -397,11 +450,11 @@ async def main():
                 if len(items)==1:
                     item=media[0]
                     if item["kind"]=="photo":
-                        await bot.send_photo(SUPPORT_CHAT_ID,item["file_id"],caption=header,parse_mode="HTML")
+                        await bot.send_photo(support_chat_id,item["file_id"],caption=header,parse_mode="HTML")
                     else:
-                        await bot.send_video(SUPPORT_CHAT_ID,item["file_id"],caption=header,parse_mode="HTML")
+                        await bot.send_video(support_chat_id,item["file_id"],caption=header,parse_mode="HTML")
                 else:
-                    await bot.send_media_group(SUPPORT_CHAT_ID,items)
+                    await bot.send_media_group(support_chat_id,items)
             states.pop(uid,None)
             await c.message.answer(tr(uid,"support_sent"),reply_markup=back_keyboard(uid))
         except TelegramAPIError:
@@ -452,9 +505,14 @@ async def main():
     @dp.message()
     async def all_messages(m:Message):
         uid=m.from_user.id
-        if m.chat.id==SUPPORT_CHAT_ID and uid==ADMIN_ID and m.reply_to_message:
+        if m.chat.type in ("group","supergroup") and uid==ADMIN_ID and (m.text or "").split("@")[0].split()[0:1]==["/set_support"]:
+            set_setting("support_chat_id",m.chat.id)
+            await m.reply("✅ Yordam guruhi muvaffaqiyatli ulandi. Endi murojaatlar shu guruhga keladi.")
+            return
+        support_chat_id=int(get_setting("support_chat_id",str(SUPPORT_CHAT_ID or 0)) or 0)
+        if m.chat.id==support_chat_id and uid==ADMIN_ID and m.reply_to_message:
             source=m.reply_to_message.text or m.reply_to_message.caption or ""
-            match=__import__("re").search(r"(?:ID:|ID</b>:)\s*(\d+)",source)
+            match=__import__("re").search(r"<code>(\d+)</code>",source)
             if match:
                 target=int(match.group(1))
                 try:
@@ -469,7 +527,7 @@ async def main():
         if uid!=ADMIN_ID and is_abusive(m.text or m.caption or ""):
             warnings=add_moderation_warning(uid)
             if warnings==1:
-                msg="Пожалуйста, соблюдайте уважительный тон. Это предупреждение." if (get_language(uid) or "ru")=="ru" else "Please keep the conversation respectful. This is your warning."
+                msg={"uz":"Iltimos, hurmat bilan yozing. Bu birinchi ogohlantirish.","ru":"Пожалуйста, соблюдайте уважительный тон. Это предупреждение.","en":"Please keep the conversation respectful. This is your warning."}.get(get_language(uid) or "ru")
                 await m.answer(msg)
             else:
                 add_block(uid)
