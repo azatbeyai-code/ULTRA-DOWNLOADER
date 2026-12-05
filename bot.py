@@ -548,8 +548,8 @@ async def main():
                 await m.answer_document(FSInputFile(named),caption=ad_line(uid))
             except Exception:
                 log.exception("background removal failed")
-                await m.answer("Background removal is temporarily unavailable. Please try again later.")
-            finally: path.unlink(missing_ok=True); out.unlink(missing_ok=True)
+                await m.answer("Не удалось удалить фон. Попробуйте другое изображение позже." if (get_language(uid) or "ru")=="ru" else "Could not remove the background. Please try another image later.")
+            finally: path.unlink(missing_ok=True); out.unlink(missing_ok=True); Path(str(out).replace(out.suffix,"_@juklep24_bot"+out.suffix)).unlink(missing_ok=True)
             return
         if state.get("action") in ("video","audio") or (m.text and ("http://" in m.text or "https://" in m.text)):
             try: url,platform=extract_and_validate_url(m.text or "")
@@ -566,14 +566,19 @@ async def main():
                     else:
                         from media import prepare_mp3
                         audio_path,audio_title=await prepare_mp3(downloaded.video_path,work,downloaded.title)
-                    await m.answer_audio(FSInputFile(audio_path),title=audio_title,performer="Juklep24 bot",caption=BRAND_LINE)
+                    audio_path=branded_file(audio_path)
+                    await m.answer_audio(FSInputFile(audio_path),title=audio_title,performer="Juklep24 bot",caption=ad_line(uid))
                 else:
                     prepared=await prepare_mp4_and_mp3(downloaded.video_path,work,downloaded.title)
-                    await m.answer_video(FSInputFile(prepared.mp4_path),supports_streaming=True,caption=BRAND_LINE)
-                await status.edit_text("✅ Done")
-            except (DownloadError,MediaProcessingError) as e: await status.edit_text(e.ru_message)
+                    video_path=branded_file(prepared.mp4_path)
+                    await m.answer_video(FSInputFile(video_path),supports_streaming=True,caption=ad_line(uid))
+                await status.edit_text("✅ Готово" if (get_language(uid) or "ru")=="ru" else "✅ Done")
+            except (DownloadError,MediaProcessingError) as e:
+                msg=str(e)
+                await status.edit_text(msg if (get_language(uid) or "ru")=="ru" else "The file could not be downloaded or processed. Please check the link and try again later.")
             except Exception:
-                log.exception("download failed"); await status.edit_text("⚠️ Download failed. Try again later.")
+                log.exception("download failed")
+                await status.edit_text("⚠️ Не удалось обработать файл. Попробуйте позже." if (get_language(uid) or "ru")=="ru" else "⚠️ Unable to process this file. Please try again later.")
             finally: shutil.rmtree(work,ignore_errors=True); states.pop(uid,None)
             return
         await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
