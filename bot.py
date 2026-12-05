@@ -47,7 +47,11 @@ def ad_line(uid):
 
 def branded_file(path):
     path=Path(path)
-    target=path.with_name(f"{path.stem}_@juklep24_bot{path.suffix}")
+    if path.stem.startswith(("images_","image_","nobg_")):
+        number=int(uuid.uuid4().hex[:8],16)%90000+10000
+        target=path.with_name(f"image_{number}_@juklep24_bot{path.suffix}")
+    else:
+        target=path.with_name(f"{path.stem}_@juklep24_bot{path.suffix}")
     if target != path:
         path.replace(target)
     return target
