@@ -37,7 +37,7 @@ def extract_and_validate_url(text: str) -> tuple[str, str]:
     platform = PLATFORMS.get(host)
     if not platform:
         raise URLValidationError(
-            "❌ Эта платформа не поддерживается. Отправьте ссылку YouTube, Instagram или TikTok."
+            "❌ Этот тип ссылки не поддерживается. Отправьте корректную ссылку на доступное видео."
         )
     if not parsed.path or parsed.path == "/":
         raise URLValidationError("❌ В ссылке не найдено видео.")
