@@ -78,7 +78,7 @@ TEXT={
 "send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово для создания 50 оригинальных ников на двух страницах с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
-"choose_count":"Введите количество повторений числом от 10 до 10 000.","repeat_done":"Готово! Текст отправлен сообщениями.",
+"choose_count":"Введите количество повторений числом от 10 до 10 000.","repeat_done":"Готово! Повторённый текст подготовлен для копирования.",
 "help_text":"Правила поддержки: до 3 обращений в день. В каждом обращении до 3 фото и 3 видео. Первое оскорбление — предупреждение, повторное — блокировка. Нажмите кнопку ниже, чтобы написать администратору.", "support_btn":"✉️ Написать в поддержку", "support_wait":"Отправьте сообщение или медиа администратору. До 3 фото и 3 видео; нажмите «Назад», когда закончите.", "support_sent":"✅ Сообщение отправлено в поддержку.", "repeat_large":"⚠️ Слишком большой текст. Отправьте более короткий текст или выберите меньше повторений.","blocked":"⛔ Доступ к боту ограничен администратором.",
 "sub":"Для использования бота подпишитесь на все каналы ниже, затем нажмите «Проверить подписку».",
 "check":"🔄 Проверить подписку","not_sub":"Вы ещё не подписались на все обязательные каналы.",
@@ -100,7 +100,7 @@ TEXT={
 "send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word and I will create 50 creative nicknames across two pages with symbols and emojis.","send_bg":"Send an image to remove its background.",
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
-"choose_count":"Enter the number of repetitions (10–10,000).","repeat_done":"Done! Your text has been sent in chat messages.",
+"choose_count":"Enter the number of repetitions (10–10,000).","repeat_done":"Done! Your repeated text is ready to copy.",
 "help_text":"Support rules: up to 3 requests per day, with up to 3 photos and 3 videos per request. First abuse gets a warning; repeated abuse results in a block. Tap below to contact the administrator.", "support_btn":"✉️ Write to support", "support_wait":"Send your message or media to the administrator. Up to 3 photos and 3 videos; tap Back when finished.", "support_sent":"✅ Your message was sent to support.", "repeat_large":"⚠️ The text is too large. Use shorter text or choose fewer repetitions.","blocked":"⛔ Your access to this bot has been restricted.",
 "sub":"Join all channels below, then tap Check subscription.","check":"🔄 Check subscription",
 "not_sub":"You have not joined all required channels yet.","users":"👥 Users","subadmin":"📢 Mandatory subscription",
@@ -304,31 +304,6 @@ async def main():
             await c.message.answer(tr(uid,"choose_image_mode"),reply_markup=image_mode_keyboard(uid))
         await c.answer()
 
-    @dp.callback_query(F.data.startswith("repeat:"))
-    async def repeat_count(c:CallbackQuery):
-        uid=c.from_user.id; count=int(c.data.split(":")[1]); content=states.get(uid,{}).get("text","")
-        if not content: await c.answer(tr(uid,"invalid"),show_alert=True); return
-        signature="\n"+BRAND_LINE
-        unit=content+"\n"
-        if len(unit.encode("utf-8"))*count > min(cfg.max_file_size_bytes, 2_000_000):
-            await c.message.answer(tr(uid,"repeat_large"))
-            await c.answer(); return
-        limit=3800-len(signature); chunk=""
-        try:
-            for _ in range(count):
-                part=unit
-                while part:
-                    room=limit-len(chunk)
-                    if room<=0:
-                        await c.message.answer(chunk+signature); await asyncio.sleep(1.05); chunk=""; room=limit
-                    take=min(room,len(part)); chunk+=part[:take]; part=part[take:]
-                    if len(chunk)>=limit:
-                        await c.message.answer(chunk+signature); await asyncio.sleep(1.05); chunk=""
-            if chunk: await c.message.answer(chunk+signature)
-            await c.message.answer(tr(uid,"repeat_done"))
-        finally: states.pop(uid,None)
-        await c.answer()
-
     @dp.callback_query(F.data=="support:write")
     async def support_start(c:CallbackQuery):
         uid=c.from_user.id
@@ -502,19 +477,17 @@ async def main():
             unit=content+"\n"
             if len(unit.encode("utf-8"))*count > min(cfg.max_file_size_bytes,2_000_000):
                 await m.answer(tr(uid,"repeat_large")); states.pop(uid,None); return
-            limit=3400-len(signature)
             chunk=""
+            escaped_units=0
             for _ in range(count):
-                part=unit
-                while part:
-                    room=limit-len(chunk)
-                    if room<=0:
+                for char in unit:
+                    cost=len(html.escape(char))
+                    if chunk and escaped_units+cost>3650:
                         await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
-                        await asyncio.sleep(1.05); chunk=""; room=limit
-                    take=min(room,len(part)); chunk+=part[:take]; part=part[take:]
-                    if len(chunk)>=limit:
-                        await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
-                        await asyncio.sleep(1.05); chunk=""
+                        await asyncio.sleep(1.05)
+                        chunk=""; escaped_units=0
+                    chunk+=char
+                    escaped_units+=cost
             if chunk:
                 await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
             await m.answer(tr(uid,"repeat_done"),reply_markup=main_keyboard(uid))
