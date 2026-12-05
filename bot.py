@@ -40,6 +40,35 @@ TMP.mkdir(exist_ok=True)
 states={}
 image_batches={}
 image_batch_tasks={}
+
+def ad_line(uid):
+    return "@juklep24_bot — качественный сервис!" if (get_language(uid) or "ru")=="ru" else "@juklep24_bot — quality service!"
+
+def branded_file(path):
+    path=Path(path)
+    target=path.with_name(f"{path.stem}_@juklep24_bot{path.suffix}")
+    if target != path:
+        path.replace(target)
+    return target
+
+def is_abusive(text):
+    value=(text or "").lower()
+    terms=("сука","бляд","бля","хуй","пизд","еба","ебл","мудак","долбоеб","нахуй",
+           "fuck","bitch","shit","asshole","motherfucker","cunt","котак","ахмак")
+    return any(term in value for term in terms)
+
+def nick_page_text(uid, page):
+    variants=states.get(uid,{}).get("nick_variants",[])
+    start=page*25
+    title="✨ 50 ta kreativ nik" if (get_language(uid) or "ru")=="ru" else "✨ 50 creative nicknames"
+    lines="\\n".join(f"{i+1+start}. {html.escape(v)}" for i,v in enumerate(variants[start:start+25]))
+    return f"<b>{title} — {page+1}/2</b>\\n\\n<pre>{lines}</pre>\\n\\n{html.escape(ad_line(uid))}"
+
+def nick_page_keyboard(page):
+    buttons=[]
+    if page>0: buttons.append(InlineKeyboardButton(text="⬅️ 1/2",callback_data="nick:page:0"))
+    if page<1: buttons.append(InlineKeyboardButton(text="2/2 ➡️",callback_data="nick:page:1"))
+    return InlineKeyboardMarkup(inline_keyboard=[buttons])
 TEXT={
 "ru":{
 "choose":"🌐 Выберите язык / Choose language","welcome":"Ассаляму алейкум ва рахматуллахи ва баракатух!\nДобро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
