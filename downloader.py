@@ -33,6 +33,7 @@ class VideoDownloader:
         platform: str,
         user_dir: Path,
         on_progress: Callable[[int], Awaitable[None]],
+        mode: str = "video",
     ) -> DownloadedMedia:
         async with self.semaphore:
             loop = asyncio.get_running_loop()
@@ -66,7 +67,10 @@ class VideoDownloader:
                 "no_warnings": True,
                 "restrictfilenames": True,
             }
-            if platform == "youtube":
+            if mode == "audio":
+                options["format"] = "bestaudio/best"
+                options.pop("merge_output_format", None)
+            elif platform == "youtube":
                 options["format"] = (
                     "bestvideo[ext=mp4]+bestaudio[ext=m4a]/"
                     "best[ext=mp4]/best"
