@@ -16,7 +16,8 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.filters import CommandStart
 from aiogram.types import (
     Message, CallbackQuery, FSInputFile, InlineKeyboardMarkup,
-    InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
+    InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton,
+    InputMediaPhoto, InputMediaVideo
 )
 from PIL import Image, ImageOps
 from aiohttp import web
@@ -37,6 +38,7 @@ from qr_service import create_qr_image, parse_interval, cut_video, serve_media, 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
 log=logging.getLogger("ultra")
 ADMIN_ID=8501495238
+SUPPORT_CHAT_ID=int(os.getenv("SUPPORT_CHAT_ID") or ADMIN_ID)
 BRAND_LINE="@juklep24_bot — качественный сервис!"
 ACTIVE_MINUTES=10
 TMP=Path("temp")
@@ -69,8 +71,8 @@ def nick_page_text(uid, page):
     variants=states.get(uid,{}).get("nick_variants",[])
     start=page*25
     title="✨ 100 креативных ников" if (get_language(uid) or "ru")=="ru" else "✨ 100 creative nicknames"
-    lines="\n".join(f"{i+1+start}. {html.escape(v)}" for i,v in enumerate(variants[start:start+25]))
-    return f"<b>{title} — {page+1}/4</b>\n\n<pre>{lines}</pre>\n\n{html.escape(ad_line(uid))}"
+    lines="\n".join(f"{i+1+start:02d}  │  {html.escape(v)}" for i,v in enumerate(variants[start:start+25]))
+    return f"<b>{title}  ·  {page+1}/4</b>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n<pre>{lines}</pre>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n{html.escape(ad_line(uid))}
 
 def nick_page_keyboard(page):
     buttons=[]
@@ -79,7 +81,7 @@ def nick_page_keyboard(page):
     return InlineKeyboardMarkup(inline_keyboard=[buttons])
 TEXT={
 "ru":{
-"choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
+"choose":"🌐 Выберите язык / Choose language","welcome":"✨ Juklep24 — ваши полезные инструменты в одном месте. Выберите действие:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
 "convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","qr":"🔳 Создать QR-код","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
 "send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово для создания 100 оригинальных ников на четырёх страницах с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
@@ -87,9 +89,9 @@ TEXT={
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
 "choose_count":"Введите количество повторений от 10 до 10.000.","repeat_done":"Готово! Повторённый текст подготовлен для копирования.",
-"help_text":"Правила поддержки: до 3 обращений в день. В каждом обращении до 3 фото и 3 видео. Первое оскорбление — предупреждение, повторное — блокировка. Нажмите кнопку ниже, чтобы написать администратору.", "support_btn":"✉️ Написать в поддержку", "support_wait":"Отправьте сообщение или медиа администратору. До 3 фото и 3 видео; нажмите «Назад», когда закончите.", "support_sent":"✅ Сообщение отправлено администратору. Можете отправить ещё материалы или нажать «Назад».", "repeat_large":"⚠️ Слишком большой текст. Отправьте более короткий текст или выберите меньше повторений.","blocked":"⛔ Доступ к боту ограничен администратором.",
+"help_text":"🆘 Поддержка Juklep24\nОпишите проблему одним сообщением. Можно приложить до 3 фото и 3 видео. Нажмите кнопку отправки, когда всё будет готово. Первое оскорбление — предупреждение, повторное — блокировка.", "support_btn":"✉️ Написать в поддержку", "support_wait":"Напишите сообщение и/или прикрепите до 3 фото и 3 видео. Когда закончите, нажмите «Отправить обращение».", "support_sent":"✅ Обращение отправлено. Спасибо!", "repeat_large":"⚠️ Слишком большой текст. Отправьте более короткий текст или выберите меньше повторений.","blocked":"⛔ Доступ к боту ограничен администратором.",
 "sub":"Для использования бота подпишитесь на все каналы ниже, затем нажмите «Проверить подписку».",
-"check":"🔄 Проверить подписку","not_sub":"Вы ещё не подписались на все обязательные каналы.",
+"check":"🔄 Проверить подписку","not_sub":"Вы ещё не подписались на все обязательные каналы.","support_submit":"📨 Отправить обращение","support_empty":"Сначала напишите сообщение или прикрепите фото/видео.",
 "users":"👥 Пользователи","subadmin":"📢 Обязательная подписка","broadcast":"📨 Рассылка всем",
 "blacklist":"🚫 Чёрный список","stats":"Всего пользователей: {total}\nАктивны за 10 минут: {active}\n\nПоследние пользователи:\n{list}",
 "sub_status":"Обязательная подписка: {status}\nКаналы: {channels}","on":"Включена","off":"Выключена",
@@ -102,7 +104,7 @@ TEXT={
 "image_limit":"Можно отправить максимум 10 изображений.","format_ready":"Файл готов:"
 },
 "en":{
-"choose":"🌐 Choose language / Выберите язык","welcome":"Welcome to my bot Juklep24! Choose a service:", "admin":"🛠️ Admin panel",
+"choose":"🌐 Choose language / Выберите язык","welcome":"✨ Juklep24 — your useful tools in one place. Choose an action:", "admin":"🛠️ Admin panel",
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
 "convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","qr":"🔳 QR Generator","admin":"🛠️ Admin panel","back":"⬅️ Back",
 "send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word and I will create 100 creative nicknames across four pages with symbols and emojis.","send_bg":"Send an image to remove its background.",
@@ -110,9 +112,9 @@ TEXT={
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
 "choose_count":"Enter the number of repetitions (10–10,000).","repeat_done":"Done! Your repeated text is ready to copy.",
-"help_text":"Support rules: up to 3 requests per day, with up to 3 photos and 3 videos per request. First abuse gets a warning; repeated abuse results in a block. Tap below to contact the administrator.", "support_btn":"✉️ Write to support", "support_wait":"Send your message or media to the administrator. Up to 3 photos and 3 videos; tap Back when finished.", "support_sent":"✅ Sent to the administrator. You may send more materials or tap Back to finish.", "repeat_large":"⚠️ The text is too large. Use shorter text or choose fewer repetitions.","blocked":"⛔ Your access to this bot has been restricted.",
+"help_text":"🆘 Juklep24 Support\nDescribe the issue in one message. You can attach up to 3 photos and 3 videos. Tap Send request when everything is ready. First abuse gets a warning; repeated abuse results in a block.", "support_btn":"✉️ Contact support", "support_wait":"Write your message and/or attach up to 3 photos and 3 videos. When ready, tap Send request.", "support_sent":"✅ Your request has been sent. Thank you!", "repeat_large":"⚠️ The text is too large. Use shorter text or choose fewer repetitions.","blocked":"⛔ Your access to this bot has been restricted.",
 "sub":"Join all channels below, then tap Check subscription.","check":"🔄 Check subscription",
-"not_sub":"You have not joined all required channels yet.","users":"👥 Users","subadmin":"📢 Mandatory subscription",
+"not_sub":"You have not joined all required channels yet.","support_submit":"📨 Send request","support_empty":"Write a message or attach a photo/video first.","users":"👥 Users","subadmin":"📢 Mandatory subscription",
 "broadcast":"📨 Broadcast to all","blacklist":"🚫 Blacklist",
 "stats":"Total users: {total}\nActive in last 10 minutes: {active}\n\nRecent users:\n{list}",
 "sub_status":"Mandatory subscription: {status}\nChannels: {channels}","on":"On","off":"Off",
@@ -178,14 +180,33 @@ async def subscription_ok(bot,user_id):
             return False
     return True
 
+async def subscription_prompt(message,uid):
+    rows=[]
+    for channel in get_channels():
+        if channel.startswith("@"):
+            rows.append([InlineKeyboardButton(text="📢 "+channel,url=f"https://t.me/{channel[1:]}")])
+        elif channel.startswith(("https://t.me/","http://t.me/")):
+            rows.append([InlineKeyboardButton(text="📢 Открыть канал" if (get_language(uid) or "ru")=="ru" else "📢 Open channel",url=channel)])
+    rows.append([InlineKeyboardButton(text=tr(uid,"check"),callback_data="sub:check")])
+    await message.answer(tr(uid,"sub"),reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
 async def gate(message,bot):
     uid=message.from_user.id
     if is_blocked(uid):
         await message.answer(tr(uid,"blocked")); return False
     if not await subscription_ok(bot,uid):
-        rows=[[InlineKeyboardButton(text=c, url=f"https://t.me/{c.lstrip('@')}")] for c in get_channels() if c.startswith("@")]
-        rows.append([InlineKeyboardButton(text=tr(uid,"check"),callback_data="sub:check")])
-        await message.answer(tr(uid,"sub"),reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return False
+        await subscription_prompt(message,uid); return False
+    return True
+
+async def callback_gate(c,bot):
+    uid=c.from_user.id
+    if uid==ADMIN_ID: return True
+    if is_blocked(uid):
+        await c.answer(tr(uid,"blocked"),show_alert=True); return False
+    if not await subscription_ok(bot,uid):
+        await subscription_prompt(c.message,uid)
+        await c.answer(tr(uid,"not_sub"),show_alert=True)
+        return False
     return True
 
 async def make_images_file(paths,fmt,out):
@@ -252,8 +273,12 @@ async def main():
         uid=m.from_user.id
         lang=touch_user(uid,m.from_user.username,m.from_user.first_name)
         states.pop(uid,None)
+        if is_blocked(uid):
+            await m.answer(tr(uid,"blocked")); return
         if lang:
-            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+tr(uid,"welcome"),reply_markup=main_keyboard(uid))
+            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!")
+            if not await gate(m,bot): return
+            await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
         else:
             await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+TEXT["ru"]["choose"],reply_markup=lang_keyboard())
 
@@ -261,11 +286,15 @@ async def main():
     async def language(c:CallbackQuery):
         lang=c.data.split(":")[1]; set_language(c.from_user.id,lang)
         await c.message.edit_reply_markup(reply_markup=None)
-        await c.message.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+TEXT[lang]["welcome"],reply_markup=main_keyboard(c.from_user.id))
+        if not await gate(c.message,bot):
+            await c.answer(); return
+        await c.message.answer(TEXT[lang]["welcome"],reply_markup=main_keyboard(c.from_user.id))
         await c.answer()
 
     @dp.callback_query(F.data=="sub:check")
     async def check_sub(c:CallbackQuery):
+        if is_blocked(c.from_user.id):
+            await c.answer(tr(c.from_user.id,"blocked"),show_alert=True); return
         if await subscription_ok(bot,c.from_user.id):
             await c.message.answer(tr(c.from_user.id,"welcome"),reply_markup=main_keyboard(c.from_user.id))
         else: await c.answer(tr(c.from_user.id,"not_sub"),show_alert=True); return
@@ -273,6 +302,7 @@ async def main():
 
     @dp.callback_query(F.data.startswith("nick:page:"))
     async def nick_page(c:CallbackQuery):
+        if not await callback_gate(c,bot): return
         uid=c.from_user.id
         page=int(c.data.rsplit(":",1)[1])
         if not 0 <= page < 4:
@@ -284,6 +314,7 @@ async def main():
 
     @dp.callback_query(F.data.startswith("fmt:"))
     async def choose_format(c:CallbackQuery):
+        if not await callback_gate(c,bot): return
         uid=c.from_user.id
         paths=image_batches.get(uid,[])
         if not paths:
@@ -318,6 +349,7 @@ async def main():
 
     @dp.callback_query(F.data.startswith("images:mode:"))
     async def image_mode(c:CallbackQuery):
+        if not await callback_gate(c,bot): return
         uid=c.from_user.id
         states.setdefault(uid,{})["image_mode"]=c.data.rsplit(":",1)[-1]
         await c.message.answer(tr(uid,"choose_format"),reply_markup=fmt_keyboard())
@@ -325,15 +357,56 @@ async def main():
 
     @dp.callback_query(F.data=="support:write")
     async def support_start(c:CallbackQuery):
+        if not await callback_gate(c,bot): return
         uid=c.from_user.id
-        day=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%Y-%m-%d")
-        usage=support_usage(uid,day)
-        if usage["requests"]>=3:
-            msg="На сегодня лимит обращений исчерпан (3 в день)." if (get_language(uid) or "ru")=="ru" else "You have reached today's limit of 3 support requests."
-            await c.answer(msg,show_alert=True); return
-        add_support_request(uid,day)
-        states[uid]={"action":"support_wait","support_photos":0,"support_videos":0,"support_text_sent":False}
-        await c.message.answer(tr(uid,"support_wait"),reply_markup=back_keyboard(uid))
+        states[uid]={"action":"support_wait","support_photos":0,"support_videos":0,"support_media":[],"support_text":""}
+        kb=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=tr(uid,"support_submit"),callback_data="support:send")]])
+        await c.message.answer(tr(uid,"support_wait"),reply_markup=kb)
+        await c.answer()
+
+    @dp.callback_query(F.data=="support:send")
+    async def support_send(c:CallbackQuery):
+        uid=c.from_user.id
+        if not await callback_gate(c,bot): return
+        state=states.get(uid,{})
+        if state.get("action")!="support_wait":
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        media=state.get("support_media",[])
+        body=(state.get("support_text") or "").strip()
+        if not media and not body:
+            await c.answer(tr(uid,"support_empty"),show_alert=True); return
+        stamp=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%d.%m.%Y %H:%M:%S")
+        username=f"@{c.from_user.username}" if c.from_user.username else "—"
+        header=("📩 <b>YANGI MUROJAAT</b>\n\n"
+                f"👤 <b>{html.escape(c.from_user.full_name)}</b> yozdi\n"
+                f"🕒 <b>Vaqti:</b> {stamp}\n"
+                f"🔗 <b>Ismi:</b> {html.escape(username)}\n"
+                f"🆔 <b>ID:</b> <code>{uid}</code>\n\n"
+                f"💬 <b>Yozgan xabar:</b>\n{html.escape(body) if body else '—'}")
+        try:
+            if not media:
+                await bot.send_message(SUPPORT_CHAT_ID,header,parse_mode="HTML")
+            else:
+                items=[]
+                for index,item in enumerate(media):
+                    caption=header if index==0 else None
+                    if item["kind"]=="photo":
+                        items.append(InputMediaPhoto(media=item["file_id"],caption=caption,parse_mode="HTML" if caption else None))
+                    else:
+                        items.append(InputMediaVideo(media=item["file_id"],caption=caption,parse_mode="HTML" if caption else None))
+                if len(items)==1:
+                    item=media[0]
+                    if item["kind"]=="photo":
+                        await bot.send_photo(SUPPORT_CHAT_ID,item["file_id"],caption=header,parse_mode="HTML")
+                    else:
+                        await bot.send_video(SUPPORT_CHAT_ID,item["file_id"],caption=header,parse_mode="HTML")
+                else:
+                    await bot.send_media_group(SUPPORT_CHAT_ID,items)
+            states.pop(uid,None)
+            await c.message.answer(tr(uid,"support_sent"),reply_markup=back_keyboard(uid))
+        except TelegramAPIError:
+            log.exception("support delivery failed")
+            await c.message.answer(tr(uid,"invalid"))
         await c.answer()
 
     @dp.callback_query(F.data.startswith("adm:"))
@@ -379,6 +452,18 @@ async def main():
     @dp.message()
     async def all_messages(m:Message):
         uid=m.from_user.id
+        if m.chat.id==SUPPORT_CHAT_ID and uid==ADMIN_ID and m.reply_to_message:
+            source=m.reply_to_message.text or m.reply_to_message.caption or ""
+            match=__import__("re").search(r"(?:ID:|ID</b>:)\s*(\d+)",source)
+            if match:
+                target=int(match.group(1))
+                try:
+                    if m.text: await bot.send_message(target,m.text)
+                    else: await bot.copy_message(target,m.chat.id,m.message_id)
+                    await m.reply("✅ Javob foydalanuvchiga yuborildi.")
+                except TelegramAPIError:
+                    await m.reply("⚠️ Javobni yuborib bo‘lmadi.")
+                return
         touch_user(uid,m.from_user.username,m.from_user.first_name)
         if uid!=ADMIN_ID and not await gate(m,bot): return
         if uid!=ADMIN_ID and is_abusive(m.text or m.caption or ""):
@@ -438,8 +523,7 @@ async def main():
             states[uid]={"action":"nick_wait"}
             await m.answer(tr(uid,"nick_prompt"),reply_markup=back_keyboard(uid)); return
         if text==tr(uid,"help"):
-            await m.answer(tr(uid,"help_text"),reply_markup=back_keyboard(uid))
-            await m.answer("✉️",reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            await m.answer(tr(uid,"help_text"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[
               [InlineKeyboardButton(text=tr(uid,"support_btn"),callback_data="support:write")]
             ])); return
         if text==tr(uid,"admin") and uid==ADMIN_ID:
@@ -538,32 +622,27 @@ async def main():
                 states.pop(uid,None)
             return
         if state.get("action")=="support_wait":
-            if m.text:
-                if state.get("support_text_sent"):
-                    msg="В одном обращении можно отправить только одно текстовое сообщение. Дополнительно доступны до 3 фото и 3 видео." if (get_language(uid) or "ru")=="ru" else "Only one text message is allowed per request. You can also attach up to 3 photos and 3 videos."
-                    await m.answer(msg); return
-                state["support_text_sent"]=True
-            day=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%Y-%m-%d")
             is_photo=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
             is_video=bool(m.video) or bool(m.document and (m.document.mime_type or "").startswith("video/"))
             if is_photo:
                 if state.get("support_photos",0)>=3:
                     await m.answer("Максимум 3 фото в одном обращении." if (get_language(uid) or "ru")=="ru" else "Maximum 3 photos per request."); return
                 state["support_photos"]=state.get("support_photos",0)+1
-                add_support_media(uid,day,"photos")
-            if is_video:
+                file_id=m.photo[-1].file_id if m.photo else m.document.file_id
+                state.setdefault("support_media",[]).append({"kind":"photo","file_id":file_id})
+            elif is_video:
                 if state.get("support_videos",0)>=3:
                     await m.answer("Максимум 3 видео в одном обращении." if (get_language(uid) or "ru")=="ru" else "Maximum 3 videos per request."); return
                 state["support_videos"]=state.get("support_videos",0)+1
-                add_support_media(uid,day,"videos")
-            try:
-                who=f"📩 Support message\nUser: {m.from_user.full_name}\nID: {uid}\nUsername: @{m.from_user.username or '—'}"
-                await bot.send_message(ADMIN_ID,who)
-                await bot.copy_message(ADMIN_ID,m.chat.id,m.message_id)
-                await m.answer(tr(uid,"support_sent"),reply_markup=back_keyboard(uid))
-            except TelegramAPIError:
-                log.exception("support delivery failed")
-                await m.answer(tr(uid,"invalid"))
+                file_id=m.video.file_id if m.video else m.document.file_id
+                state.setdefault("support_media",[]).append({"kind":"video","file_id":file_id})
+            elif m.text:
+                state["support_text"]=(state.get("support_text","")+"\n"+m.text).strip()
+            elif m.caption:
+                state["support_text"]=(state.get("support_text","")+"\n"+m.caption).strip()
+            else:
+                await m.answer("Только текст, фото и видео." if (get_language(uid) or "ru")=="ru" else "Only text, photos and videos are supported."); return
+            await m.answer("➕ Принято. Когда закончите, нажмите «Отправить обращение»." if (get_language(uid) or "ru")=="ru" else "➕ Added. Tap Send request when finished.")
             return
         if state.get("action")=="nick_wait" and m.text:
             base=m.text.strip()[:24]
@@ -603,24 +682,23 @@ async def main():
                 await m.answer(tr(uid,"choose_count")); return
             if not 10<=count<=10000:
                 await m.answer(tr(uid,"choose_count")); return
-            content=state.get("text","")
-            signature="\n"+ad_line(uid)
-            unit=content+"\n"
-            if len(unit.encode("utf-8"))*count > min(cfg.max_file_size_bytes,2_000_000):
+            content=state.get("text","").strip()
+            total_bytes=len(content.encode("utf-8"))*count+(count-1)
+            if total_bytes > min(cfg.max_file_size_bytes,2_000_000):
                 await m.answer(tr(uid,"repeat_large")); states.pop(uid,None); return
+            repeated=" ".join([content]*count)
             chunk=""
             escaped_units=0
-            for _ in range(count):
-                for char in unit:
-                    cost=len(html.escape(char).encode("utf-16-le"))//2
-                    if chunk and escaped_units+cost>3650:
-                        await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
-                        await asyncio.sleep(1.05)
-                        chunk=""; escaped_units=0
-                    chunk+=char
-                    escaped_units+=cost
+            for char in repeated:
+                cost=len(html.escape(char).encode("utf-16-le"))//2
+                if chunk and escaped_units+cost>3600:
+                    await m.answer("<pre>"+html.escape(chunk)+"</pre>",parse_mode="HTML")
+                    await asyncio.sleep(1.05)
+                    chunk=""; escaped_units=0
+                chunk+=char
+                escaped_units+=cost
             if chunk:
-                await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
+                await m.answer("<pre>"+html.escape(chunk)+"</pre>\n"+html.escape(ad_line(uid)),parse_mode="HTML")
             await m.answer(tr(uid,"repeat_done"),reply_markup=main_keyboard(uid))
             states.pop(uid,None); return
         if state.get("action")=="images" and (m.photo or (m.document and (m.document.mime_type or "").startswith("image/"))):
