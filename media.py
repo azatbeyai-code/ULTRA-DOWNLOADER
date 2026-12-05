@@ -55,6 +55,21 @@ async def has_audio(path: Path) -> bool:
     return code == 0 and "audio" in output.lower()
 
 
+async def prepare_mp3(source_path: Path, work_dir: Path, raw_title: str) -> tuple[Path, str]:
+    if not shutil.which("ffmpeg"):
+        raise MediaProcessingError("⚙️ На сервере не найден FFmpeg. Обратитесь к администратору.")
+    title = safe_filename(raw_title)
+    output = work_dir / f"{title}.mp3"
+    code, error = await run_command(
+        "ffmpeg", "-y", "-i", str(source_path), "-vn",
+        "-codec:a", "libmp3lame", "-q:a", "2", str(output), timeout=240
+    )
+    if code != 0 or not output.exists() or output.stat().st_size == 0:
+        logger.error("FFmpeg audio conversion failed: %s", error[-1600:])
+        raise MediaProcessingError("🎵 Не удалось преобразовать аудио в MP3. Попробуйте другую ссылку.")
+    return output, title
+
+
 async def prepare_mp4_and_mp3(
     source_path: Path,
     work_dir: Path,
