@@ -302,7 +302,7 @@ async def main():
             msg="На сегодня лимит обращений исчерпан (3 в день)." if (get_language(uid) or "ru")=="ru" else "You have reached today's limit of 3 support requests."
             await c.answer(msg,show_alert=True); return
         add_support_request(uid,day)
-        states[uid]={"action":"support_wait","support_photos":0,"support_videos":0}
+        states[uid]={"action":"support_wait","support_photos":0,"support_videos":0,"support_text_sent":False}
         await c.message.answer(tr(uid,"support_wait"),reply_markup=back_keyboard(uid))
         await c.answer()
 
@@ -412,6 +412,11 @@ async def main():
         if text==tr(uid,"admin") and uid==ADMIN_ID:
             await m.answer("🛠️ Admin panel",reply_markup=admin_keyboard(uid)); return
         if state.get("action")=="support_wait":
+            if m.text:
+                if state.get("support_text_sent"):
+                    msg="В одном обращении можно отправить только одно текстовое сообщение. Дополнительно доступны до 3 фото и 3 видео." if (get_language(uid) or "ru")=="ru" else "Only one text message is allowed per request. You can also attach up to 3 photos and 3 videos."
+                    await m.answer(msg); return
+                state["support_text_sent"]=True
             day=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%Y-%m-%d")
             if m.photo:
                 if state.get("support_photos",0)>=3:
