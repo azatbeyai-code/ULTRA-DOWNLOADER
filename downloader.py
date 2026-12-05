@@ -47,7 +47,7 @@ class VideoDownloader:
                 if not total:
                     return
                 percent = max(0, min(100, int(current * 100 / total)))
-                if percent != last_percent:
+                if percent == 100 or percent // 5 > last_percent // 5:
                     last_percent = percent
                     loop.call_soon_threadsafe(
                         lambda p=percent: asyncio.create_task(on_progress(p))
