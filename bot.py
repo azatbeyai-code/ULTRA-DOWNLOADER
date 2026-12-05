@@ -229,7 +229,7 @@ async def main():
         lang=touch_user(uid,m.from_user.username,m.from_user.first_name)
         states.pop(uid,None)
         if lang:
-            await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
+            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\\n"+tr(uid,"welcome"),reply_markup=main_keyboard(uid))
         else:
             await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+TEXT["ru"]["choose"],reply_markup=lang_keyboard())
 
