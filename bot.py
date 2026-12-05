@@ -2,6 +2,7 @@ import asyncio
 import io
 import html
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import logging
 import os
 import shutil
@@ -226,7 +227,7 @@ async def main():
         if lang:
             await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
         else:
-            await m.answer(TEXT["ru"]["choose"],reply_markup=lang_keyboard())
+            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\\n"+TEXT["ru"]["choose"],reply_markup=lang_keyboard())
 
     @dp.callback_query(F.data.startswith("lang:"))
     async def language(c:CallbackQuery):
@@ -259,6 +260,7 @@ async def main():
             await c.answer(tr(uid,"invalid"),show_alert=True); return
         fmt=c.data.split(":")[1]
         out=TMP/f"images_{uid}_{uuid.uuid4().hex[:8]}.{fmt.lower()}"
+        named=None
         try:
             mode=states.get(uid,{}).get("image_mode","together")
             if mode=="separate" and len(paths)>1:
@@ -281,7 +283,7 @@ async def main():
             await c.message.answer(tr(uid,"invalid"))
         finally:
             for p in paths: p.unlink(missing_ok=True)
-            out.unlink(missing_ok=True); image_batches.pop(uid,None); states.pop(uid,None)
+            out.unlink(missing_ok=True); named.unlink(missing_ok=True) if named else None; image_batches.pop(uid,None); states.pop(uid,None)
         await c.answer()
 
     @dp.callback_query(F.data.startswith("images:mode:"))
@@ -330,7 +332,7 @@ async def main():
     @dp.callback_query(F.data=="support:write")
     async def support_start(c:CallbackQuery):
         uid=c.from_user.id
-        day=datetime.now().strftime("%Y-%m-%d")
+        day=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%Y-%m-%d")
         usage=support_usage(uid,day)
         if usage["requests"]>=3:
             msg="На сегодня лимит обращений исчерпан (3 в день)." if (get_language(uid) or "ru")=="ru" else "You have reached today's limit of 3 support requests."
@@ -553,7 +555,9 @@ async def main():
             return
         if state.get("action") in ("video","audio") or (m.text and ("http://" in m.text or "https://" in m.text)):
             try: url,platform=extract_and_validate_url(m.text or "")
-            except URLValidationError as e: await m.answer(e.ru_message); return
+            except URLValidationError as e:
+                msg=e.ru_message if (get_language(uid) or "ru")=="ru" else "Please send a valid, supported public video link."
+                await m.answer(msg); return
             work=TMP/f"u{uid}_{uuid.uuid4().hex[:8]}"; work.mkdir(exist_ok=True)
             status=await m.answer("⏳ Downloading…")
             try:
