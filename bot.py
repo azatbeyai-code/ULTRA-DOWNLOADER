@@ -38,10 +38,10 @@ states={}
 image_batches={}
 TEXT={
 "ru":{
-"choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в ULTRA DOWNLOADER! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
+"choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
-"convert":"📄 Фото в файл","help":"🆘 Помощь","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
-"send_link":"Отправьте ссылку YouTube, Instagram или TikTok.","send_bg":"Отправьте изображение для удаления фона.",
+"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
+"send_link":"Отправьте ссылку YouTube, Instagram или TikTok.","nick_prompt":"Отправьте имя или слово для создания 20 красивых ников с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
 "choose_count":"Сколько раз повторить текст?","repeat_done":"Готово! Текст отправлен сообщениями.",
@@ -60,10 +60,10 @@ TEXT={
 "image_limit":"Можно отправить максимум 10 изображений.","format_ready":"Файл готов:"
 },
 "en":{
-"choose":"🌐 Choose language / Выберите язык","welcome":"Welcome to ULTRA DOWNLOADER! Choose a service:", "admin":"🛠️ Admin panel",
+"choose":"🌐 Choose language / Выберите язык","welcome":"Welcome to my bot Juklep24! Choose a service:", "admin":"🛠️ Admin panel",
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
-"convert":"📄 Images to file","help":"🆘 Help","admin":"🛠️ Admin panel","back":"⬅️ Back",
-"send_link":"Send a YouTube, Instagram or TikTok link.","send_bg":"Send an image to remove its background.",
+"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","admin":"🛠️ Admin panel","back":"⬅️ Back",
+"send_link":"Send a YouTube, Instagram or TikTok link.","nick_prompt":"Send a name or word and I will create 20 stylish nicknames with symbols and emojis.","send_bg":"Send an image to remove its background.",
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
 "choose_count":"How many times should it be repeated?","repeat_done":"Done! Your text has been sent in chat messages.",
@@ -89,7 +89,7 @@ def main_keyboard(uid):
     rows=[
       [KeyboardButton(text=tr(uid,"video")),KeyboardButton(text=tr(uid,"audio"))],
       [KeyboardButton(text=tr(uid,"bg")),KeyboardButton(text=tr(uid,"repeat"))],
-      [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"help"))]
+      [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"help"))]
     ]
     if uid==ADMIN_ID: rows.append([KeyboardButton(text=tr(uid,"admin"))])
     return ReplyKeyboardMarkup(keyboard=rows,resize_keyboard=True)
@@ -369,8 +369,12 @@ async def main():
         if text==tr(uid,"repeat"):
             states[uid]={"action":"repeat_wait"}
             await m.answer(tr(uid,"send_text"),reply_markup=back_keyboard(uid)); return
+        if text==tr(uid,"nick"):
+            states[uid]={"action":"nick_wait"}
+            await m.answer(tr(uid,"nick_prompt"),reply_markup=back_keyboard(uid)); return
         if text==tr(uid,"help"):
-            await m.answer(tr(uid,"help_text"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            await m.answer(tr(uid,"help_text"),reply_markup=back_keyboard(uid))
+            await m.answer("✉️",reply_markup=InlineKeyboardMarkup(inline_keyboard=[
               [InlineKeyboardButton(text=tr(uid,"support_btn"),callback_data="support:write")]
             ])); return
         if text==tr(uid,"admin") and uid==ADMIN_ID:
@@ -386,6 +390,21 @@ async def main():
                 log.exception("support delivery failed")
                 await m.answer(tr(uid,"invalid"))
             return
+        if state.get("action")=="nick_wait" and m.text:
+            base=m.text.strip()[:24]
+            if not base:
+                await m.answer(tr(uid,"nick_prompt")); return
+            decorations=[
+                ("꧁༺","༻꧂"),("『","』"),("亗","亗"),("么","么"),("ツ",""),
+                ("★彡","彡★"),("乂","乂"),("♛","♛"),("✿","✿"),("⚡","⚡"),
+                ("𓆩","𓆪"),("•","•"),("彡",""),("么★","★么"),("ঔৣ","ঔৣ"),
+                ("♡","♡"),("☯","☯"),("࿐","࿐"),("『ᴾᴿᴼ』",""),("✨","✨")
+            ]
+            emojis=["🔥","👑","💎","⚡","🦅","🌙","🐉","🖤","💫","🎯","🪽","🌟","😈","🚀","🦋","🍀","🎮","💥","🌹","⭐"]
+            variants=[f"{left}{base}{right} {emojis[i]}" for i,(left,right) in enumerate(decorations)]
+            result="\\n".join(f"{i+1}. {nick}" for i,nick in enumerate(variants))
+            await m.answer("✨ **Juklep24 — 20 ta tayyor nik** ✨\\n\\n"+result,parse_mode="Markdown",reply_markup=main_keyboard(uid))
+            states.pop(uid,None); return
         if state.get("action")=="repeat_wait" and m.text:
             states[uid]={"action":"repeat_count","text":m.text}
             await m.answer(tr(uid,"choose_count"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[
@@ -459,7 +478,7 @@ async def main():
             return
         await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
 
-    log.info("ULTRA DOWNLOADER starting")
+    log.info("Juklep24 bot starting")
     try: await dp.start_polling(bot)
     finally: await bot.session.close()
 
