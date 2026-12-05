@@ -228,7 +228,7 @@ async def subscription_prompt(message,uid):
         if channel.startswith("@"):
             rows.append([InlineKeyboardButton(text="📢 "+channel,url=f"https://t.me/{channel[1:]}")])
         elif channel.startswith(("https://t.me/","http://t.me/")):
-            rows.append([InlineKeyboardButton(text="📢 Открыть канал" if (get_language(uid) or "ru")=="ru" else "📢 Open channel",url=channel)])
+            rows.append([InlineKeyboardButton(text={"uz":"📢 Kanalni ochish","ru":"📢 Открыть канал","en":"📢 Open channel"}.get(get_language(uid) or "ru"),url=channel)])
     rows.append([InlineKeyboardButton(text=tr(uid,"check"),callback_data="sub:check")])
     await message.answer(tr(uid,"sub"),reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
 
@@ -684,13 +684,13 @@ async def main():
             is_video=bool(m.video) or bool(m.document and (m.document.mime_type or "").startswith("video/"))
             if is_photo:
                 if state.get("support_photos",0)>=3:
-                    await m.answer("Максимум 3 фото в одном обращении." if (get_language(uid) or "ru")=="ru" else "Maximum 3 photos per request."); return
+                    await m.answer({"uz":"Bitta murojaatga ko‘pi bilan 3 ta rasm qo‘shish mumkin.","ru":"Максимум 3 фото в одном обращении.","en":"Maximum 3 photos per request."}.get(get_language(uid) or "ru")); return
                 state["support_photos"]=state.get("support_photos",0)+1
                 file_id=m.photo[-1].file_id if m.photo else m.document.file_id
                 state.setdefault("support_media",[]).append({"kind":"photo","file_id":file_id})
             elif is_video:
                 if state.get("support_videos",0)>=3:
-                    await m.answer("Максимум 3 видео в одном обращении." if (get_language(uid) or "ru")=="ru" else "Maximum 3 videos per request."); return
+                    await m.answer({"uz":"Bitta murojaatga ko‘pi bilan 3 ta video qo‘shish mumkin.","ru":"Максимум 3 видео в одном обращении.","en":"Maximum 3 videos per request."}.get(get_language(uid) or "ru")); return
                 state["support_videos"]=state.get("support_videos",0)+1
                 file_id=m.video.file_id if m.video else m.document.file_id
                 state.setdefault("support_media",[]).append({"kind":"video","file_id":file_id})
@@ -699,8 +699,8 @@ async def main():
             elif m.caption:
                 state["support_text"]=(state.get("support_text","")+"\n"+m.caption).strip()
             else:
-                await m.answer("Только текст, фото и видео." if (get_language(uid) or "ru")=="ru" else "Only text, photos and videos are supported."); return
-            await m.answer("➕ Принято. Когда закончите, нажмите «Отправить обращение»." if (get_language(uid) or "ru")=="ru" else "➕ Added. Tap Send request when finished.")
+                await m.answer({"uz":"Faqat matn, rasm va video yuborish mumkin.","ru":"Только текст, фото и видео.","en":"Only text, photos and videos are supported."}.get(get_language(uid) or "ru")); return
+            await m.answer({"uz":"➕ Qabul qilindi. Tugatgach, «Murojaatni yuborish» tugmasini bosing.","ru":"➕ Принято. Когда закончите, нажмите «Отправить обращение».","en":"➕ Added. Tap Send request when finished."}.get(get_language(uid) or "ru"))
             return
         if state.get("action")=="nick_wait" and m.text:
             base=m.text.strip()[:24]
@@ -803,16 +803,16 @@ async def main():
                 await m.answer_document(FSInputFile(named),caption=ad_line(uid))
             except Exception:
                 log.exception("background removal failed")
-                await m.answer("Не удалось удалить фон. Попробуйте другое изображение позже." if (get_language(uid) or "ru")=="ru" else "Could not remove the background. Please try another image later.")
+                await m.answer({"uz":"Rasm fonini olib tashlab bo‘lmadi. Boshqa rasmni sinab ko‘ring.","ru":"Не удалось удалить фон. Попробуйте другое изображение позже.","en":"Could not remove the background. Please try another image later."}.get(get_language(uid) or "ru"))
             finally: path.unlink(missing_ok=True); out.unlink(missing_ok=True); Path(str(out).replace(out.suffix,"_@juklep24_bot"+out.suffix)).unlink(missing_ok=True)
             return
         if state.get("action") in ("video","audio") or (m.text and ("http://" in m.text or "https://" in m.text)):
             try: url,platform=extract_and_validate_url(m.text or "")
             except URLValidationError as e:
-                msg=e.ru_message if (get_language(uid) or "ru")=="ru" else "Please send a valid, supported public video link."
+                msg=e.ru_message if (get_language(uid) or "ru")=="ru" else ("Ochiq va qo‘llab-quvvatlanadigan video havolasini yuboring." if (get_language(uid) or "ru")=="uz" else "Please send a valid, supported public video link.")
                 await m.answer(msg); return
             work=TMP/f"u{uid}_{uuid.uuid4().hex[:8]}"; work.mkdir(exist_ok=True)
-            status=await m.answer("⏳ Загрузка…" if (get_language(uid) or "ru")=="ru" else "⏳ Downloading…")
+            status=await m.answer({"uz":"⏳ Yuklanmoqda…","ru":"⏳ Загрузка…","en":"⏳ Downloading…"}.get(get_language(uid) or "ru"))
             try:
                 mode=state.get("action","video")
                 downloaded=await downloader.download(url,platform,work,lambda p: status.edit_text(f"📥 {p}%"),mode=mode)
@@ -829,13 +829,13 @@ async def main():
                     prepared=await prepare_mp4_and_mp3(downloaded.video_path,work,downloaded.title)
                     video_path=branded_file(prepared.mp4_path)
                     await m.answer_video(FSInputFile(video_path),supports_streaming=True,caption=ad_line(uid))
-                await status.edit_text("✅ Готово" if (get_language(uid) or "ru")=="ru" else "✅ Done")
+                await status.edit_text({"uz":"✅ Tayyor","ru":"✅ Готово","en":"✅ Done"}.get(get_language(uid) or "ru"))
             except (DownloadError,MediaProcessingError) as e:
                 msg=str(e)
-                await status.edit_text(msg if (get_language(uid) or "ru")=="ru" else "The file could not be downloaded or processed. Please check the link and try again later.")
+                await status.edit_text(msg if (get_language(uid) or "ru")=="ru" else ("Faylni yuklab yoki qayta ishlab bo‘lmadi. Havolani tekshirib, keyinroq urinib ko‘ring." if (get_language(uid) or "ru")=="uz" else "The file could not be downloaded or processed. Please check the link and try again later."))
             except Exception:
                 log.exception("download failed")
-                await status.edit_text("⚠️ Не удалось обработать файл. Попробуйте позже." if (get_language(uid) or "ru")=="ru" else "⚠️ Unable to process this file. Please try again later.")
+                await status.edit_text({"uz":"⚠️ Faylni qayta ishlab bo‘lmadi. Keyinroq urinib ko‘ring.","ru":"⚠️ Не удалось обработать файл. Попробуйте позже.","en":"⚠️ Unable to process this file. Please try again later."}.get(get_language(uid) or "ru"))
             finally: shutil.rmtree(work,ignore_errors=True); states.pop(uid,None)
             return
         await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
