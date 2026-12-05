@@ -76,7 +76,7 @@ def nick_page_keyboard(page):
     return InlineKeyboardMarkup(inline_keyboard=[buttons])
 TEXT={
 "ru":{
-"choose":"🌐 Выберите язык / Choose language","welcome":"Ассаляму алейкум ва рахматуллахи ва баракатух!\nДобро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
+"choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
 "convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
 "send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово для создания 50 оригинальных ников на двух страницах с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
@@ -98,7 +98,7 @@ TEXT={
 "image_limit":"Можно отправить максимум 10 изображений.","format_ready":"Файл готов:"
 },
 "en":{
-"choose":"🌐 Choose language / Выберите язык","welcome":"Assalamu alaikum wa rahmatullahi wa barakatuh!\nWelcome to my bot Juklep24! Choose a service:", "admin":"🛠️ Admin panel",
+"choose":"🌐 Choose language / Выберите язык","welcome":"Welcome to my bot Juklep24! Choose a service:", "admin":"🛠️ Admin panel",
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
 "convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","admin":"🛠️ Admin panel","back":"⬅️ Back",
 "send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word and I will create 50 creative nicknames across two pages with symbols and emojis.","send_bg":"Send an image to remove its background.",
