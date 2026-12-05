@@ -19,6 +19,7 @@ from aiogram.types import (
     InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
 )
 from PIL import Image, ImageOps
+from aiohttp import web
 
 from config import Config
 from downloader import DownloadError, VideoDownloader
@@ -27,9 +28,11 @@ from storage import (
     init_db, touch_user, set_language, get_language, is_blocked, add_block,
     remove_block, blocked_users, user_stats, all_user_ids, add_channel,
     remove_channel, get_channels, force_sub_enabled, set_force_sub,
-    support_usage, add_support_request, add_support_media, add_moderation_warning
+    support_usage, add_support_request, add_support_media, add_moderation_warning,
+    store_qr_file
 )
 from utils.validators import extract_and_validate_url, URLValidationError
+from qr_service import create_qr_image, parse_interval, cut_video, serve_media, cleanup_expired
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
 log=logging.getLogger("ultra")
@@ -65,21 +68,22 @@ def is_abusive(text):
 def nick_page_text(uid, page):
     variants=states.get(uid,{}).get("nick_variants",[])
     start=page*25
-    title="✨ 50 креативных ников" if (get_language(uid) or "ru")=="ru" else "✨ 50 creative nicknames"
+    title="✨ 100 креативных ников" if (get_language(uid) or "ru")=="ru" else "✨ 100 creative nicknames"
     lines="\n".join(f"{i+1+start}. {html.escape(v)}" for i,v in enumerate(variants[start:start+25]))
-    return f"<b>{title} — {page+1}/2</b>\n\n<pre>{lines}</pre>\n\n{html.escape(ad_line(uid))}"
+    return f"<b>{title} — {page+1}/4</b>\n\n<pre>{lines}</pre>\n\n{html.escape(ad_line(uid))}"
 
 def nick_page_keyboard(page):
     buttons=[]
-    if page>0: buttons.append(InlineKeyboardButton(text="⬅️ 1/2",callback_data="nick:page:0"))
-    if page<1: buttons.append(InlineKeyboardButton(text="2/2 ➡️",callback_data="nick:page:1"))
+    if page>0: buttons.append(InlineKeyboardButton(text=f"⬅️ {page}/4",callback_data=f"nick:page:{page-1}"))
+    if page<3: buttons.append(InlineKeyboardButton(text=f"{page+2}/4 ➡️",callback_data=f"nick:page:{page+1}"))
     return InlineKeyboardMarkup(inline_keyboard=[buttons])
 TEXT={
 "ru":{
 "choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
-"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
-"send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово для создания 50 оригинальных ников на двух страницах с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
+"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","qr":"🔳 QR Generator","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
+"send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово для создания 100 оригинальных ников на четырёх страницах с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
+"qr_prompt":"Отправьте любую HTTP/HTTPS-ссылку или загрузите видео. Для видео можно выбрать отрезок от 1 до 60 секунд.","qr_interval":"Укажите начало и конец отрезка: например, 1:20-1:40. Максимум 60 секунд.","qr_bad_interval":"Неверный интервал. Пример: 1:20-1:40. Длина отрезка — от 1 до 60 секунд.","qr_ready":"✅ QR-файл готов. Видео по QR доступно всем по ссылке в течение 24 часов.","qr_public_missing":"Для публикации видео администратору нужно настроить PUBLIC_BASE_URL и публичный порт на хостинге. Обычные ссылки можно кодировать в QR без этой настройки.","qr_upload_error":"Не удалось подготовить видео. Попробуйте другой файл или ссылку.",
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
 "choose_count":"Введите количество повторений от 10 до 10.000.","repeat_done":"Готово! Повторённый текст подготовлен для копирования.",
@@ -100,8 +104,9 @@ TEXT={
 "en":{
 "choose":"🌐 Choose language / Выберите язык","welcome":"Welcome to my bot Juklep24! Choose a service:", "admin":"🛠️ Admin panel",
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
-"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","admin":"🛠️ Admin panel","back":"⬅️ Back",
-"send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word and I will create 50 creative nicknames across two pages with symbols and emojis.","send_bg":"Send an image to remove its background.",
+"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","qr":"🔳 QR Generator","admin":"🛠️ Admin panel","back":"⬅️ Back",
+"send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word and I will create 100 creative nicknames across four pages with symbols and emojis.","send_bg":"Send an image to remove its background.",
+"qr_prompt":"Send any HTTP/HTTPS link or upload a video. For videos, choose a clip from 1 to 60 seconds.","qr_interval":"Enter the clip start and end, for example 1:20-1:40. Maximum length: 60 seconds.","qr_bad_interval":"Invalid interval. Example: 1:20-1:40. Clip length must be 1–60 seconds.","qr_ready":"✅ QR file is ready. The video is publicly available through its QR link for 24 hours.","qr_public_missing":"The administrator must configure PUBLIC_BASE_URL and a public hosting port to share video files. Regular links can be turned into QR codes without this setting.","qr_upload_error":"Could not prepare the video. Try another file or link.",
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
 "choose_count":"Enter the number of repetitions (10–10,000).","repeat_done":"Done! Your repeated text is ready to copy.",
@@ -127,7 +132,7 @@ def main_keyboard(uid):
     rows=[
       [KeyboardButton(text=tr(uid,"video")),KeyboardButton(text=tr(uid,"audio"))],
       [KeyboardButton(text=tr(uid,"bg")),KeyboardButton(text=tr(uid,"repeat"))],
-      [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"help"))]
+      [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"qr"))],[KeyboardButton(text=tr(uid,"help"))]
     ]
     if uid==ADMIN_ID: rows.append([KeyboardButton(text=tr(uid,"admin"))])
     return ReplyKeyboardMarkup(keyboard=rows,resize_keyboard=True)
@@ -222,6 +227,25 @@ async def main():
     cfg=Config.from_env(); init_db()
     bot=Bot(token=cfg.bot_token); dp=Dispatcher()
     downloader=VideoDownloader(cfg)
+    public_dir=cfg.temp_dir / "qr_public"
+    public_dir.mkdir(parents=True,exist_ok=True)
+    await cleanup_expired(public_dir)
+    web_runner=None
+    if cfg.public_base_url:
+        app=web.Application()
+        app["public_dir"]=public_dir
+        app.router.add_get("/qr-media/{token}",serve_media)
+        web_runner=web.AppRunner(app)
+        await web_runner.setup()
+        await web.TCPSite(web_runner,"0.0.0.0",cfg.port).start()
+        log.info("QR public media server listening on port %s",cfg.port)
+
+    async def qr_cleanup_loop():
+        while True:
+            await asyncio.sleep(900)
+            await cleanup_expired(public_dir)
+
+    cleanup_task=asyncio.create_task(qr_cleanup_loop())
 
     @dp.message(CommandStart())
     async def start(m:Message):
@@ -251,6 +275,8 @@ async def main():
     async def nick_page(c:CallbackQuery):
         uid=c.from_user.id
         page=int(c.data.rsplit(":",1)[1])
+        if not 0 <= page < 4:
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
         if uid not in states or not states[uid].get("nick_variants"):
             await c.answer(tr(uid,"invalid"),show_alert=True); return
         await c.message.edit_text(nick_page_text(uid,page),parse_mode="HTML",reply_markup=nick_page_keyboard(page))
@@ -396,6 +422,9 @@ async def main():
         if text==tr(uid,"video") or text==tr(uid,"audio"):
             states[uid]={"action":"video" if text==tr(uid,"video") else "audio"}
             await m.answer(tr(uid,"send_link"),reply_markup=back_keyboard(uid)); return
+        if text==tr(uid,"qr"):
+            states[uid]={"action":"qr_wait"}
+            await m.answer(tr(uid,"qr_prompt"),reply_markup=back_keyboard(uid)); return
         if text==tr(uid,"bg"):
             states[uid]={"action":"bg"}; await m.answer(tr(uid,"send_bg"),reply_markup=back_keyboard(uid)); return
         if text==tr(uid,"convert"):
@@ -415,6 +444,96 @@ async def main():
             ])); return
         if text==tr(uid,"admin") and uid==ADMIN_ID:
             await m.answer("🛠️ Admin panel",reply_markup=admin_keyboard(uid)); return
+        if state.get("action")=="qr_wait":
+            is_video=bool(m.video) or bool(m.document and (m.document.mime_type or "").startswith("video/"))
+            if is_video:
+                file_id=m.video.file_id if m.video else m.document.file_id
+                source=TMP/f"qr_source_{uid}_{uuid.uuid4().hex[:8]}.mp4"
+                try:
+                    remote=await bot.get_file(file_id)
+                    await bot.download_file(remote.file_path,destination=source)
+                except Exception:
+                    source.unlink(missing_ok=True)
+                    await m.answer(tr(uid,"qr_upload_error")); return
+                states[uid]={"action":"qr_upload_interval","source":str(source)}
+                await m.answer(tr(uid,"qr_interval"),reply_markup=back_keyboard(uid)); return
+            raw=(m.text or "").strip()
+            try:
+                from urllib.parse import urlsplit
+                parsed=urlsplit(raw)
+                if parsed.scheme not in ("http","https") or not parsed.netloc:
+                    raise ValueError("invalid URL")
+            except Exception:
+                await m.answer(tr(uid,"qr_prompt")); return
+            try:
+                validated,platform=extract_and_validate_url(raw)
+                states[uid]={"action":"qr_url_interval","url":validated,"platform":platform}
+                await m.answer(tr(uid,"qr_interval"),reply_markup=back_keyboard(uid)); return
+            except URLValidationError:
+                qr_path=TMP/f"qr_{uid}_{uuid.uuid4().hex[:8]}.png"
+                try:
+                    create_qr_image(raw,qr_path)
+                    await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready"))
+                except Exception:
+                    await m.answer(tr(uid,"invalid"))
+                finally:
+                    qr_path.unlink(missing_ok=True)
+                states.pop(uid,None); return
+        if state.get("action") in ("qr_upload_interval","qr_url_interval") and m.text:
+            try:
+                start_sec,end_sec=parse_interval(m.text)
+            except ValueError:
+                await m.answer(tr(uid,"qr_bad_interval")); return
+            if not cfg.public_base_url:
+                await m.answer(tr(uid,"qr_public_missing"))
+                if state["action"]=="qr_url_interval":
+                    qr_path=TMP/f"qr_{uid}_{uuid.uuid4().hex[:8]}.png"
+                    try:
+                        create_qr_image(state["url"],qr_path)
+                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready"))
+                    finally:
+                        qr_path.unlink(missing_ok=True)
+                    states.pop(uid,None)
+                return
+            work=TMP/f"qr_work_{uid}_{uuid.uuid4().hex[:8]}"
+            work.mkdir(parents=True,exist_ok=True)
+            source=Path(state["source"]) if state["action"]=="qr_upload_interval" else None
+            status=await m.answer("⏳")
+            try:
+                if state["action"]=="qr_url_interval":
+                    downloaded=await downloader.download(
+                        state["url"],state["platform"],work,
+                        lambda p: status.edit_text(f"📥 {p}%"),mode="video"
+                    )
+                    source=downloaded.video_path
+                clip=work/"qr_clip.mp4"
+                await cut_video(source,clip,start_sec,end_sec)
+                token=uuid.uuid4().hex
+                filename=f"{token}.mp4"
+                shutil.copy2(clip,public_dir/filename)
+                store_qr_file(token,filename,int(time.time())+86400)
+                target=f"{cfg.public_base_url}/qr-media/{token}"
+                qr_path=work/"qr.png"
+                create_qr_image(target,qr_path)
+                await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready"))
+                await status.edit_text("✅")
+            except Exception:
+                log.exception("QR video preparation failed")
+                if state["action"]=="qr_url_interval":
+                    qr_path=work/"qr_fallback.png"
+                    try:
+                        create_qr_image(state["url"],qr_path)
+                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready"))
+                    except Exception:
+                        await m.answer(tr(uid,"qr_upload_error"))
+                else:
+                    await m.answer(tr(uid,"qr_upload_error"))
+            finally:
+                if state["action"]=="qr_upload_interval" and source:
+                    source.unlink(missing_ok=True)
+                shutil.rmtree(work,ignore_errors=True)
+                states.pop(uid,None)
+            return
         if state.get("action")=="support_wait":
             if m.text:
                 if state.get("support_text_sent"):
@@ -457,7 +576,16 @@ async def main():
                 ("么","ツ","🎧"),("『ᴳᴼᴰ』","","⚔️"),("ᵛⁱᵖ","ᵛⁱᵖ","👑"),("ᶻᶻ","ᶻᶻ","🌙"),("乂","么","💥"),
                 ("✧","✧","✨"),("☬","☬","🐲"),("♠","♠","🖤"),("♣","♣","🍀"),("♦","♦","💎"),
                 ("◈","◈","🌠"),("⟡","⟡","🪐"),("⛧","⛧","😈"),("⚜","⚜","🏅"),("❖","❖","🦚"),
-                ("╰☆☆","☆☆╯","🌈"),("ミ","彡","🎌"),("⸙","⸙","🪽"),("𖤍","𖤍","🐉"),("꙰","꙰","🌺")
+                ("╰☆☆","☆☆╯","🌈"),("ミ","彡","🎌"),("⸙","⸙","🪽"),("𖤍","𖤍","🐉"),("꙰","꙰","🌺"),
+                ("乂","彡","🦁"),("『ᴹᴾ』","","🎯"),("ᴳᵒᵈ","ツ","👑"),("꧁ঔৣ","ঔৣ꧂","⚡"),("⟦","⟧","💀"),
+                ("✦","✦","🌟"),("༺","༻","🖤"),("么ᴳᵃᵐᵉʳ","么","🎮"),("『ᵛᴵᴾ』","","💎"),("亗","么","🐉"),
+                ("☠","☠","🔥"),("⚔","⚔","🛡️"),("♛༒","༒♛","👑"),("彡ᴾᴿᴼ","彡","🚀"),("ᶠᴬᴷᴱ","ᶠᴬᴷᴱ","😎"),
+                ("✘","✘","❄️"),("⛩","⛩","🌸"),("『ᵈᵃʳᵏ』","","🌑"),("♨","♨","🌋"),("⸻","⸻","⚡"),
+                ("◉","◉","🔮"),("♧","♧","🍃"),("༄","༄","🌪️"),("⟪","⟫","🪐"),("✺","✺","☀️"),
+                ("『ᴱᴸᴵᵀᴱ』","","🏆"),("ᵀᴼᴾ","ᵀᴼᴾ","🥇"),("ᴺᴵᴳᴴᵀ","ᴺᴵᴳᴴᵀ","🌙"),("♚","♚","🦅"),("☾","☽","🌌"),
+                ("⚝","⚝","✨"),("⛓","⛓","🖤"),("♤","♤","♠️"),("♧༺","༻♧","🍀"),("❂","❂","🌞"),
+                ("『ᴬᴺᴵᴹᴱ』","","🎌"),("ᵀᴿᴬᴾ","ᵀᴿᴬᴾ","🎧"),("ᴸᴼᴿᴰ","ᴸᴼᴿᴰ","👑"),("乄","彡","🐺"),("〄","〄","🌀"),
+                ("⟬","⟭","💠"),("ꕥ","ꕥ","🌺"),("✵","✵","🌠"),("『ˢⁿⁱᵖᵉʳ』","","🎯"),("♜༒","༒♜","🏴")
             ]
             variants=[f"{left}{base}{right} {emoji}" for left,right,emoji in styles]
             states[uid]={"action":"nick_pages","nick_variants":variants}
@@ -574,8 +702,13 @@ async def main():
         await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
 
     log.info("Juklep24 bot starting")
-    try: await dp.start_polling(bot)
-    finally: await bot.session.close()
+    try:
+        await dp.start_polling(bot)
+    finally:
+        cleanup_task.cancel()
+        if web_runner:
+            await web_runner.cleanup()
+        await bot.session.close()
 
 if __name__=="__main__":
     asyncio.run(main())
