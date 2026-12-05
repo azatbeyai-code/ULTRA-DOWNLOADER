@@ -258,8 +258,8 @@ async def main():
     async def repeat_count(c:CallbackQuery):
         uid=c.from_user.id; count=int(c.data.split(":")[1]); content=states.get(uid,{}).get("text","")
         if not content: await c.answer(tr(uid,"invalid"),show_alert=True); return
-        signature="\\n— Juklep24 bot"
-        unit=content+"\\n"
+        signature="\n— Juklep24 bot"
+        unit=content+"\n"
         if len(unit.encode("utf-8"))*count > min(cfg.max_file_size_bytes, 2_000_000):
             await c.message.answer("⚠️ Juda katta matn. Qisqaroq matn yoki kamroq takrorlash sonini tanlang.")
             await c.answer(); return
@@ -376,7 +376,7 @@ async def main():
             await m.answer("🛠️ Admin panel",reply_markup=admin_keyboard(uid)); return
         if state.get("action")=="support_wait":
             try:
-                who=f"📩 Support message\\nUser: {m.from_user.full_name}\\nID: {uid}\\nUsername: @{m.from_user.username or '—'}"
+                who=f"📩 Support message\nUser: {m.from_user.full_name}\nID: {uid}\nUsername: @{m.from_user.username or '—'}"
                 await bot.send_message(ADMIN_ID,who)
                 await bot.copy_message(ADMIN_ID,m.chat.id,m.message_id)
                 states.pop(uid,None)
