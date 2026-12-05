@@ -73,7 +73,7 @@ def is_abusive(text):
 def nick_page_text(uid, page):
     variants=states.get(uid,{}).get("nick_variants",[])
     start=page*25
-    title="✨ 100 креативных ников" if (get_language(uid) or "ru")=="ru" else "✨ 100 creative nicknames"
+    title={"uz":"✨ 100 kreativ nik","ru":"✨ 100 креативных ников"}.get(get_language(uid) or "ru","✨ 100 creative nicknames")
     lines="\n".join(f"{i+1+start:02d}  │  {html.escape(v)}" for i,v in enumerate(variants[start:start+25]))
     return f"<b>{title}  ·  {page+1}/4</b>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n<pre>{lines}</pre>\n<code>━━━━━━━━━━━━━━━━━━━━</code>\n{html.escape(ad_line(uid))}"
 
@@ -512,7 +512,7 @@ async def main():
         support_chat_id=int(get_setting("support_chat_id",str(SUPPORT_CHAT_ID or 0)) or 0)
         if m.chat.id==support_chat_id and uid==ADMIN_ID and m.reply_to_message:
             source=m.reply_to_message.text or m.reply_to_message.caption or ""
-            match=__import__("re").search(r"<code>(\d+)</code>",source)
+            match=__import__("re").search(r"(?:Telegram ID|ID)\s*:\s*(\d+)",source)
             if match:
                 target=int(match.group(1))
                 try:
