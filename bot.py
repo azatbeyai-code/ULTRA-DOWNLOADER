@@ -30,6 +30,7 @@ from utils.validators import extract_and_validate_url, URLValidationError
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
 log=logging.getLogger("ultra")
 ADMIN_ID=8501495238
+BRAND_LINE="✨ Скачивай легко — наслаждайся без границ!\n— Juklep24 bot"
 ACTIVE_MINUTES=10
 TMP=Path("temp")
 TMP.mkdir(exist_ok=True)
@@ -258,7 +259,7 @@ async def main():
     async def repeat_count(c:CallbackQuery):
         uid=c.from_user.id; count=int(c.data.split(":")[1]); content=states.get(uid,{}).get("text","")
         if not content: await c.answer(tr(uid,"invalid"),show_alert=True); return
-        signature="\n— Juklep24 bot"
+        signature="\n"+BRAND_LINE
         unit=content+"\n"
         if len(unit.encode("utf-8"))*count > min(cfg.max_file_size_bytes, 2_000_000):
             await c.message.answer(tr(uid,"repeat_large"))
@@ -411,7 +412,21 @@ async def main():
                 source=path.read_bytes()
                 result=await asyncio.to_thread(remove,source)
                 out.write_bytes(result)
-                await m.answer_document(FSInputFile(out),caption="✨ Background removed | Juklep24 bot")
+                # Keep the transparent background and add an outlined brand signature.
+                branded=Image.open(out).convert("RGBA")
+                from PIL import ImageDraw, ImageFont
+                draw=ImageDraw.Draw(branded)
+                try:
+                    font=ImageFont.truetype("DejaVuSans.ttf", max(14, branded.width//38))
+                except OSError:
+                    font=ImageFont.load_default()
+                lines=["✨ Скачивай легко — наслаждайся без границ!", "— Juklep24 bot"]
+                y=branded.height-max(52, branded.height//12)
+                for line in lines:
+                    draw.text((12,y),line,font=font,fill=(255,255,255,255),stroke_width=2,stroke_fill=(0,0,0,220))
+                    y += max(20, branded.height//32)
+                branded.save(out)
+                await m.answer_document(FSInputFile(out),caption=BRAND_LINE)
             except Exception:
                 log.exception("background removal failed")
                 await m.answer("Background removal is temporarily unavailable. Please try again later.")
@@ -428,10 +443,10 @@ async def main():
                 if mode=="audio":
                     from media import prepare_mp3
                     audio_path,audio_title=await prepare_mp3(downloaded.video_path,work,downloaded.title)
-                    await m.answer_audio(FSInputFile(audio_path),title=audio_title,performer="Juklep24 bot",caption="Juklep24 bot")
+                    await m.answer_audio(FSInputFile(audio_path),title=audio_title,performer="Juklep24 bot",caption=BRAND_LINE)
                 else:
                     prepared=await prepare_mp4_and_mp3(downloaded.video_path,work,downloaded.title)
-                    await m.answer_video(FSInputFile(prepared.mp4_path),supports_streaming=True,caption="Juklep24 bot")
+                    await m.answer_video(FSInputFile(prepared.mp4_path),supports_streaming=True,caption=BRAND_LINE)
                 await status.edit_text("✅ Done")
             except (DownloadError,MediaProcessingError) as e: await status.edit_text(e.ru_message)
             except Exception:
