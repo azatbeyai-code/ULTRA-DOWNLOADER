@@ -81,9 +81,9 @@ TEXT={
 "ru":{
 "choose":"🌐 Выберите язык / Choose language","welcome":"Добро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
-"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","qr":"🔳 QR Generator","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
+"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","qr":"🔳 Создать QR-код","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
 "send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово для создания 100 оригинальных ников на четырёх страницах с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
-"qr_prompt":"Отправьте любую HTTP/HTTPS-ссылку или загрузите видео. Для видео можно выбрать отрезок от 1 до 60 секунд.","qr_interval":"Укажите начало и конец отрезка: например, 1:20-1:40. Максимум 60 секунд.","qr_bad_interval":"Неверный интервал. Пример: 1:20-1:40. Длина отрезка — от 1 до 60 секунд.","qr_ready":"✅ QR-файл готов. Видео по QR доступно всем по ссылке в течение 24 часов.","qr_public_missing":"Для публикации видео администратору нужно настроить PUBLIC_BASE_URL и публичный порт на хостинге. Обычные ссылки можно кодировать в QR без этой настройки.","qr_upload_error":"Не удалось подготовить видео. Попробуйте другой файл или ссылку.",
+"qr_prompt":"Отправьте любую HTTP/HTTPS-ссылку или загрузите видео. Для видео можно выбрать отрезок от 1 до 60 секунд.","qr_interval":"Укажите начало и конец отрезка: например, 1:20-1:40. Максимум 60 секунд.","qr_bad_interval":"Неверный интервал. Пример: 1:20-1:40. Длина отрезка — от 1 до 60 секунд.","qr_ready":"✅ QR-файл готов. Видео по QR доступно всем по ссылке в течение 24 часов.","qr_link_ready":"✅ QR-файл готов. Ссылка откроется после сканирования.","qr_public_missing":"Для публикации видео администратору нужно настроить PUBLIC_BASE_URL и публичный порт на хостинге. Обычные ссылки можно кодировать в QR без этой настройки.","qr_upload_error":"Не удалось подготовить видео. Попробуйте другой файл или ссылку.",
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
 "choose_count":"Введите количество повторений от 10 до 10.000.","repeat_done":"Готово! Повторённый текст подготовлен для копирования.",
@@ -106,7 +106,7 @@ TEXT={
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
 "convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","qr":"🔳 QR Generator","admin":"🛠️ Admin panel","back":"⬅️ Back",
 "send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word and I will create 100 creative nicknames across four pages with symbols and emojis.","send_bg":"Send an image to remove its background.",
-"qr_prompt":"Send any HTTP/HTTPS link or upload a video. For videos, choose a clip from 1 to 60 seconds.","qr_interval":"Enter the clip start and end, for example 1:20-1:40. Maximum length: 60 seconds.","qr_bad_interval":"Invalid interval. Example: 1:20-1:40. Clip length must be 1–60 seconds.","qr_ready":"✅ QR file is ready. The video is publicly available through its QR link for 24 hours.","qr_public_missing":"The administrator must configure PUBLIC_BASE_URL and a public hosting port to share video files. Regular links can be turned into QR codes without this setting.","qr_upload_error":"Could not prepare the video. Try another file or link.",
+"qr_prompt":"Send any HTTP/HTTPS link or upload a video. For videos, choose a clip from 1 to 60 seconds.","qr_interval":"Enter the clip start and end, for example 1:20-1:40. Maximum length: 60 seconds.","qr_bad_interval":"Invalid interval. Example: 1:20-1:40. Clip length must be 1–60 seconds.","qr_ready":"✅ QR file is ready. The video is publicly available through its QR link for 24 hours.","qr_link_ready":"✅ QR file is ready. Scan it to open the link.","qr_public_missing":"The administrator must configure PUBLIC_BASE_URL and a public hosting port to share video files. Regular links can be turned into QR codes without this setting.","qr_upload_error":"Could not prepare the video. Try another file or link.",
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
 "choose_count":"Enter the number of repetitions (10–10,000).","repeat_done":"Done! Your repeated text is ready to copy.",
@@ -253,7 +253,7 @@ async def main():
         lang=touch_user(uid,m.from_user.username,m.from_user.first_name)
         states.pop(uid,None)
         if lang:
-            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\\n"+tr(uid,"welcome"),reply_markup=main_keyboard(uid))
+            await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+tr(uid,"welcome"),reply_markup=main_keyboard(uid))
         else:
             await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+TEXT["ru"]["choose"],reply_markup=lang_keyboard())
 
@@ -261,7 +261,7 @@ async def main():
     async def language(c:CallbackQuery):
         lang=c.data.split(":")[1]; set_language(c.from_user.id,lang)
         await c.message.edit_reply_markup(reply_markup=None)
-        await c.message.answer(TEXT[lang]["welcome"],reply_markup=main_keyboard(c.from_user.id))
+        await c.message.answer("Assalomu alaykum va rahmatullohi va barokatuh!\n"+TEXT[lang]["welcome"],reply_markup=main_keyboard(c.from_user.id))
         await c.answer()
 
     @dp.callback_query(F.data=="sub:check")
@@ -473,7 +473,7 @@ async def main():
                 qr_path=TMP/f"qr_{uid}_{uuid.uuid4().hex[:8]}.png"
                 try:
                     create_qr_image(raw,qr_path)
-                    await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready"))
+                    await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready"))
                 except Exception:
                     await m.answer(tr(uid,"invalid"))
                 finally:
@@ -490,9 +490,12 @@ async def main():
                     qr_path=TMP/f"qr_{uid}_{uuid.uuid4().hex[:8]}.png"
                     try:
                         create_qr_image(state["url"],qr_path)
-                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready"))
+                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready"))
                     finally:
                         qr_path.unlink(missing_ok=True)
+                    states.pop(uid,None)
+                else:
+                    Path(state["source"]).unlink(missing_ok=True)
                     states.pop(uid,None)
                 return
             work=TMP/f"qr_work_{uid}_{uuid.uuid4().hex[:8]}"
@@ -523,7 +526,7 @@ async def main():
                     qr_path=work/"qr_fallback.png"
                     try:
                         create_qr_image(state["url"],qr_path)
-                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready"))
+                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready"))
                     except Exception:
                         await m.answer(tr(uid,"qr_upload_error"))
                 else:
