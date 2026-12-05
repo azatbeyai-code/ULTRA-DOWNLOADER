@@ -419,7 +419,7 @@ async def main():
             await c.answer(tr(uid,"support_empty"),show_alert=True); return
         support_chat_id=int(get_setting("support_chat_id",str(SUPPORT_CHAT_ID or 0)) or 0)
         if not support_chat_id:
-            await c.message.answer("⚠️ Yordam guruhi ulanmagan. Botni guruhga qo‘shib, guruhda /set_support buyrug‘ini yuboring.")
+            await c.message.answer({"uz":"⚠️ Yordam guruhi ulanmagan. Botni guruhga qo‘shib, guruhda /set_support buyrug‘ini yuboring.","ru":"⚠️ Группа поддержки ещё не подключена. Добавьте бота в группу и отправьте там команду /set_support.","en":"⚠️ The support group is not connected yet. Add the bot to the group and send /set_support there."}.get(get_language(uid) or "ru"))
             await c.answer(); return
         stamp=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%d.%m.%Y %H:%M:%S")
         username=f"@{c.from_user.username}" if c.from_user.username else "—"
