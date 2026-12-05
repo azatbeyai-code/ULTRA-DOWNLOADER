@@ -380,6 +380,16 @@ async def main():
         uid=m.from_user.id
         touch_user(uid,m.from_user.username,m.from_user.first_name)
         if uid!=ADMIN_ID and not await gate(m,bot): return
+        if uid!=ADMIN_ID and is_abusive(m.text or m.caption or ""):
+            warnings=add_moderation_warning(uid)
+            if warnings==1:
+                msg="Пожалуйста, соблюдайте уважительный тон. Это предупреждение." if (get_language(uid) or "ru")=="ru" else "Please keep the conversation respectful. This is your warning."
+                await m.answer(msg)
+            else:
+                add_block(uid)
+                states.pop(uid,None)
+                await m.answer(tr(uid,"blocked"))
+            return
         if m.text==tr(uid,"back"):
             states.pop(uid,None); image_batches.pop(uid,None)
             await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid)); return
