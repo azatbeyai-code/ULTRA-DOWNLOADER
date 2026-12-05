@@ -1,30 +1,13 @@
-# ULTRA DOWNLOADER (`@Juklep24_bot`)
+# ULTRA DOWNLOADER — START ONLY
 
-Telegram-бот на **Python 3.11+** (`aiogram 3`, `yt-dlp`, `FFmpeg`, `FFprobe`) для загрузки открытых видео из **YouTube** (включая YouTube Shorts), **Instagram** (Reels и посты с видео) и **TikTok** в форматах **MP4** и **MP3**.
+Bu versiyada faqat Telegram'dagi /start komandasi ishlaydi.
+Video yuklash, audio ajratish va boshqa barcha buyruqlar olib tashlangan.
 
-## Основные возможности
-- Интерфейс на русском языке с отображением реального прогресса загрузки (`📥 Загрузка: XX%`).
-- Отправка двух отдельных файлов: видео **MP4** и аудио **MP3** с подписью `@Juklep24_bot`.
-- Изолированные временные директории на каждого пользователя и автоматическая очистка после завершения.
-- Проверка корректности и безопасности ссылок, ограничений размера файлов и ошибок доступа/платформ.
+## FadeHost sozlamalari
 
-## Запуск локально
-1. Установите зависимости:
-   ```bash
-   pip install -r requirements.txt
-   ```
-   Убедитесь, что в системе установлены `ffmpeg` и `ffprobe`.
-2. Создайте файл `.env` на основе `.env.example` и укажите `BOT_TOKEN`.
-3. Запустите тесты:
-   ```bash
-   pytest
-   ```
-4. Запустите бота:
-   ```bash
-   python bot.py
-   ```
+1. Environment Variables bo‘limida BOT_TOKEN nomli o‘zgaruvchi yarating.
+2. Qiymatiga Telegram bot tokenini kiriting.
+3. Start command: python bot.py
+4. Deploy qiling.
 
-## Деплой на FadeHost
-- Загрузите репозиторий на GitHub (без `.env` и секретов).
-- В настройках проекта на **FadeHost** задайте переменные окружения из `.env.example` (`BOT_TOKEN` и др.).
-- Убедитесь, что в окружении доступны `python` (3.11+), `ffmpeg` и `ffprobe`, и запустите процесс по `Procfile` (`python bot.py`).
+Tokenni GitHub'ga joylamang.
