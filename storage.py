@@ -30,7 +30,8 @@ def init_db():
         );
         CREATE TABLE IF NOT EXISTS qr_files(
             token TEXT PRIMARY KEY, file_name TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL
-        );\n        """)
+        );
+        """)
         db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('force_sub','0')")
         db.commit()
 
@@ -149,7 +150,6 @@ def add_moderation_warning(user_id):
         return db.execute(
             "SELECT warnings FROM moderation WHERE user_id=?", (user_id,)
         ).fetchone()["warnings"]
-\n\ndef store_qr_file(token, file_name, expires_at):\n    with connect() as db:\n        db.execute("INSERT INTO qr_files(token,file_name,expires_at,created_at) VALUES(?,?,?,?)",\n                   (token,file_name,expires_at,int(time.time())))\n        db.commit()\n\ndef get_qr_file(token):\n    with connect() as db:\n        row=db.execute("SELECT token,file_name,expires_at FROM qr_files WHERE token=?",(token,)).fetchone()\n        return dict(row) if row else None\n\ndef delete_qr_file(token):\n    with connect() as db:\n        db.execute("DELETE FROM qr_files WHERE token=?",(token,)); db.commit()\n\ndef expired_qr_files(now=None):\n    now=int(time.time()) if now is None else int(now)\n    with connect() as db:\n        rows=db.execute("SELECT token,file_name FROM qr_files WHERE expires_at<=?",(now,)).fetchall()\n        return [dict(row) for row in rows]\n
 
 def store_qr_file(token, file_name, expires_at):
     with connect() as db:
