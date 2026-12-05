@@ -1,5 +1,7 @@
 import asyncio
 import io
+import html
+from datetime import datetime
 import logging
 import os
 import shutil
@@ -23,7 +25,8 @@ from media import MediaProcessingError, prepare_mp4_and_mp3
 from storage import (
     init_db, touch_user, set_language, get_language, is_blocked, add_block,
     remove_block, blocked_users, user_stats, all_user_ids, add_channel,
-    remove_channel, get_channels, force_sub_enabled, set_force_sub
+    remove_channel, get_channels, force_sub_enabled, set_force_sub,
+    support_usage, add_support_request, add_support_media, add_moderation_warning
 )
 from utils.validators import extract_and_validate_url, URLValidationError
 
@@ -36,6 +39,7 @@ TMP=Path("temp")
 TMP.mkdir(exist_ok=True)
 states={}
 image_batches={}
+image_batch_tasks={}
 TEXT={
 "ru":{
 "choose":"🌐 Выберите язык / Choose language","welcome":"Ассаляму алейкум ва рахматуллахи ва баракатух!\nДобро пожаловать в мой бот Juklep24! Выберите нужную функцию:", "admin":"🛠️ Админ-панель",
