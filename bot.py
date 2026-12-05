@@ -504,10 +504,14 @@ async def main():
             if old_task and not old_task.done(): old_task.cancel()
             async def prompt_after_album():
                 try:
-                    await asyncio.sleep(1.5)
-                    await m.answer(f"📷 {len(image_batches.get(uid,[]))}/10",reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                      [InlineKeyboardButton(text=tr(uid,"done"),callback_data="images:done")]
-                    ]))
+                    await asyncio.sleep(1.8)
+                    paths=image_batches.get(uid,[])
+                    if not paths: return
+                    if len(paths)==1:
+                        states.setdefault(uid,{})["image_mode"]="separate"
+                        await m.answer(tr(uid,"choose_format"),reply_markup=fmt_keyboard())
+                    else:
+                        await m.answer(tr(uid,"choose_image_mode"),reply_markup=image_mode_keyboard(uid))
                 except asyncio.CancelledError:
                     pass
             image_batch_tasks[uid]=asyncio.create_task(prompt_after_album())
