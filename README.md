@@ -1,4 +1,4 @@
-# ULTRA DOWNLOADER — @Juklep24_bot
+# Juklep24 Bot — @Juklep24_bot
 
 Telegram bot for publicly accessible videos from YouTube, YouTube Shorts, Instagram Reels/posts, and TikTok. It prepares MP4 and, when audio exists, a separate MP3.
 
