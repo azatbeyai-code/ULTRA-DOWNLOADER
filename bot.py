@@ -73,12 +73,13 @@ async def handle_video_link(
         async def audio_stage() -> None:
             await safe_edit(status, "🎵 Подготовка MP3…")
 
-        prepared = await prepare_mp4_and_mp3(
-            downloaded.video_path,
-            work_dir,
-            downloaded.title,
-            on_audio_start=audio_stage,
-        )
+        async with downloader.semaphore:
+            prepared = await prepare_mp4_and_mp3(
+                downloaded.video_path,
+                work_dir,
+                downloaded.title,
+                on_audio_start=audio_stage,
+            )
 
         files = [prepared.mp4_path]
         if prepared.mp3_path:
