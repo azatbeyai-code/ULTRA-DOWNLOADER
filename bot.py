@@ -44,7 +44,7 @@ TEXT={
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
 "choose_count":"Сколько раз повторить текст?","repeat_done":"Готово! Текст отправлен сообщениями.",
-"help_text":"Напишите сообщение для службы поддержки — оно будет отправлено администратору.", "support_btn":"✉️ Написать в поддержку", "support_wait":"Напишите сообщение, которое хотите отправить администратору.", "support_sent":"✅ Сообщение отправлено в поддержку.","blocked":"⛔ Доступ к боту ограничен администратором.",
+"help_text":"Напишите сообщение для службы поддержки — оно будет отправлено администратору.", "support_btn":"✉️ Написать в поддержку", "support_wait":"Напишите сообщение, которое хотите отправить администратору.", "support_sent":"✅ Сообщение отправлено в поддержку.", "repeat_large":"⚠️ Слишком большой текст. Отправьте более короткий текст или выберите меньше повторений.","blocked":"⛔ Доступ к боту ограничен администратором.",
 "sub":"Для использования бота подпишитесь на все каналы ниже, затем нажмите «Проверить подписку».",
 "check":"🔄 Проверить подписку","not_sub":"Вы ещё не подписались на все обязательные каналы.",
 "users":"👥 Пользователи","subadmin":"📢 Обязательная подписка","broadcast":"📨 Рассылка всем",
@@ -66,7 +66,7 @@ TEXT={
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
 "choose_count":"How many times should it be repeated?","repeat_done":"Done! Your text has been sent in chat messages.",
-"help_text":"Send a message to support and it will be delivered to the administrator.", "support_btn":"✉️ Write to support", "support_wait":"Write the message you want to send to the administrator.", "support_sent":"✅ Your message was sent to support.","blocked":"⛔ Your access to this bot has been restricted.",
+"help_text":"Send a message to support and it will be delivered to the administrator.", "support_btn":"✉️ Write to support", "support_wait":"Write the message you want to send to the administrator.", "support_sent":"✅ Your message was sent to support.", "repeat_large":"⚠️ The text is too large. Use shorter text or choose fewer repetitions.","blocked":"⛔ Your access to this bot has been restricted.",
 "sub":"Join all channels below, then tap Check subscription.","check":"🔄 Check subscription",
 "not_sub":"You have not joined all required channels yet.","users":"👥 Users","subadmin":"📢 Mandatory subscription",
 "broadcast":"📨 Broadcast to all","blacklist":"🚫 Blacklist",
@@ -261,7 +261,7 @@ async def main():
         signature="\n— Juklep24 bot"
         unit=content+"\n"
         if len(unit.encode("utf-8"))*count > min(cfg.max_file_size_bytes, 2_000_000):
-            await c.message.answer("⚠️ Juda katta matn. Qisqaroq matn yoki kamroq takrorlash sonini tanlang.")
+            await c.message.answer(tr(uid,"repeat_large"))
             await c.answer(); return
         limit=3800-len(signature); chunk=""
         try:
@@ -428,7 +428,7 @@ async def main():
                 if mode=="audio":
                     from media import prepare_mp3
                     audio_path,audio_title=await prepare_mp3(downloaded.video_path,work,downloaded.title)
-                    await m.answer_audio(FSInputFile(audio_path),title=audio_title,performer="Juklep24 bot")
+                    await m.answer_audio(FSInputFile(audio_path),title=audio_title,performer="Juklep24 bot",caption="Juklep24 bot")
                 else:
                     prepared=await prepare_mp4_and_mp3(downloaded.video_path,work,downloaded.title)
                     await m.answer_video(FSInputFile(prepared.mp4_path),supports_streaming=True,caption="Juklep24 bot")
