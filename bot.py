@@ -441,8 +441,12 @@ async def main():
                 mode=state.get("action","video")
                 downloaded=await downloader.download(url,platform,work,lambda p: status.edit_text(f"📥 {p}%"),mode=mode)
                 if mode=="audio":
-                    from media import prepare_mp3
-                    audio_path,audio_title=await prepare_mp3(downloaded.video_path,work,downloaded.title)
+                    if downloaded.video_path.suffix.lower()==".mp3":
+                        audio_path=downloaded.video_path
+                        audio_title=downloaded.title
+                    else:
+                        from media import prepare_mp3
+                        audio_path,audio_title=await prepare_mp3(downloaded.video_path,work,downloaded.title)
                     await m.answer_audio(FSInputFile(audio_path),title=audio_title,performer="Juklep24 bot",caption=BRAND_LINE)
                 else:
                     prepared=await prepare_mp4_and_mp3(downloaded.video_path,work,downloaded.title)
