@@ -418,12 +418,14 @@ async def main():
                     await m.answer(msg); return
                 state["support_text_sent"]=True
             day=datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%Y-%m-%d")
-            if m.photo:
+            is_photo=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
+            is_video=bool(m.video) or bool(m.document and (m.document.mime_type or "").startswith("video/"))
+            if is_photo:
                 if state.get("support_photos",0)>=3:
                     await m.answer("Максимум 3 фото в одном обращении." if (get_language(uid) or "ru")=="ru" else "Maximum 3 photos per request."); return
                 state["support_photos"]=state.get("support_photos",0)+1
                 add_support_media(uid,day,"photos")
-            if m.video:
+            if is_video:
                 if state.get("support_videos",0)>=3:
                     await m.answer("Максимум 3 видео в одном обращении." if (get_language(uid) or "ru")=="ru" else "Maximum 3 videos per request."); return
                 state["support_videos"]=state.get("support_videos",0)+1
@@ -486,12 +488,19 @@ async def main():
                 await m.answer("<pre>"+html.escape(chunk)+"</pre>"+html.escape(signature),parse_mode="HTML")
             await m.answer(tr(uid,"repeat_done"),reply_markup=main_keyboard(uid))
             states.pop(uid,None); return
-        if state.get("action")=="images" and m.photo:
+        if state.get("action")=="images" and (m.photo or (m.document and (m.document.mime_type or "").startswith("image/"))):
             if len(image_batches.setdefault(uid,[]))>=10:
                 await m.answer(tr(uid,"image_limit")); return
-            photo=m.photo[-1]
-            file=await bot.get_file(photo.file_id)
-            path=TMP/f"img_{uid}_{uuid.uuid4().hex[:8]}.jpg"
+            if m.photo:
+                file_id=m.photo[-1].file_id
+                extension=".jpg"
+            else:
+                file_id=m.document.file_id
+                extension=Path(m.document.file_name or "image.png").suffix.lower()
+                if extension not in (".jpg",".jpeg",".png",".webp"):
+                    extension=".png"
+            file=await bot.get_file(file_id)
+            path=TMP/f"img_{uid}_{uuid.uuid4().hex[:8]}{extension}"
             await bot.download_file(file.file_path,destination=path)
             image_batches[uid].append(path)
             old_task=image_batch_tasks.get(uid)
