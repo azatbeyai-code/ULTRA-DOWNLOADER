@@ -402,8 +402,8 @@ async def main():
             ]
             emojis=["🔥","👑","💎","⚡","🦅","🌙","🐉","🖤","💫","🎯","🪽","🌟","😈","🚀","🦋","🍀","🎮","💥","🌹","⭐"]
             variants=[f"{left}{base}{right} {emojis[i]}" for i,(left,right) in enumerate(decorations)]
-            result="\\n".join(f"{i+1}. {nick}" for i,nick in enumerate(variants))
-            await m.answer("✨ **Juklep24 — 20 ta tayyor nik** ✨\\n\\n"+result,parse_mode="Markdown",reply_markup=main_keyboard(uid))
+            result="\n".join(f"{i+1}. {nick}" for i,nick in enumerate(variants))
+            await m.answer("✨ Juklep24 — 20 ta tayyor nik ✨\n\n"+result,reply_markup=main_keyboard(uid))
             states.pop(uid,None); return
         if state.get("action")=="repeat_wait" and m.text:
             states[uid]={"action":"repeat_count","text":m.text}
