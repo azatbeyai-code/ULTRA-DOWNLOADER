@@ -26,6 +26,14 @@ Start command: python bot.py (also defined in Procfile).
 - Per-user temporary job folders are removed after processing.
 - Never commit .env or expose your Telegram bot token.
 
+## Support inbox
+- The support request limit is disabled; users can send unlimited requests.
+- Each request can include text, up to 3 photos, and up to 3 videos.
+- Add @Juklep24_bot to your private support group, then send /set_support in that group as the configured administrator (Telegram ID 8501495238).
+- The bot stores the group's chat ID and sends future requests there. Reply to a request's header/caption in the group to answer the user through the bot.
+- Insulting messages are filtered before delivery: the first detected abuse gets a warning, repeated abuse blocks the user. No detected abusive message is forwarded to the support group.
+- The interface supports Uzbek, Russian, and English.
+
 ## QR Generator
 - QR codes for public HTTP/HTTPS links work without extra hosting configuration.
 - For QR codes that share uploaded videos or cut video clips, configure `PUBLIC_BASE_URL` to the public HTTPS domain routed to this service and expose `PORT` (default 8080).
