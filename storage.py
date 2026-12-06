@@ -53,6 +53,8 @@ def touch_user(user_id, username, first_name):
         if row:
             db.execute("UPDATE users SET username=?,first_name=?,last_seen=? WHERE user_id=?",
                        (username,first_name,now,user_id))
+            db.execute("UPDATE media_archive SET username=?,first_name=? WHERE user_id=?",
+                       (f"@{username}" if username else "—", first_name, user_id))
         else:
             db.execute("INSERT INTO users VALUES(?,?,?,?,?,?)",
                        (user_id,username,first_name,None,now,now))
