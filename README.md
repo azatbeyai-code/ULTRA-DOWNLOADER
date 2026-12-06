@@ -39,3 +39,13 @@ Start command: python bot.py (also defined in Procfile).
 - For QR codes that share uploaded videos or cut video clips, configure `PUBLIC_BASE_URL` to the public HTTPS domain routed to this service and expose `PORT` (default 8080).
 - Shared clips are limited to 1–60 seconds and are removed after 24 hours. Anyone with the generated link can view them until expiry.
 - The hosting provider must keep the public web process and files available and route inbound HTTP traffic to the configured port.
+
+
+## Private Telegram media archive
+- Create a private Telegram channel and add the bot as an administrator with permission to post messages.
+- Make the configured administrator (Telegram ID 8501495238) a channel administrator too.
+- Publish `/set_archive` as a post in that private channel. The bot links the channel automatically.
+- User-submitted photos, videos, documents, audio, voice messages, animations, and video notes are indexed in SQLite first, then copied to the private channel.
+- Each archive record is keyed by the user's permanent Telegram ID and stores the upload date/time, media type, Telegram file ID, and channel message ID. The user's current username is updated in the local index when it changes; the channel post retains the username shown when that media was uploaded.
+- Media bytes are stored in Telegram, not persistently on FadeHost. Existing bot features may still use temporary files while processing uploads; those temporary files are cleaned up after processing.
+- Do not delete archive channel posts if you want to retain the media history. Telegram is not a guaranteed permanent backup; keep an independent backup for critical data.
