@@ -780,23 +780,34 @@ async def main():
             await c.message.answer(text,reply_markup=admin_back(uid))
         await c.answer()
 
-    @dp.channel_post(F.text.startswith("/set_archive"))
-    async def set_archive_channel(m: Message):
-        try:
-            admin_member = await bot.get_chat_member(m.chat.id, ADMIN_ID)
-            bot_member = await bot.get_chat_member(m.chat.id, bot.id)
-            if admin_member.status not in ("administrator", "creator") or bot_member.status not in ("administrator", "creator"):
-                await bot.send_message(ADMIN_ID, "⚠️ Arxiv kanalida siz va bot administrator bo‘lishingiz kerak.")
-                return
-            set_setting("media_archive_chat_id", m.chat.id)
-            await bot.send_message(ADMIN_ID, f"✅ Media arxiv kanali ulandi. Kanal ID: <code>{m.chat.id}</code>", parse_mode="HTML")
-        except TelegramAPIError:
-            log.exception("Could not configure media archive channel")
-            await bot.send_message(ADMIN_ID, "⚠️ Kanalni ulab bo‘lmadi. Bot administrator ekanini tekshiring.")
-
     @dp.message()
     async def all_messages(m:Message):
         uid=m.from_user.id
+        command=(m.text or "").split("@")[0].split()
+        if m.chat.type in ("group","supergroup") and uid==ADMIN_ID and command[:1]==["/set_archive"]:
+            try:
+                if m.chat.type!="supergroup":
+                    await m.reply("⚠️ Topics uchun superguruh kerak. Guruhni superguruhga aylantiring va Topics funksiyasini yoqing.")
+                    return
+                chat=await bot.get_chat(m.chat.id)
+                admin_member=await bot.get_chat_member(m.chat.id,ADMIN_ID)
+                bot_member=await bot.get_chat_member(m.chat.id,bot.id)
+                if not getattr(chat,"is_forum",False):
+                    await m.reply("⚠️ Bu guruhda Topics (Mavzular) yoqilmagan. Guruh sozlamalaridan Topics funksiyasini yoqing.")
+                    return
+                if admin_member.status not in ("administrator","creator"):
+                    await m.reply("⚠️ Siz ushbu guruhda administrator bo‘lishingiz kerak.")
+                    return
+                if bot_member.status not in ("administrator","creator") or (bot_member.status!="creator" and not getattr(bot_member,"can_manage_topics",False)):
+                    await m.reply("⚠️ Botga administrator huquqi va Manage Topics (Mavzularni boshqarish) ruxsatini bering.")
+                    return
+                set_setting("media_archive_chat_id",m.chat.id)
+                await m.reply("✅ Juklep24 media arxivi Topics guruhi sifatida ulandi! Har bir foydalanuvchiga Telegram ID bo‘yicha bitta mavzu ochiladi.")
+                await bot.send_message(ADMIN_ID,f"✅ Media arxivi Topics guruhi sifatida ulandi. Guruh ID: <code>{m.chat.id}</code>",parse_mode="HTML")
+            except Exception:
+                log.exception("Could not configure forum media archive")
+                await m.reply("⚠️ Arxiv guruhini ulab bo‘lmadi. Guruh sozlamalari va bot ruxsatlarini tekshiring.")
+            return
         if m.chat.type in ("group","supergroup") and uid==ADMIN_ID and (m.text or "").split("@")[0].split()[0:1]==["/set_support"]:
             set_setting("support_chat_id",m.chat.id)
             await m.reply("✅ Yordam guruhi muvaffaqiyatli ulandi. Endi murojaatlar shu guruhga keladi.")
