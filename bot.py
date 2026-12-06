@@ -487,7 +487,7 @@ async def main():
 
     async def notify_service_failure(service: str, uid: int, exc: Exception):
         import traceback
-        log.exception("%s failed for user %s", service, uid)
+        log.error("%s failed for user %s", service, uid, exc_info=(type(exc), exc, exc.__traceback__))
         details = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
         report = (
             "🚨 <b>ZUDLIK BILAN: XIZMAT ISHLAMAYAPTI</b>\n"
@@ -905,9 +905,10 @@ async def main():
                 try:
                     remote=await bot.get_file(file_id)
                     await bot.download_file(remote.file_path,destination=source)
-                except Exception:
+                except Exception as exc:
                     source.unlink(missing_ok=True)
-                    await m.answer(tr(uid,"qr_upload_error")); return
+                    await notify_service_failure("QR uchun video faylni olish", uid, exc)
+                    await m.answer(temporary_unavailable(uid)); return
                 states[uid]={"action":"qr_upload_interval","source":str(source)}
                 await m.answer(tr(uid,"qr_interval"),reply_markup=back_keyboard(uid)); return
             raw=(m.text or "").strip()
@@ -927,8 +928,9 @@ async def main():
                 try:
                     create_qr_image(raw,qr_path)
                     await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready")+"\n"+ad_line(uid))
-                except Exception:
-                    await m.answer(tr(uid,"invalid"))
+                except Exception as exc:
+                    await notify_service_failure("QR-kod yaratish", uid, exc)
+                    await m.answer(temporary_unavailable(uid))
                 finally:
                     qr_path.unlink(missing_ok=True)
                 states.pop(uid,None); return
@@ -1029,10 +1031,10 @@ async def main():
                 state["action"]="resume_field"
                 state["resume_index"]=-1
                 await resume_next(m,uid)
-            except Exception:
-                log.exception("resume photo download failed")
+            except Exception as exc:
+                await notify_service_failure("Rezyume uchun suratni yuklab olish", uid, exc)
                 photo_path.unlink(missing_ok=True)
-                await m.answer({"uz":"Suratni yuklab bo‘lmadi. Qayta yuboring yoki o‘tkazib yuboring.","ru":"Не удалось загрузить фото. Отправьте его ещё раз или пропустите.","en":"Could not download the photo. Send it again or skip."}.get(lang),reply_markup=resume_skip_keyboard(lang,photo=True))
+                await m.answer(temporary_unavailable(uid),reply_markup=resume_skip_keyboard(lang,photo=True))
             return
         if state.get("action")=="resume_field":
             lang=state.get("resume_lang","uz")
@@ -1070,9 +1072,9 @@ async def main():
                 else:
                     await bot.send_message(support_chat_id,header,parse_mode="HTML")
                 await m.answer({"uz":"✅ Xabaringiz avtomatik yuborildi. Yana xabar yoki fayl yuborishingiz mumkin. Tugatgach «Orqaga»ni bosing.","ru":"✅ Сообщение отправлено автоматически. Можете отправить ещё текст или файл. Когда закончите, нажмите «Назад».","en":"✅ Your message was sent automatically. You can send more text or files; tap Back when finished."}.get(lang))
-            except TelegramAPIError:
-                log.exception("support delivery failed")
-                await m.answer(tr(uid,"invalid"))
+            except TelegramAPIError as exc:
+                await notify_service_failure("Yordam murojaatini yuborish", uid, exc)
+                await m.answer(temporary_unavailable(uid))
             return
 
         if state.get("action")=="nick_wait" and m.text:
