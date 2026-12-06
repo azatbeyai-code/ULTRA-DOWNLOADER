@@ -377,8 +377,8 @@ def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
         canvas.line(18*mm,15*mm,A4[0]-18*mm,15*mm)
         canvas.setFont(font_name,7.5)
         canvas.setFillColor(colors.HexColor("#526579"))
-        slogan=slogan or {"uz":"@juklep24_bot — sifatli xizmat!","ru":"@juklep24_bot — качественный сервис!","en":"@juklep24_bot — quality service!"}[lang]
-        canvas.drawString(18*mm,10*mm,slogan)
+        footer_slogan = slogan or {"uz":"@juklep24_bot — sifatli xizmat!","ru":"@juklep24_bot — качественный сервис!","en":"@juklep24_bot — quality service!"}[lang]
+        canvas.drawString(18*mm,10*mm,footer_slogan)
         canvas.drawRightString(A4[0]-18*mm,10*mm,str(document.page))
         canvas.restoreState()
     Path(output_path).parent.mkdir(parents=True,exist_ok=True)
