@@ -485,6 +485,29 @@ async def main():
 
     cleanup_task=asyncio.create_task(qr_cleanup_loop())
 
+    async def notify_service_failure(service: str, uid: int, exc: Exception):
+        import traceback
+        log.exception("%s failed for user %s", service, uid)
+        details = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+        report = (
+            "🚨 <b>ZUDLIK BILAN: XIZMAT ISHLAMAYAPTI</b>\n"
+            f"🛠 <b>Xizmat:</b> {html.escape(service)}\n"
+            f"🆔 <b>Foydalanuvchi ID:</b> <code>{uid}</code>\n"
+            f"🕒 <b>Vaqt:</b> {datetime.now(ZoneInfo('Asia/Tashkent')).strftime('%d.%m.%Y %H:%M:%S')}\n"
+            f"<b>Xato tafsiloti:</b>\n<pre>{html.escape(details[-2800:])}</pre>"
+        )
+        try:
+            await bot.send_message(ADMIN_ID, report, parse_mode="HTML")
+        except Exception:
+            log.exception("Could not deliver service failure alert to administrator")
+
+    def temporary_unavailable(uid: int):
+        return {
+            "uz": "⚠️ Hurmatli foydalanuvchi, uzr so‘raymiz. Ushbu xizmat hozircha vaqtincha ishlamayapti. Noqulaylik uchun uzr, iltimos birozdan keyin qayta urinib ko‘ring.\n@juklep24_bot — sifatli xizmat!",
+            "ru": "⚠️ Уважаемый пользователь, приносим извинения. Эта услуга временно недоступна. Пожалуйста, попробуйте немного позже.\n@juklep24_bot — качественный сервис!",
+            "en": "⚠️ Dear user, we’re sorry — this service is temporarily unavailable. Please try again a little later.\n@juklep24_bot — quality service!"
+        }.get(get_language(uid) or "ru")
+
     async def archive_user_media(m: Message, uid: int):
         """Keep each user's files together in one Telegram forum topic."""
         if m.chat.type != "private":
@@ -624,11 +647,9 @@ async def main():
             named=branded_file(out)
             await message.answer_document(FSInputFile(named),caption=ad_line(uid))
             await message.answer(RESUME_COPY[lang]["done"],reply_markup=main_keyboard(uid))
-        except Exception:
-            log.exception("resume PDF generation failed for user %s",uid)
-            if uid==ADMIN_ID:
-                await bot.send_message(ADMIN_ID,"Resume PDF error: check the FadeHost log above this message for the full traceback.")
-            await message.answer({"uz":"⚠️ PDF yaratilmadi. Xatolik jurnalga yozildi. Iltimos, qayta urinib ko‘ring.","ru":"⚠️ PDF не создан. Ошибка записана в журнал. Попробуйте ещё раз.","en":"⚠️ PDF was not created. The error was logged. Please try again."}.get(get_language(uid) or "ru"),reply_markup=main_keyboard(uid))
+        except Exception as exc:
+            await notify_service_failure("Rezyume PDF yaratish", uid, exc)
+            await message.answer(temporary_unavailable(uid), reply_markup=main_keyboard(uid))
         finally:
             out.unlink(missing_ok=True)
             if named: named.unlink(missing_ok=True)
@@ -695,9 +716,9 @@ async def main():
                 await make_images_file(paths,fmt,out)
                 named=branded_file(out)
                 await c.message.answer_document(FSInputFile(named),caption=f"{tr(uid,'format_ready')}\n{ad_line(uid)}")
-        except Exception:
-            log.exception("image conversion failed")
-            await c.message.answer(tr(uid,"invalid"))
+        except Exception as exc:
+            await notify_service_failure("Rasmlarni faylga aylantirish", uid, exc)
+            await c.message.answer(temporary_unavailable(uid))
         finally:
             for p in paths: p.unlink(missing_ok=True)
             out.unlink(missing_ok=True); named.unlink(missing_ok=True) if named else None; image_batches.pop(uid,None); states.pop(uid,None)
@@ -975,11 +996,8 @@ async def main():
                 await status.edit_text({"uz":"✅ Surat tiklandi.","ru":"✅ Фотография восстановлена.","en":"✅ Photo restored."}.get(get_language(uid) or "ru"))
                 named.unlink(missing_ok=True)
             except Exception as exc:
-                log.exception("old photo restoration failed for user %s",uid)
-                if "REPLICATE_API_TOKEN" in str(exc):
-                    await m.answer({"uz":"⚙️ Eski suratni tiklash xizmati hali ulanmagan. Administrator FadeHost’da REPLICATE_API_TOKEN sozlashi kerak.","ru":"⚙️ Сервис восстановления фото ещё не подключён. Администратору нужно добавить REPLICATE_API_TOKEN в FadeHost.","en":"⚙️ Photo restoration is not configured yet. The administrator must add REPLICATE_API_TOKEN in FadeHost."}.get(get_language(uid) or "ru"))
-                else:
-                    await m.answer({"uz":"⚠️ Suratni tiklab bo‘lmadi. Boshqa surat yuborib ko‘ring.","ru":"⚠️ Не удалось восстановить фото. Попробуйте другое изображение.","en":"⚠️ Could not restore the photo. Please try another image."}.get(get_language(uid) or "ru"))
+                await notify_service_failure("Eski suratni tiklash", uid, exc)
+                await m.answer(temporary_unavailable(uid))
             finally:
                 source.unlink(missing_ok=True)
                 output.unlink(missing_ok=True)
@@ -1145,9 +1163,9 @@ async def main():
                 out.write_bytes(result)
                 named=branded_file(out)
                 await m.answer_document(FSInputFile(named),caption=ad_line(uid))
-            except Exception:
-                log.exception("background removal failed")
-                await m.answer({"uz":"Rasm fonini olib tashlab bo‘lmadi. Boshqa rasmni sinab ko‘ring.","ru":"Не удалось удалить фон. Попробуйте другое изображение позже.","en":"Could not remove the background. Please try another image later."}.get(get_language(uid) or "ru"))
+            except Exception as exc:
+                await notify_service_failure("Rasm fonini olib tashlash", uid, exc)
+                await m.answer(temporary_unavailable(uid))
             finally: path.unlink(missing_ok=True); out.unlink(missing_ok=True); Path(str(out).replace(out.suffix,"_@juklep24_bot"+out.suffix)).unlink(missing_ok=True)
             return
         if state.get("action") in ("video","audio") or (m.text and ("http://" in m.text or "https://" in m.text)):
