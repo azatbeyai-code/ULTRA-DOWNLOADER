@@ -320,6 +320,8 @@ async def main():
 
     async def archive_user_media(m: Message, uid: int):
         """Index user media first, then copy it to the private Telegram archive."""
+        if m.chat.type != "private":
+            return
         archive_chat_id = int(get_setting("media_archive_chat_id", "0") or 0)
         if not archive_chat_id:
             return
@@ -365,10 +367,18 @@ async def main():
         if caption:
             header += "\n📝 <b>Izoh:</b> " + html.escape(caption)
         try:
-            copied = await bot.copy_message(
-                chat_id=archive_chat_id, from_chat_id=m.chat.id,
-                message_id=m.message_id, caption=header[:1024], parse_mode="HTML"
-            )
+            if kind == "video_note":
+                copied = await bot.copy_message(
+                    chat_id=archive_chat_id, from_chat_id=m.chat.id,
+                    message_id=m.message_id
+                )
+                await bot.send_message(archive_chat_id, header, parse_mode="HTML",
+                                       reply_to_message_id=copied.message_id)
+            else:
+                copied = await bot.copy_message(
+                    chat_id=archive_chat_id, from_chat_id=m.chat.id,
+                    message_id=m.message_id, caption=header[:1024], parse_mode="HTML"
+                )
             set_media_archive_message(archive_id, archive_chat_id, copied.message_id, "saved")
         except TelegramAPIError:
             log.exception("Media archive copy failed for user %s, archive row %s", uid, archive_id)
