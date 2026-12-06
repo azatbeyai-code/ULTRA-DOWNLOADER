@@ -228,7 +228,7 @@ def resume_skip_keyboard(lang, photo=False):
     action="resume:photo_skip" if photo else "resume:skip"
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label,callback_data=action)]])
 
-def build_resume_pdf(data, photo_path, output_path, lang):
+def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -259,8 +259,9 @@ def build_resume_pdf(data, photo_path, output_path, lang):
     body_style=ParagraphStyle("ResumeBody",parent=styles["BodyText"],fontName=font_name,fontSize=9.5,leading=14,textColor=colors.HexColor("#263238"),spaceAfter=3)
     label_style=ParagraphStyle("ResumeLabel",parent=styles["BodyText"],fontName=bold_name,fontSize=8.5,leading=11,textColor=colors.HexColor("#526579"),spaceAfter=2)
     story=[]
+    name=(data.get("full_name") or "").strip()
     role=(data.get("role") or "").strip()
-    profile=[Paragraph(escape(copy["title"]),title_style)]
+    profile=[Paragraph(escape(name or copy["title"]),title_style)]
     if role: profile.append(Paragraph(escape(role),body_style))
     if photo_path and os.path.exists(photo_path):
         try:
@@ -293,7 +294,7 @@ def build_resume_pdf(data, photo_path, output_path, lang):
         canvas.line(18*mm,15*mm,A4[0]-18*mm,15*mm)
         canvas.setFont(font_name,7.5)
         canvas.setFillColor(colors.HexColor("#526579"))
-        slogan={"uz":"@juklep24_bot — sifatli xizmat!","ru":"@juklep24_bot — качественный сервис!","en":"@juklep24_bot — quality service!"}[lang]
+        slogan=slogan or {"uz":"@juklep24_bot — sifatli xizmat!","ru":"@juklep24_bot — качественный сервис!","en":"@juklep24_bot — quality service!"}[lang]
         canvas.drawString(18*mm,10*mm,slogan)
         canvas.drawRightString(A4[0]-18*mm,10*mm,str(document.page))
         canvas.restoreState()
@@ -545,7 +546,7 @@ async def main():
         out=TMP/f"resume_{uid}_{uuid.uuid4().hex[:8]}.pdf"
         named=None
         try:
-            await asyncio.to_thread(build_resume_pdf,state.get("resume_data",{}),photo_path,out,lang)
+            await asyncio.to_thread(build_resume_pdf,state.get("resume_data",{}),photo_path,out,lang,ad_line(uid))
             named=branded_file(out)
             await message.answer_document(FSInputFile(named),caption=ad_line(uid))
             await message.answer(RESUME_COPY[lang]["done"],reply_markup=main_keyboard(uid))
