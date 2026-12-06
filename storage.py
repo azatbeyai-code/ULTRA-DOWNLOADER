@@ -31,6 +31,17 @@ def init_db():
         CREATE TABLE IF NOT EXISTS qr_files(
             token TEXT PRIMARY KEY, file_name TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS media_archive(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL, username TEXT, first_name TEXT,
+            uploaded_at TEXT NOT NULL, media_type TEXT NOT NULL, file_id TEXT NOT NULL,
+            file_unique_id TEXT, file_name TEXT, mime_type TEXT, file_size INTEGER,
+            source_chat_id INTEGER, source_message_id INTEGER,
+            archive_chat_id INTEGER, archive_message_id INTEGER,
+            original_caption TEXT, status TEXT NOT NULL DEFAULT 'pending'
+        );
+        CREATE INDEX IF NOT EXISTS idx_media_archive_user_date
+            ON media_archive(user_id, uploaded_at);
         """)
         db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('force_sub','0')")
         db.commit()
@@ -186,3 +197,50 @@ def set_setting(key, value):
     with connect() as db:
         db.execute("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, str(value)))
         db.commit()
+
+
+def add_media_archive(user_id, username, first_name, uploaded_at, media_type,
+                      file_id, file_unique_id=None, file_name=None, mime_type=None,
+                      file_size=None, source_chat_id=None, source_message_id=None,
+                      original_caption=None):
+    """Create the permanent index row before copying media into Telegram."""
+    with connect() as db:
+        cur = db.execute(
+            """INSERT INTO media_archive(
+                user_id,username,first_name,uploaded_at,media_type,file_id,
+                file_unique_id,file_name,mime_type,file_size,source_chat_id,
+                source_message_id,original_caption,status
+            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'pending')""",
+            (user_id,username,first_name,uploaded_at,media_type,file_id,
+             file_unique_id,file_name,mime_type,file_size,source_chat_id,
+             source_message_id,original_caption)
+        )
+        db.commit()
+        return cur.lastrowid
+
+
+def set_media_archive_message(archive_id, archive_chat_id, archive_message_id, status):
+    with connect() as db:
+        db.execute(
+            """UPDATE media_archive SET archive_chat_id=?, archive_message_id=?, status=?
+               WHERE id=?""",
+            (archive_chat_id,archive_message_id,status,archive_id)
+        )
+        db.commit()
+
+
+def media_archive_count(user_id):
+    with connect() as db:
+        return db.execute(
+            "SELECT COUNT(*) FROM media_archive WHERE user_id=? AND status='saved'",
+            (user_id,)
+        ).fetchone()[0]
+
+
+def media_archive_for_user(user_id, limit=100):
+    with connect() as db:
+        rows=db.execute(
+            "SELECT * FROM media_archive WHERE user_id=? ORDER BY id DESC LIMIT ?",
+            (user_id,limit)
+        ).fetchall()
+        return [dict(row) for row in rows]
