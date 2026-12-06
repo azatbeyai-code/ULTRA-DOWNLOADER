@@ -30,7 +30,7 @@ from storage import (
     remove_block, blocked_users, user_stats, all_user_ids, add_channel,
     remove_channel, get_channels, force_sub_enabled, set_force_sub,
     add_moderation_warning,
-    store_qr_file
+    store_qr_file, add_media_archive, set_media_archive_message
 )
 from utils.validators import extract_and_validate_url, URLValidationError
 from qr_service import create_qr_image, parse_interval, cut_video, serve_media, cleanup_expired
@@ -318,6 +318,64 @@ async def main():
 
     cleanup_task=asyncio.create_task(qr_cleanup_loop())
 
+    async def archive_user_media(m: Message, uid: int):
+        """Index user media first, then copy it to the private Telegram archive."""
+        archive_chat_id = int(get_setting("media_archive_chat_id", "0") or 0)
+        if not archive_chat_id:
+            return
+        media = None
+        kind = None
+        if m.photo:
+            media, kind = m.photo[-1], "photo"
+        elif m.video:
+            media, kind = m.video, "video"
+        elif m.document:
+            media, kind = m.document, "document"
+        elif m.audio:
+            media, kind = m.audio, "audio"
+        elif m.voice:
+            media, kind = m.voice, "voice"
+        elif m.animation:
+            media, kind = m.animation, "animation"
+        elif m.video_note:
+            media, kind = m.video_note, "video_note"
+        if media is None:
+            return
+        username = f"@{m.from_user.username}" if m.from_user.username else "—"
+        stamp = datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%d.%m.%Y %H:%M:%S")
+        caption = (m.caption or "").strip()
+        archive_id = add_media_archive(
+            user_id=uid, username=username, first_name=m.from_user.full_name,
+            uploaded_at=stamp, media_type=kind, file_id=media.file_id,
+            file_unique_id=getattr(media, "file_unique_id", None),
+            file_name=getattr(media, "file_name", None),
+            mime_type=getattr(media, "mime_type", None),
+            file_size=getattr(media, "file_size", None),
+            source_chat_id=m.chat.id, source_message_id=m.message_id,
+            original_caption=caption
+        )
+        header = (
+            f"📦 <b>JUKLEP24 MEDIA ARXIV</b>\n"
+            f"🆔 <b>Telegram ID:</b> <code>{uid}</code>\n"
+            f"👤 <b>Hozirgi nik:</b> {html.escape(username)}\n"
+            f"📅 <b>Sana:</b> {stamp}\n"
+            f"📁 <b>Turi:</b> {kind}\n"
+            f"🔢 <b>Arxiv yozuvi:</b> #{archive_id}"
+        )
+        if caption:
+            header += "\n📝 <b>Izoh:</b> " + html.escape(caption)
+        try:
+            copied = await bot.copy_message(
+                chat_id=archive_chat_id, from_chat_id=m.chat.id,
+                message_id=m.message_id, caption=header[:1024], parse_mode="HTML"
+            )
+            set_media_archive_message(archive_id, archive_chat_id, copied.message_id, "saved")
+        except TelegramAPIError:
+            log.exception("Media archive copy failed for user %s, archive row %s", uid, archive_id)
+            set_media_archive_message(archive_id, archive_chat_id, None, "failed")
+            if uid == ADMIN_ID:
+                await m.answer("⚠️ Media arxivga saqlanmadi. Kanal ruxsatlari va sozlamasini tekshiring.")
+
     @dp.message(CommandStart())
     async def start(m:Message):
         uid=m.from_user.id
@@ -453,6 +511,20 @@ async def main():
             await c.message.answer(text,reply_markup=admin_back(uid))
         await c.answer()
 
+    @dp.channel_post(F.text.startswith("/set_archive"))
+    async def set_archive_channel(m: Message):
+        try:
+            admin_member = await bot.get_chat_member(m.chat.id, ADMIN_ID)
+            bot_member = await bot.get_chat_member(m.chat.id, bot.id)
+            if admin_member.status not in ("administrator", "creator") or bot_member.status not in ("administrator", "creator"):
+                await bot.send_message(ADMIN_ID, "⚠️ Arxiv kanalida siz va bot administrator bo‘lishingiz kerak.")
+                return
+            set_setting("media_archive_chat_id", m.chat.id)
+            await bot.send_message(ADMIN_ID, f"✅ Media arxiv kanali ulandi. Kanal ID: <code>{m.chat.id}</code>", parse_mode="HTML")
+        except TelegramAPIError:
+            log.exception("Could not configure media archive channel")
+            await bot.send_message(ADMIN_ID, "⚠️ Kanalni ulab bo‘lmadi. Bot administrator ekanini tekshiring.")
+
     @dp.message()
     async def all_messages(m:Message):
         uid=m.from_user.id
@@ -475,6 +547,7 @@ async def main():
                 return
         touch_user(uid,m.from_user.username,m.from_user.first_name)
         if uid!=ADMIN_ID and not await gate(m,bot): return
+        await archive_user_media(m, uid)
         if uid!=ADMIN_ID and is_abusive(m.text or m.caption or ""):
             warnings=add_moderation_warning(uid)
             if warnings==1:
