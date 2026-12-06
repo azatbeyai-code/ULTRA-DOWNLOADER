@@ -7,3 +7,4 @@ rembg[cpu]>=2.0.67,<3
 pytest>=8.0,<9
 qrcode[pil]>=8.0,<9
 aiohttp>=3.10,<4
+reportlab>=4.2,<5
