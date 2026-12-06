@@ -816,7 +816,7 @@ async def main():
                 qr_path=TMP/f"qr_{uid}_{uuid.uuid4().hex[:8]}.png"
                 try:
                     create_qr_image(raw,qr_path)
-                    await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready"))
+                    await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready")+"\n"+ad_line(uid))
                 except Exception:
                     await m.answer(tr(uid,"invalid"))
                 finally:
@@ -833,7 +833,7 @@ async def main():
                     qr_path=TMP/f"qr_{uid}_{uuid.uuid4().hex[:8]}.png"
                     try:
                         create_qr_image(state["url"],qr_path)
-                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready"))
+                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready")+"\n"+ad_line(uid))
                     finally:
                         qr_path.unlink(missing_ok=True)
                     states.pop(uid,None)
@@ -861,7 +861,7 @@ async def main():
                 target=f"{cfg.public_base_url}/qr-media/{token}"
                 qr_path=work/"qr.png"
                 create_qr_image(target,qr_path)
-                await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready"))
+                await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready")+"\n"+ad_line(uid))
                 await status.edit_text("✅")
             except Exception:
                 log.exception("QR video preparation failed")
@@ -869,7 +869,7 @@ async def main():
                     qr_path=work/"qr_fallback.png"
                     try:
                         create_qr_image(state["url"],qr_path)
-                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready"))
+                        await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready")+"\n"+ad_line(uid))
                     except Exception:
                         await m.answer(tr(uid,"qr_upload_error"))
                 else:
@@ -986,7 +986,7 @@ async def main():
             for char in repeated:
                 cost=len(html.escape(char).encode("utf-16-le"))//2
                 if chunk and escaped_units+cost>3600:
-                    await m.answer("<code>"+html.escape(chunk)+"</code>",parse_mode="HTML")
+                    await m.answer("<code>"+html.escape(chunk)+"</code>\n"+html.escape(ad_line(uid)),parse_mode="HTML")
                     await asyncio.sleep(1.05)
                     chunk=""; escaped_units=0
                 chunk+=char
