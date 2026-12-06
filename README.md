@@ -41,6 +41,13 @@ Start command: python bot.py (also defined in Procfile).
 - The hosting provider must keep the public web process and files available and route inbound HTTP traffic to the configured port.
 
 
+## Resume builder
+- The main menu includes a resume/CV builder.
+- Users choose the resume document language independently: Uzbek, Russian, or English.
+- The bot optionally collects a profile photo, then asks for full name, phone, email, location, target role, work experience, education, skills, languages, and additional information.
+- Optional questions can be skipped. The finished resume is generated as a PDF with the Juklep24 promotional line in the footer and delivery caption.
+- ReportLab is installed from requirements.txt to generate PDF files.
+
 ## Private Telegram media archive
 - Create a private Telegram channel and add the bot as an administrator with permission to post messages.
 - Make the configured administrator (Telegram ID 8501495238) a channel administrator too.
