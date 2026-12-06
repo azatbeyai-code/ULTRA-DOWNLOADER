@@ -5,6 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import logging
 import os
+import unicodedata
 import shutil
 import time
 import uuid
@@ -70,6 +71,36 @@ def is_abusive(text):
            "котак","котек","ахмак","хароми","пахас","далбайоб")
     return any(term in value for term in terms)
 
+def fontify_nick(value, style):
+    styles = {
+        "bold": ("MATHEMATICAL BOLD CAPITAL ", "MATHEMATICAL BOLD SMALL "),
+        "italic": ("MATHEMATICAL ITALIC CAPITAL ", "MATHEMATICAL ITALIC SMALL "),
+        "bold_italic": ("MATHEMATICAL BOLD ITALIC CAPITAL ", "MATHEMATICAL BOLD ITALIC SMALL "),
+        "script": ("MATHEMATICAL SCRIPT CAPITAL ", "MATHEMATICAL SCRIPT SMALL "),
+        "fraktur": ("MATHEMATICAL FRAKTUR CAPITAL ", "MATHEMATICAL FRAKTUR SMALL "),
+        "double": ("MATHEMATICAL DOUBLE-STRUCK CAPITAL ", "MATHEMATICAL DOUBLE-STRUCK SMALL "),
+        "mono": ("MATHEMATICAL MONOSPACE CAPITAL ", "MATHEMATICAL MONOSPACE SMALL "),
+        "sans_bold": ("MATHEMATICAL SANS-SERIF BOLD CAPITAL ", "MATHEMATICAL SANS-SERIF BOLD SMALL "),
+        "sans_italic": ("MATHEMATICAL SANS-SERIF ITALIC CAPITAL ", "MATHEMATICAL SANS-SERIF ITALIC SMALL ")
+    }
+    upper_name, lower_name = styles[style]
+    result=[]
+    for char in value:
+        try:
+            if "A" <= char <= "Z":
+                result.append(unicodedata.lookup(upper_name + char))
+            elif "a" <= char <= "z":
+                result.append(unicodedata.lookup(lower_name + char))
+            elif "0" <= char <= "9" and style in ("bold","double","mono","sans_bold"):
+                digit_styles={"bold":"MATHEMATICAL BOLD DIGIT ","double":"MATHEMATICAL DOUBLE-STRUCK DIGIT ","mono":"MATHEMATICAL MONOSPACE DIGIT ","sans_bold":"MATHEMATICAL SANS-SERIF BOLD DIGIT "}
+                result.append(unicodedata.lookup(digit_styles[style] + ("ZERO ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE".split()[int(char)])))
+            else:
+                result.append(char)
+        except KeyError:
+            result.append(char)
+    return "".join(result)
+
+
 def nick_page_text(uid, page):
     variants=states.get(uid,{}).get("nick_variants",[])
     start=page*25
@@ -85,9 +116,9 @@ def nick_page_keyboard(page):
 TEXT={
 "ru":{
 "choose":"🌐 Выберите язык / Choose language","welcome":"✨ Juklep24 — ваши полезные инструменты в одном месте. Выберите действие:", "admin":"🛠️ Админ-панель",
-"video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
-"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","qr":"🔳 Создать QR-код","resume":"📄 Создать резюме","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
-"send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово для создания 100 оригинальных ников на четырёх страницах с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
+"video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","restore":"🧓 Восстановить старое фото","repeat":"🔢 Повторить текст",
+"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Ник PRO","qr":"🔳 Создать QR-код","resume":"📄 Создать резюме","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
+"send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово — создам 100 вариантов с разными красивыми шрифтами, символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.","restore_prompt":"Отправьте старую фотографию — бот попробует восстановить царапины, заломы, пятна и выцветшие участки.",
 "qr_prompt":"Отправьте любую HTTP/HTTPS-ссылку или загрузите видео. Для видео можно выбрать отрезок от 1 до 60 секунд.","qr_interval":"Укажите начало и конец отрезка: например, 1:20-1:40. Максимум 60 секунд.","qr_bad_interval":"Неверный интервал. Пример: 1:20-1:40. Длина отрезка — от 1 до 60 секунд.","qr_ready":"✅ QR-файл готов. Видео по QR доступно всем по ссылке в течение 24 часов.","qr_link_ready":"✅ QR-файл готов. Ссылка откроется после сканирования.","qr_public_missing":"Для публикации видео администратору нужно настроить PUBLIC_BASE_URL и публичный порт на хостинге. Обычные ссылки можно кодировать в QR без этой настройки.","qr_upload_error":"Не удалось подготовить видео. Попробуйте другой файл или ссылку.",
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
 "done":"✅ Готово","choose_format":"Выберите формат итогового файла:","send_text":"Отправьте текст, который нужно повторить.",
@@ -108,9 +139,9 @@ TEXT={
 },
 "en":{
 "choose":"🌐 Choose language / Выберите язык","welcome":"✨ Juklep24 — your useful tools in one place. Choose an action:", "admin":"🛠️ Admin panel",
-"video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
-"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","qr":"🔳 QR Generator","resume":"📄 Create a resume","admin":"🛠️ Admin panel","back":"⬅️ Back",
-"send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word and I will create 100 creative nicknames across four pages with symbols and emojis.","send_bg":"Send an image to remove its background.",
+"video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","restore":"🧓 Restore old photo","repeat":"🔢 Repeat text",
+"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nick PRO","qr":"🔳 QR Generator","resume":"📄 Create a resume","admin":"🛠️ Admin panel","back":"⬅️ Back",
+"send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word to get 100 nicknames in different stylish fonts, with symbols and emojis.","send_bg":"Send an image to remove its background.","restore_prompt":"Send an old photo. The bot will try to repair scratches, folds, stains and fading.",
 "qr_prompt":"Send any HTTP/HTTPS link or upload a video. For videos, choose a clip from 1 to 60 seconds.","qr_interval":"Enter the clip start and end, for example 1:20-1:40. Maximum length: 60 seconds.","qr_bad_interval":"Invalid interval. Example: 1:20-1:40. Clip length must be 1–60 seconds.","qr_ready":"✅ QR file is ready. The video is publicly available through its QR link for 24 hours.","qr_link_ready":"✅ QR file is ready. Scan it to open the link.","qr_public_missing":"The administrator must configure PUBLIC_BASE_URL and a public hosting port to share video files. Regular links can be turned into QR codes without this setting.","qr_upload_error":"Could not prepare the video. Try another file or link.",
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
 "choose_format":"Choose the output file format:","send_text":"Send the text you want to repeat.",
@@ -134,10 +165,10 @@ TEXT["uz"] = {
 "choose":"🌐 Tilni tanlang / Выберите язык / Choose language",
 "welcome":"✨ Juklep24 — foydali vositalar bir joyda. Kerakli bo‘limni tanlang:",
 "admin":"🛠️ Admin panel","video":"🎬 Video yuklab olish","audio":"🎵 Audioni ajratib olish",
-"bg":"🖼️ Rasm fonini olib tashlash","repeat":"🔢 Matnni takrorlash","convert":"📄 Rasmlarni faylga aylantirish",
-"help":"🆘 Yordam","nick":"✨ Nik yaratish","qr":"🔳 QR-kod yaratish","resume":"📄 Rezyume tayyorlash","back":"⬅️ Orqaga",
-"send_link":"Kerakli video havolasini yuboring.","nick_prompt":"Ism yoki so‘z yuboring — 4 sahifada 100 ta kreativ nik tayyorlayman.",
-"send_bg":"Fonini olib tashlash uchun rasm yuboring.","qr_prompt":"Istalgan HTTP/HTTPS havolani yuboring yoki video yuklang. Videodan 1–60 soniyalik parcha tanlashingiz mumkin.",
+"bg":"🖼️ Rasm fonini olib tashlash","restore":"🧓 Eski suratni tiklash","repeat":"🔢 Matnni takrorlash","convert":"📄 Rasmlarni faylga aylantirish",
+"help":"🆘 Yordam","nick":"✨ Nik PRO","qr":"🔳 QR-kod yaratish","resume":"📄 Rezyume tayyorlash","back":"⬅️ Orqaga",
+"send_link":"Kerakli video havolasini yuboring.","nick_prompt":"Ism yoki so‘z yuboring — turli chiroyli shriftlar, belgilar va emojilar bilan 100 ta nik tayyorlayman.",
+"send_bg":"Fonini olib tashlash uchun rasm yuboring.","restore_prompt":"Eski suratni yuboring. Bot tirnalgan, buklangan, dog‘ tushgan va xiralashgan joylarini tiklashga harakat qiladi.","qr_prompt":"Istalgan HTTP/HTTPS havolani yuboring yoki video yuklang. Videodan 1–60 soniyalik parcha tanlashingiz mumkin.",
 "qr_interval":"Parcha boshlanishi va tugashini yuboring. Masalan: 1:20-1:40. Eng ko‘pi 60 soniya.",
 "qr_bad_interval":"Vaqt oralig‘i noto‘g‘ri. Masalan: 1:20-1:40. Parcha 1–60 soniya bo‘lishi kerak.",
 "qr_ready":"✅ QR-kod tayyor. Video havolasi 24 soat davomida hammaga ochiq bo‘ladi.",
@@ -174,7 +205,7 @@ def tr(uid,key,**kwargs):
 def main_keyboard(uid):
     rows=[
       [KeyboardButton(text=tr(uid,"video")),KeyboardButton(text=tr(uid,"audio"))],
-      [KeyboardButton(text=tr(uid,"bg")),KeyboardButton(text=tr(uid,"repeat"))],
+      [KeyboardButton(text=tr(uid,"bg")),KeyboardButton(text=tr(uid,"restore"))],[KeyboardButton(text=tr(uid,"repeat"))],
       [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"qr"))],[KeyboardButton(text=tr(uid,"resume"))],[KeyboardButton(text=tr(uid,"help"))]
     ]
     if uid==ADMIN_ID: rows.append([KeyboardButton(text=tr(uid,"admin"))])
@@ -228,6 +259,34 @@ def resume_skip_keyboard(lang, photo=False):
     action="resume:photo_skip" if photo else "resume:skip"
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label,callback_data=action)]])
 
+def restore_old_photo(input_path, output_path):
+    token=os.getenv("REPLICATE_API_TOKEN","").strip()
+    if not token:
+        raise RuntimeError("REPLICATE_API_TOKEN is not configured")
+    import replicate
+    model="microsoft/bringing-old-photos-back-to-life:c75db81db6cbd809d93cc3b7e7a088a351a3349c9fa02b6d393e35e0d51ba799"
+    with open(input_path,"rb") as source:
+        result=replicate.run(model,input={"image":source,"HR":False,"with_scratch":True})
+    if isinstance(result,(list,tuple)):
+        result=result[0] if result else None
+    if isinstance(result,dict):
+        result=result.get("file") or result.get("url") or result.get("output")
+    if hasattr(result,"read"):
+        payload=result.read()
+    elif isinstance(result,(bytes,bytearray)):
+        payload=bytes(result)
+    elif isinstance(result,str) and result.startswith(("https://","http://")):
+        import urllib.request
+        with urllib.request.urlopen(result,timeout=90) as response:
+            payload=response.read()
+    else:
+        raise RuntimeError(f"Unexpected restoration model output: {type(result).__name__}")
+    if not payload:
+        raise RuntimeError("Restoration model returned an empty file")
+    Path(output_path).write_bytes(payload)
+    return output_path
+
+
 def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
@@ -239,9 +298,13 @@ def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
     from xml.sax.saxutils import escape
     font_name="Helvetica"
     bold_name="Helvetica-Bold"
+    import reportlab
+    reportlab_fonts=Path(reportlab.__file__).resolve().parent/"fonts"
     font_paths=[
         ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf","/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-        ("/usr/share/fonts/dejavu/DejaVuSans.ttf","/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf")]
+        ("/usr/share/fonts/dejavu/DejaVuSans.ttf","/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf","/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
+        (str(reportlab_fonts/"Vera.ttf"),str(reportlab_fonts/"VeraBd.ttf"))]
     for regular,bold in font_paths:
         if os.path.exists(regular) and os.path.exists(bold):
             try:
@@ -298,7 +361,10 @@ def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
         canvas.drawString(18*mm,10*mm,slogan)
         canvas.drawRightString(A4[0]-18*mm,10*mm,str(document.page))
         canvas.restoreState()
+    Path(output_path).parent.mkdir(parents=True,exist_ok=True)
     doc.build(story,onFirstPage=footer,onLaterPages=footer)
+    if not Path(output_path).is_file() or Path(output_path).stat().st_size < 500:
+        raise RuntimeError("PDF file was not created or is empty")
 
 def admin_keyboard(uid):
     return InlineKeyboardMarkup(inline_keyboard=[
@@ -551,8 +617,10 @@ async def main():
             await message.answer_document(FSInputFile(named),caption=ad_line(uid))
             await message.answer(RESUME_COPY[lang]["done"],reply_markup=main_keyboard(uid))
         except Exception:
-            log.exception("resume PDF generation failed")
-            await message.answer({"uz":"⚠️ Rezyume PDF faylini yaratib bo‘lmadi. Qayta urinib ko‘ring.","ru":"⚠️ Не удалось создать PDF резюме. Попробуйте ещё раз.","en":"⚠️ Could not create the resume PDF. Please try again."}.get(get_language(uid) or "ru"),reply_markup=main_keyboard(uid))
+            log.exception("resume PDF generation failed for user %s",uid)
+            if uid==ADMIN_ID:
+                await bot.send_message(ADMIN_ID,"Resume PDF error: check the FadeHost log above this message for the full traceback.")
+            await message.answer({"uz":"⚠️ PDF yaratilmadi. Xatolik jurnalga yozildi. Iltimos, qayta urinib ko‘ring.","ru":"⚠️ PDF не создан. Ошибка записана в журнал. Попробуйте ещё раз.","en":"⚠️ PDF was not created. The error was logged. Please try again."}.get(get_language(uid) or "ru"),reply_markup=main_keyboard(uid))
         finally:
             out.unlink(missing_ok=True)
             if named: named.unlink(missing_ok=True)
@@ -771,6 +839,8 @@ async def main():
             await m.answer(tr(uid,"qr_prompt"),reply_markup=back_keyboard(uid)); return
         if text==tr(uid,"bg"):
             states[uid]={"action":"bg"}; await m.answer(tr(uid,"send_bg"),reply_markup=back_keyboard(uid)); return
+        if text==tr(uid,"restore"):
+            states[uid]={"action":"restore_wait"}; await m.answer(tr(uid,"restore_prompt"),reply_markup=back_keyboard(uid)); return
         if text==tr(uid,"convert"):
             image_batches[uid]=[]
             states[uid]={"action":"images"}
@@ -880,6 +950,35 @@ async def main():
                 shutil.rmtree(work,ignore_errors=True)
                 states.pop(uid,None)
             return
+        if state.get("action")=="restore_wait":
+            is_image=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
+            if not is_image:
+                await m.answer(tr(uid,"restore_prompt")); return
+            file_id=m.photo[-1].file_id if m.photo else m.document.file_id
+            source=TMP/f"restore_source_{uid}_{uuid.uuid4().hex[:8]}.jpg"
+            output=TMP/f"restore_result_{uid}_{uuid.uuid4().hex[:8]}.png"
+            status=await m.answer({"uz":"⏳ Eski surat tiklanmoqda. Biroz kuting...","ru":"⏳ Восстанавливаем старую фотографию. Подождите...","en":"⏳ Restoring your old photo. Please wait..."}.get(get_language(uid) or "ru"))
+            try:
+                remote=await bot.get_file(file_id)
+                await bot.download_file(remote.file_path,destination=source)
+                await asyncio.to_thread(restore_old_photo,source,output)
+                named=branded_file(output)
+                await m.answer_document(FSInputFile(named),caption=ad_line(uid))
+                await status.edit_text({"uz":"✅ Surat tiklandi.","ru":"✅ Фотография восстановлена.","en":"✅ Photo restored."}.get(get_language(uid) or "ru"))
+                named.unlink(missing_ok=True)
+            except Exception as exc:
+                log.exception("old photo restoration failed for user %s",uid)
+                if "REPLICATE_API_TOKEN" in str(exc):
+                    await m.answer({"uz":"⚙️ Eski suratni tiklash xizmati hali ulanmagan. Administrator FadeHost’da REPLICATE_API_TOKEN sozlashi kerak.","ru":"⚙️ Сервис восстановления фото ещё не подключён. Администратору нужно добавить REPLICATE_API_TOKEN в FadeHost.","en":"⚙️ Photo restoration is not configured yet. The administrator must add REPLICATE_API_TOKEN in FadeHost."}.get(get_language(uid) or "ru"))
+                else:
+                    await m.answer({"uz":"⚠️ Suratni tiklab bo‘lmadi. Boshqa surat yuborib ko‘ring.","ru":"⚠️ Не удалось восстановить фото. Попробуйте другое изображение.","en":"⚠️ Could not restore the photo. Please try another image."}.get(get_language(uid) or "ru"))
+            finally:
+                source.unlink(missing_ok=True)
+                output.unlink(missing_ok=True)
+                Path(str(output).replace(output.suffix,"_@juklep24_bot"+output.suffix)).unlink(missing_ok=True)
+                states.pop(uid,None)
+            return
+
         if state.get("action")=="resume_photo":
             lang=state.get("resume_lang","uz")
             if not m.photo:
@@ -963,7 +1062,8 @@ async def main():
                 ("『ᴬᴺᴵᴹᴱ』","","🎌"),("ᵀᴿᴬᴾ","ᵀᴿᴬᴾ","🎧"),("ᴸᴼᴿᴰ","ᴸᴼᴿᴰ","👑"),("乄","彡","🐺"),("〄","〄","🌀"),
                 ("⟬","⟭","💠"),("ꕥ","ꕥ","🌺"),("✵","✵","🌠"),("『ˢⁿⁱᵖᵉʳ』","","🎯"),("♜༒","༒♜","🏴"),("『ᴮᴼˢˢ』","","💼"),("ᵃˡᵖʰᵃ","ᵃˡᵖʰᵃ","🦍"),("『ᴹᴬᴳᴱ』","","🪄"),("♞","♞","🐎"),("⟡ᴺᴱᴼ","ᴺᴱᴼ⟡","💜")
             ]
-            variants=[f"{left}{base}{right} {emoji}" for left,right,emoji in styles]
+            font_styles=("bold","italic","bold_italic","script","fraktur","double","mono","sans_bold","sans_italic")
+            variants=[f"{left}{fontify_nick(base,font_styles[i % len(font_styles)])}{right} {emoji}" for i,(left,right,emoji) in enumerate(styles)]
             states[uid]={"action":"nick_pages","nick_variants":variants}
             await m.answer(nick_page_text(uid,0),parse_mode="HTML",reply_markup=nick_page_keyboard(0))
             return
