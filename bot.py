@@ -86,7 +86,7 @@ TEXT={
 "ru":{
 "choose":"🌐 Выберите язык / Choose language","welcome":"✨ Juklep24 — ваши полезные инструменты в одном месте. Выберите действие:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","repeat":"🔢 Повторить текст",
-"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","qr":"🔳 Создать QR-код","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
+"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Создать ник","qr":"🔳 Создать QR-код","resume":"📄 Создать резюме","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
 "send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово для создания 100 оригинальных ников на четырёх страницах с символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.",
 "qr_prompt":"Отправьте любую HTTP/HTTPS-ссылку или загрузите видео. Для видео можно выбрать отрезок от 1 до 60 секунд.","qr_interval":"Укажите начало и конец отрезка: например, 1:20-1:40. Максимум 60 секунд.","qr_bad_interval":"Неверный интервал. Пример: 1:20-1:40. Длина отрезка — от 1 до 60 секунд.","qr_ready":"✅ QR-файл готов. Видео по QR доступно всем по ссылке в течение 24 часов.","qr_link_ready":"✅ QR-файл готов. Ссылка откроется после сканирования.","qr_public_missing":"Для публикации видео администратору нужно настроить PUBLIC_BASE_URL и публичный порт на хостинге. Обычные ссылки можно кодировать в QR без этой настройки.","qr_upload_error":"Не удалось подготовить видео. Попробуйте другой файл или ссылку.",
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
@@ -109,7 +109,7 @@ TEXT={
 "en":{
 "choose":"🌐 Choose language / Выберите язык","welcome":"✨ Juklep24 — your useful tools in one place. Choose an action:", "admin":"🛠️ Admin panel",
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","repeat":"🔢 Repeat text",
-"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","qr":"🔳 QR Generator","admin":"🛠️ Admin panel","back":"⬅️ Back",
+"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nickname maker","qr":"🔳 QR Generator","resume":"📄 Create a resume","admin":"🛠️ Admin panel","back":"⬅️ Back",
 "send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word and I will create 100 creative nicknames across four pages with symbols and emojis.","send_bg":"Send an image to remove its background.",
 "qr_prompt":"Send any HTTP/HTTPS link or upload a video. For videos, choose a clip from 1 to 60 seconds.","qr_interval":"Enter the clip start and end, for example 1:20-1:40. Maximum length: 60 seconds.","qr_bad_interval":"Invalid interval. Example: 1:20-1:40. Clip length must be 1–60 seconds.","qr_ready":"✅ QR file is ready. The video is publicly available through its QR link for 24 hours.","qr_link_ready":"✅ QR file is ready. Scan it to open the link.","qr_public_missing":"The administrator must configure PUBLIC_BASE_URL and a public hosting port to share video files. Regular links can be turned into QR codes without this setting.","qr_upload_error":"Could not prepare the video. Try another file or link.",
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
@@ -135,7 +135,7 @@ TEXT["uz"] = {
 "welcome":"✨ Juklep24 — foydali vositalar bir joyda. Kerakli bo‘limni tanlang:",
 "admin":"🛠️ Admin panel","video":"🎬 Video yuklab olish","audio":"🎵 Audioni ajratib olish",
 "bg":"🖼️ Rasm fonini olib tashlash","repeat":"🔢 Matnni takrorlash","convert":"📄 Rasmlarni faylga aylantirish",
-"help":"🆘 Yordam","nick":"✨ Nik yaratish","qr":"🔳 QR-kod yaratish","back":"⬅️ Orqaga",
+"help":"🆘 Yordam","nick":"✨ Nik yaratish","qr":"🔳 QR-kod yaratish","resume":"📄 Rezyume tayyorlash","back":"⬅️ Orqaga",
 "send_link":"Kerakli video havolasini yuboring.","nick_prompt":"Ism yoki so‘z yuboring — 4 sahifada 100 ta kreativ nik tayyorlayman.",
 "send_bg":"Fonini olib tashlash uchun rasm yuboring.","qr_prompt":"Istalgan HTTP/HTTPS havolani yuboring yoki video yuklang. Videodan 1–60 soniyalik parcha tanlashingiz mumkin.",
 "qr_interval":"Parcha boshlanishi va tugashini yuboring. Masalan: 1:20-1:40. Eng ko‘pi 60 soniya.",
@@ -175,7 +175,7 @@ def main_keyboard(uid):
     rows=[
       [KeyboardButton(text=tr(uid,"video")),KeyboardButton(text=tr(uid,"audio"))],
       [KeyboardButton(text=tr(uid,"bg")),KeyboardButton(text=tr(uid,"repeat"))],
-      [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"qr"))],[KeyboardButton(text=tr(uid,"help"))]
+      [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"qr"))],[KeyboardButton(text=tr(uid,"resume"))],[KeyboardButton(text=tr(uid,"help"))]
     ]
     if uid==ADMIN_ID: rows.append([KeyboardButton(text=tr(uid,"admin"))])
     return ReplyKeyboardMarkup(keyboard=rows,resize_keyboard=True)
@@ -200,6 +200,105 @@ def fmt_keyboard():
       [InlineKeyboardButton(text=x,callback_data=f"fmt:{x}") for x in ("PDF","DOCX","ZIP")],
       [InlineKeyboardButton(text=x,callback_data=f"fmt:{x}") for x in ("JPG","PNG")]
     ])
+
+RESUME_FIELDS = ("full_name","phone","email","location","role","experience","education","skills","languages","additional")
+RESUME_COPY = {
+"uz": {
+"title":"REZYUME","photo_prompt":"📸 Rezyume uchun suratingizni yuboring. Xohlasangiz, bu bosqichni o‘tkazib yuboring.",
+"photo_skip":"Suratsiz davom etish","skip":"O‘tkazib yuborish","done":"✅ Rezyume tayyor! Ma’lumotlaringiz asosida PDF fayl yaratildi.",
+"prompts":["To‘liq ism-familiyangizni kiriting:","Telefon raqamingizni kiriting:","Elektron pochtangizni kiriting:","Yashash manzilingiz (shahar yoki tuman):","Qaysi lavozim yoki kasb bo‘yicha ish qidiryapsiz?","Ish tajribangizni yozing (kompaniya, lavozim, yillar va vazifalar):","Ta’limingizni yozing (muassasa, yo‘nalish, yillar):","Ko‘nikmalaringizni yozing:","Qaysi tillarni bilasiz va darajangiz qanday?","Qo‘shimcha ma’lumotlar (kurslar, sertifikatlar, yutuqlar):"],
+"labels":["To‘liq ism-familiya","Telefon","Elektron pochta","Manzil","Maqsadli lavozim","Ish tajribasi","Ta’lim","Ko‘nikmalar","Tillar","Qo‘shimcha ma’lumot"],
+"sections":["ALOQA VA MAQSAD","ISH TAJRIBASI","TA’LIM","KO‘NIKMALAR","TILLAR","QO‘SHIMCHA MA’LUMOT"]},
+"ru": {
+"title":"РЕЗЮМЕ","photo_prompt":"📸 Отправьте фотографию для резюме. При желании этот шаг можно пропустить.",
+"photo_skip":"Продолжить без фото","skip":"Пропустить","done":"✅ Резюме готово! PDF-файл создан на основе ваших данных.",
+"prompts":["Укажите имя и фамилию:","Укажите номер телефона:","Укажите электронную почту:","Укажите место проживания (город или район):","На какую должность или профессию вы претендуете?","Опишите опыт работы (компания, должность, годы и обязанности):","Укажите образование (учебное заведение, направление, годы):","Перечислите навыки:","Какими языками владеете и на каком уровне?","Дополнительная информация (курсы, сертификаты, достижения):"],
+"labels":["Имя и фамилия","Телефон","Электронная почта","Место проживания","Желаемая должность","Опыт работы","Образование","Навыки","Языки","Дополнительная информация"],
+"sections":["КОНТАКТЫ И ЦЕЛЬ","ОПЫТ РАБОТЫ","ОБРАЗОВАНИЕ","НАВЫКИ","ЯЗЫКИ","ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ"]},
+"en": {
+"title":"RESUME","photo_prompt":"📸 Send a photo for your resume. You can skip this step if you prefer.",
+"photo_skip":"Continue without a photo","skip":"Skip","done":"✅ Your resume is ready! The PDF was created using your information.",
+"prompts":["Enter your full name:","Enter your phone number:","Enter your email address:","Enter your location (city or district):","What position or profession are you applying for?","Describe your work experience (company, role, dates and responsibilities):","Enter your education (institution, field and dates):","List your skills:","Which languages do you speak and at what level?","Additional information (courses, certificates, achievements):"],
+"labels":["Full name","Phone","Email","Location","Target position","Work experience","Education","Skills","Languages","Additional information"],
+"sections":["CONTACT AND OBJECTIVE","WORK EXPERIENCE","EDUCATION","SKILLS","LANGUAGES","ADDITIONAL INFORMATION"]}
+}
+
+def resume_skip_keyboard(lang, photo=False):
+    label=RESUME_COPY[lang]["photo_skip" if photo else "skip"]
+    action="resume:photo_skip" if photo else "resume:skip"
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label,callback_data=action)]])
+
+def build_resume_pdf(data, photo_path, output_path, lang):
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as PDFImage
+    from xml.sax.saxutils import escape
+    font_name="Helvetica"
+    bold_name="Helvetica-Bold"
+    font_paths=[
+        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf","/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/dejavu/DejaVuSans.ttf","/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf")]
+    for regular,bold in font_paths:
+        if os.path.exists(regular) and os.path.exists(bold):
+            try:
+                pdfmetrics.registerFont(TTFont("JuklepResume",regular))
+                pdfmetrics.registerFont(TTFont("JuklepResumeBold",bold))
+                font_name,bold_name="JuklepResume","JuklepResumeBold"
+                break
+            except Exception:
+                pass
+    copy=RESUME_COPY[lang]
+    doc=SimpleDocTemplate(str(output_path),pagesize=A4,rightMargin=18*mm,leftMargin=18*mm,topMargin=18*mm,bottomMargin=22*mm)
+    styles=getSampleStyleSheet()
+    title_style=ParagraphStyle("ResumeTitle",parent=styles["Title"],fontName=bold_name,fontSize=21,leading=25,textColor=colors.HexColor("#233B5D"),alignment=0,spaceAfter=5)
+    section_style=ParagraphStyle("ResumeSection",parent=styles["Heading2"],fontName=bold_name,fontSize=10,leading=14,textColor=colors.HexColor("#233B5D"),spaceBefore=11,spaceAfter=5)
+    body_style=ParagraphStyle("ResumeBody",parent=styles["BodyText"],fontName=font_name,fontSize=9.5,leading=14,textColor=colors.HexColor("#263238"),spaceAfter=3)
+    label_style=ParagraphStyle("ResumeLabel",parent=styles["BodyText"],fontName=bold_name,fontSize=8.5,leading=11,textColor=colors.HexColor("#526579"),spaceAfter=2)
+    story=[]
+    role=(data.get("role") or "").strip()
+    profile=[Paragraph(escape(copy["title"]),title_style)]
+    if role: profile.append(Paragraph(escape(role),body_style))
+    if photo_path and os.path.exists(photo_path):
+        try:
+            from PIL import Image as PILImage
+            with PILImage.open(photo_path) as im: iw,ih=im.size
+            scale=min(30*mm/iw,38*mm/ih)
+            pic=PDFImage(photo_path,width=iw*scale,height=ih*scale)
+            top=Table([[profile,pic]],colWidths=[doc.width-34*mm,34*mm])
+            top.setStyle(TableStyle([("VALIGN",(0,0),(-1,-1),"TOP"),("ALIGN",(1,0),(1,0),"RIGHT"),("LEFTPADDING",(0,0),(-1,-1),0),("RIGHTPADDING",(0,0),(-1,-1),0),("TOPPADDING",(0,0),(-1,-1),0),("BOTTOMPADDING",(0,0),(-1,-1),0)]))
+            story.append(top)
+        except Exception: story.extend(profile)
+    else: story.extend(profile)
+    story.append(Spacer(1,5*mm))
+    def section(title, values):
+        present=[(label,(data.get(key) or "").strip()) for key,label in values if (data.get(key) or "").strip()]
+        if not present: return
+        story.append(Paragraph(escape(title),section_style))
+        for label,value in present:
+            story.append(Paragraph(escape(label).upper(),label_style))
+            story.append(Paragraph(escape(value).replace("\n","<br/>"),body_style))
+    section(copy["sections"][0],[("full_name",copy["labels"][0]),("phone",copy["labels"][1]),("email",copy["labels"][2]),("location",copy["labels"][3]),("role",copy["labels"][4])])
+    section(copy["sections"][1],[("experience",copy["labels"][5])])
+    section(copy["sections"][2],[("education",copy["labels"][6])])
+    section(copy["sections"][3],[("skills",copy["labels"][7])])
+    section(copy["sections"][4],[("languages",copy["labels"][8])])
+    section(copy["sections"][5],[("additional",copy["labels"][9])])
+    def footer(canvas, document):
+        canvas.saveState()
+        canvas.setStrokeColor(colors.HexColor("#D8E0E8"))
+        canvas.line(18*mm,15*mm,A4[0]-18*mm,15*mm)
+        canvas.setFont(font_name,7.5)
+        canvas.setFillColor(colors.HexColor("#526579"))
+        slogan={"uz":"@juklep24_bot — sifatli xizmat!","ru":"@juklep24_bot — качественный сервис!","en":"@juklep24_bot — quality service!"}[lang]
+        canvas.drawString(18*mm,10*mm,slogan)
+        canvas.drawRightString(A4[0]-18*mm,10*mm,str(document.page))
+        canvas.restoreState()
+    doc.build(story,onFirstPage=footer,onLaterPages=footer)
+
 def admin_keyboard(uid):
     return InlineKeyboardMarkup(inline_keyboard=[
       [InlineKeyboardButton(text=tr(uid,"users"),callback_data="adm:users")],
@@ -418,6 +517,68 @@ async def main():
         else: await c.answer(tr(c.from_user.id,"not_sub"),show_alert=True); return
         await c.answer()
 
+
+    @dp.callback_query(F.data.startswith("resume:lang:"))
+    async def resume_language(c: CallbackQuery):
+        if not await callback_gate(c,bot): return
+        uid=c.from_user.id
+        lang=c.data.rsplit(":",1)[-1]
+        if lang not in RESUME_COPY:
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        states[uid]={"action":"resume_photo","resume_lang":lang,"resume_data":{}}
+        await c.message.answer(RESUME_COPY[lang]["photo_prompt"],reply_markup=resume_skip_keyboard(lang,photo=True))
+        await c.answer()
+
+    async def resume_next(message: Message, uid: int, value=None):
+        state=states.get(uid,{})
+        lang=state.get("resume_lang","uz")
+        index=state.get("resume_index",0)
+        if value is not None and 0 <= index < len(RESUME_FIELDS):
+            state.setdefault("resume_data",{})[RESUME_FIELDS[index]]=value.strip()
+        index+=1
+        if index < len(RESUME_FIELDS):
+            state["action"]="resume_field"
+            state["resume_index"]=index
+            await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_skip_keyboard(lang))
+            return
+        photo_path=state.get("resume_photo_path")
+        out=TMP/f"resume_{uid}_{uuid.uuid4().hex[:8]}.pdf"
+        named=None
+        try:
+            await asyncio.to_thread(build_resume_pdf,state.get("resume_data",{}),photo_path,out,lang)
+            named=branded_file(out)
+            await message.answer_document(FSInputFile(named),caption=ad_line(uid))
+            await message.answer(RESUME_COPY[lang]["done"],reply_markup=main_keyboard(uid))
+        except Exception:
+            log.exception("resume PDF generation failed")
+            await message.answer({"uz":"⚠️ Rezyume PDF faylini yaratib bo‘lmadi. Qayta urinib ko‘ring.","ru":"⚠️ Не удалось создать PDF резюме. Попробуйте ещё раз.","en":"⚠️ Could not create the resume PDF. Please try again."}.get(get_language(uid) or "ru"),reply_markup=main_keyboard(uid))
+        finally:
+            out.unlink(missing_ok=True)
+            if named: named.unlink(missing_ok=True)
+            if photo_path: Path(photo_path).unlink(missing_ok=True)
+            states.pop(uid,None)
+
+    @dp.callback_query(F.data=="resume:photo_skip")
+    async def resume_photo_skip(c: CallbackQuery):
+        if not await callback_gate(c,bot): return
+        uid=c.from_user.id
+        state=states.get(uid,{})
+        if state.get("action")!="resume_photo":
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        state["action"]="resume_field"
+        state["resume_index"]=-1
+        await resume_next(c.message,uid)
+        await c.answer()
+
+    @dp.callback_query(F.data=="resume:skip")
+    async def resume_field_skip(c: CallbackQuery):
+        if not await callback_gate(c,bot): return
+        uid=c.from_user.id
+        if states.get(uid,{}).get("action")!="resume_field":
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        await resume_next(c.message,uid)
+        await c.answer()
+
     @dp.callback_query(F.data.startswith("nick:page:"))
     async def nick_page(c:CallbackQuery):
         if not await callback_gate(c,bot): return
@@ -569,7 +730,9 @@ async def main():
                 await m.answer(tr(uid,"blocked"))
             return
         if m.text==tr(uid,"back"):
-            states.pop(uid,None); image_batches.pop(uid,None)
+            old_state=states.pop(uid,None)
+            if old_state and old_state.get("resume_photo_path"): Path(old_state["resume_photo_path"]).unlink(missing_ok=True)
+            image_batches.pop(uid,None)
             task=image_batch_tasks.pop(uid,None)
             if task and not task.done(): task.cancel()
             await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid)); return
@@ -599,6 +762,9 @@ async def main():
         if text==tr(uid,"video") or text==tr(uid,"audio"):
             states[uid]={"action":"video" if text==tr(uid,"video") else "audio"}
             await m.answer(tr(uid,"send_link"),reply_markup=back_keyboard(uid)); return
+        if text==tr(uid,"resume"):
+            states[uid]={"action":"resume_language"}
+            await m.answer({"uz":"Rezyume qaysi tilda tayyorlansin?","ru":"На каком языке подготовить резюме?","en":"Which language should the resume be in?"}.get(get_language(uid) or "ru"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🇺🇿 O‘zbekcha",callback_data="resume:lang:uz")],[InlineKeyboardButton(text="🇷🇺 Русский",callback_data="resume:lang:ru")],[InlineKeyboardButton(text="🇬🇧 English",callback_data="resume:lang:en")]])); return
         if text==tr(uid,"qr"):
             states[uid]={"action":"qr_wait"}
             await m.answer(tr(uid,"qr_prompt"),reply_markup=back_keyboard(uid)); return
@@ -713,6 +879,30 @@ async def main():
                 shutil.rmtree(work,ignore_errors=True)
                 states.pop(uid,None)
             return
+        if state.get("action")=="resume_photo":
+            lang=state.get("resume_lang","uz")
+            if not m.photo:
+                await m.answer(RESUME_COPY[lang]["photo_prompt"],reply_markup=resume_skip_keyboard(lang,photo=True)); return
+            photo_path=TMP/f"resume_photo_{uid}_{uuid.uuid4().hex[:8]}.jpg"
+            try:
+                remote=await bot.get_file(m.photo[-1].file_id)
+                await bot.download_file(remote.file_path,destination=photo_path)
+                state["resume_photo_path"]=str(photo_path)
+                state["action"]="resume_field"
+                state["resume_index"]=-1
+                await resume_next(m,uid)
+            except Exception:
+                log.exception("resume photo download failed")
+                photo_path.unlink(missing_ok=True)
+                await m.answer({"uz":"Suratni yuklab bo‘lmadi. Qayta yuboring yoki o‘tkazib yuboring.","ru":"Не удалось загрузить фото. Отправьте его ещё раз или пропустите.","en":"Could not download the photo. Send it again or skip."}.get(lang),reply_markup=resume_skip_keyboard(lang,photo=True))
+            return
+        if state.get("action")=="resume_field":
+            lang=state.get("resume_lang","uz")
+            if not m.text:
+                await m.answer(RESUME_COPY[lang]["prompts"][state.get("resume_index",0)],reply_markup=resume_skip_keyboard(lang)); return
+            await resume_next(m,uid,m.text)
+            return
+
         if state.get("action")=="support_wait":
             is_photo=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
             is_video=bool(m.video) or bool(m.document and (m.document.mime_type or "").startswith("video/"))
