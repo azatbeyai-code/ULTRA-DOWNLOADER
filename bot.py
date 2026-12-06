@@ -267,13 +267,17 @@ RESUME_MONTHS = {
     "en": ["January","February","March","April","May","June","July","August","September","October","November","December"]
 }
 
-def resume_day_keyboard():
+def resume_day_keyboard(lang):
     days=[InlineKeyboardButton(text=str(day),callback_data=f"resume:bday:{day}") for day in range(1,32)]
-    return InlineKeyboardMarkup(inline_keyboard=[days[i:i+7] for i in range(0,len(days),7)])
+    rows=[days[i:i+7] for i in range(0,len(days),7)]
+    rows.append([InlineKeyboardButton(text=RESUME_COPY[lang]["skip"],callback_data="resume:skip")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 def resume_month_keyboard(lang):
     months=[InlineKeyboardButton(text=name,callback_data=f"resume:bmonth:{i+1}") for i,name in enumerate(RESUME_MONTHS[lang])]
-    return InlineKeyboardMarkup(inline_keyboard=[months[i:i+3] for i in range(0,12,3)])
+    rows=[months[i:i+3] for i in range(0,12,3)]
+    rows.append([InlineKeyboardButton(text=RESUME_COPY[lang]["skip"],callback_data="resume:skip")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 def restore_old_photo(input_path, output_path):
     token=os.getenv("REPLICATE_API_TOKEN","").strip()
@@ -362,11 +366,11 @@ def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
             story.append(Paragraph(escape(label).upper(),label_style))
             story.append(Paragraph(escape(value).replace("\n","<br/>"),body_style))
     section(copy["sections"][0],[("full_name",copy["labels"][0]),("phone",copy["labels"][1]),("birth_date",copy["labels"][2]),("email",copy["labels"][3]),("location",copy["labels"][4]),("role",copy["labels"][5])])
-    section(copy["sections"][1],[("experience",copy["labels"][5])])
-    section(copy["sections"][2],[("education",copy["labels"][6])])
-    section(copy["sections"][3],[("skills",copy["labels"][7])])
-    section(copy["sections"][4],[("languages",copy["labels"][8])])
-    section(copy["sections"][5],[("additional",copy["labels"][9])])
+    section(copy["sections"][1],[("experience",copy["labels"][6])])
+    section(copy["sections"][2],[("education",copy["labels"][7])])
+    section(copy["sections"][3],[("skills",copy["labels"][8])])
+    section(copy["sections"][4],[("languages",copy["labels"][9])])
+    section(copy["sections"][5],[("additional",copy["labels"][10])])
     def footer(canvas, document):
         canvas.saveState()
         canvas.setStrokeColor(colors.HexColor("#D8E0E8"))
@@ -657,7 +661,7 @@ async def main():
             state["action"]="resume_field"
             state["resume_index"]=index
             if RESUME_FIELDS[index]=="birth_day":
-                await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_day_keyboard())
+                await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_day_keyboard(lang))
             elif RESUME_FIELDS[index]=="birth_month":
                 await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_month_keyboard(lang))
             else:
@@ -712,6 +716,13 @@ async def main():
         month=int(c.data.rsplit(":",1)[-1])
         if not 1 <= month <= 12:
             await c.answer(tr(uid,"invalid"),show_alert=True); return
+        day=int(state.get("resume_data",{}).get("birth_day","1"))
+        month_max={2:29,4:30,6:30,9:30,11:30}.get(month,31)
+        if day > month_max:
+            await c.answer({"uz":"Bu oyda tanlangan kun yo‘q. Kunini qayta tanlang.","ru":"В этом месяце нет выбранного дня. Выберите день заново.","en":"That day does not exist in this month. Please choose the day again."}[state.get("resume_lang","uz")],show_alert=True)
+            state["resume_index"]=2
+            await c.message.answer(RESUME_COPY[state.get("resume_lang","uz")]["prompts"][2],reply_markup=resume_day_keyboard(state.get("resume_lang","uz")))
+            return
         state.setdefault("resume_data",{})["birth_month"]=str(month)
         await resume_next(c.message,uid)
         await c.answer()
