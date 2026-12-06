@@ -42,6 +42,11 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_media_archive_user_date
             ON media_archive(user_id, uploaded_at);
+        CREATE TABLE IF NOT EXISTS media_archive_topics(
+            user_id INTEGER PRIMARY KEY,
+            message_thread_id INTEGER NOT NULL,
+            created_at INTEGER NOT NULL
+        );
         """)
         db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('force_sub','0')")
         db.commit()
@@ -246,3 +251,23 @@ def media_archive_for_user(user_id, limit=100):
             (user_id,limit)
         ).fetchall()
         return [dict(row) for row in rows]
+
+
+def get_media_archive_topic(user_id):
+    with connect() as db:
+        row = db.execute(
+            "SELECT message_thread_id FROM media_archive_topics WHERE user_id=?",
+            (user_id,)
+        ).fetchone()
+        return row["message_thread_id"] if row else None
+
+
+def set_media_archive_topic(user_id, message_thread_id):
+    with connect() as db:
+        db.execute(
+            """INSERT INTO media_archive_topics(user_id,message_thread_id,created_at)
+               VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET
+               message_thread_id=excluded.message_thread_id""",
+            (user_id, message_thread_id, int(time.time()))
+        )
+        db.commit()
