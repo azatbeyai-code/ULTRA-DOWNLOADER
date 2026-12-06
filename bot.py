@@ -5,6 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import logging
 import os
+import re
 import unicodedata
 import shutil
 import time
@@ -233,25 +234,25 @@ def fmt_keyboard():
       [InlineKeyboardButton(text=x,callback_data=f"fmt:{x}") for x in ("JPG","PNG")]
     ])
 
-RESUME_FIELDS = ("full_name","phone","email","location","role","experience","education","skills","languages","additional")
+RESUME_FIELDS = ("full_name","phone","birth_day","birth_month","birth_year","email","location","role","experience","education","skills","languages","additional")
 RESUME_COPY = {
 "uz": {
 "title":"REZYUME","photo_prompt":"📸 Rezyume uchun suratingizni yuboring. Xohlasangiz, bu bosqichni o‘tkazib yuboring.",
 "photo_skip":"Suratsiz davom etish","skip":"O‘tkazib yuborish","done":"✅ Rezyume tayyor! Ma’lumotlaringiz asosida PDF fayl yaratildi.",
-"prompts":["To‘liq ism-familiyangizni kiriting:","Telefon raqamingizni kiriting:","Elektron pochtangizni kiriting:","Yashash manzilingiz (shahar yoki tuman):","Qaysi lavozim yoki kasb bo‘yicha ish qidiryapsiz?","Ish tajribangizni yozing (kompaniya, lavozim, yillar va vazifalar):","Ta’limingizni yozing (muassasa, yo‘nalish, yillar):","Ko‘nikmalaringizni yozing:","Qaysi tillarni bilasiz va darajangiz qanday?","Qo‘shimcha ma’lumotlar (kurslar, sertifikatlar, yutuqlar):"],
-"labels":["To‘liq ism-familiya","Telefon","Elektron pochta","Manzil","Maqsadli lavozim","Ish tajribasi","Ta’lim","Ko‘nikmalar","Tillar","Qo‘shimcha ma’lumot"],
+"prompts":["To‘liq ism-familiyangizni kiriting:","Telefon raqamingizni 9 ta raqam bilan kiriting (faqat raqamlar):","Tug‘ilgan kuningizni tanlang:","Tug‘ilgan oyingizni tanlang:","Tug‘ilgan yilingizni 4 ta raqam bilan yozing:","Elektron pochtangizni kiriting:","Yashash manzilingiz (shahar yoki tuman):","Qaysi lavozim yoki kasb bo‘yicha ish qidiryapsiz?","Ish tajribangizni yozing (kompaniya, lavozim, yillar va vazifalar):","Ta’limingizni yozing (muassasa, yo‘nalish, yillar):","Ko‘nikmalaringizni yozing:","Qaysi tillarni bilasiz va darajangiz qanday?","Qo‘shimcha ma’lumotlar (kurslar, sertifikatlar, yutuqlar):"],
+"labels":["To‘liq ism-familiya","Telefon","Tug‘ilgan sana","Elektron pochta","Manzil","Maqsadli lavozim","Ish tajribasi","Ta’lim","Ko‘nikmalar","Tillar","Qo‘shimcha ma’lumot"],
 "sections":["ALOQA VA MAQSAD","ISH TAJRIBASI","TA’LIM","KO‘NIKMALAR","TILLAR","QO‘SHIMCHA MA’LUMOT"]},
 "ru": {
 "title":"РЕЗЮМЕ","photo_prompt":"📸 Отправьте фотографию для резюме. При желании этот шаг можно пропустить.",
 "photo_skip":"Продолжить без фото","skip":"Пропустить","done":"✅ Резюме готово! PDF-файл создан на основе ваших данных.",
-"prompts":["Укажите имя и фамилию:","Укажите номер телефона:","Укажите электронную почту:","Укажите место проживания (город или район):","На какую должность или профессию вы претендуете?","Опишите опыт работы (компания, должность, годы и обязанности):","Укажите образование (учебное заведение, направление, годы):","Перечислите навыки:","Какими языками владеете и на каком уровне?","Дополнительная информация (курсы, сертификаты, достижения):"],
-"labels":["Имя и фамилия","Телефон","Электронная почта","Место проживания","Желаемая должность","Опыт работы","Образование","Навыки","Языки","Дополнительная информация"],
+"prompts":["Укажите имя и фамилию:","Укажите номер телефона (ровно 9 цифр, только цифры):","Выберите день рождения:","Выберите месяц рождения:","Введите год рождения (4 цифры):","Укажите электронную почту:","Укажите место проживания (город или район):","На какую должность или профессию вы претендуете?","Опишите опыт работы (компания, должность, годы и обязанности):","Укажите образование (учебное заведение, направление, годы):","Перечислите навыки:","Какими языками владеете и на каком уровне?","Дополнительная информация (курсы, сертификаты, достижения):"],
+"labels":["Имя и фамилия","Телефон","Дата рождения","Электронная почта","Место проживания","Желаемая должность","Опыт работы","Образование","Навыки","Языки","Дополнительная информация"],
 "sections":["КОНТАКТЫ И ЦЕЛЬ","ОПЫТ РАБОТЫ","ОБРАЗОВАНИЕ","НАВЫКИ","ЯЗЫКИ","ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ"]},
 "en": {
 "title":"RESUME","photo_prompt":"📸 Send a photo for your resume. You can skip this step if you prefer.",
 "photo_skip":"Continue without a photo","skip":"Skip","done":"✅ Your resume is ready! The PDF was created using your information.",
-"prompts":["Enter your full name:","Enter your phone number:","Enter your email address:","Enter your location (city or district):","What position or profession are you applying for?","Describe your work experience (company, role, dates and responsibilities):","Enter your education (institution, field and dates):","List your skills:","Which languages do you speak and at what level?","Additional information (courses, certificates, achievements):"],
-"labels":["Full name","Phone","Email","Location","Target position","Work experience","Education","Skills","Languages","Additional information"],
+"prompts":["Enter your full name:","Enter your phone number (exactly 9 digits, numbers only):","Choose your birth day:","Choose your birth month:","Enter your birth year (4 digits):","Enter your email address:","Enter your location (city or district):","What position or profession are you applying for?","Describe your work experience (company, role, dates and responsibilities):","Enter your education (institution, field and dates):","List your skills:","Which languages do you speak and at what level?","Additional information (courses, certificates, achievements):"],
+"labels":["Full name","Phone","Date of birth","Email","Location","Target position","Work experience","Education","Skills","Languages","Additional information"],
 "sections":["CONTACT AND OBJECTIVE","WORK EXPERIENCE","EDUCATION","SKILLS","LANGUAGES","ADDITIONAL INFORMATION"]}
 }
 
@@ -259,6 +260,20 @@ def resume_skip_keyboard(lang, photo=False):
     label=RESUME_COPY[lang]["photo_skip" if photo else "skip"]
     action="resume:photo_skip" if photo else "resume:skip"
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label,callback_data=action)]])
+
+RESUME_MONTHS = {
+    "uz": ["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
+    "ru": ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+    "en": ["January","February","March","April","May","June","July","August","September","October","November","December"]
+}
+
+def resume_day_keyboard():
+    days=[InlineKeyboardButton(text=str(day),callback_data=f"resume:bday:{day}") for day in range(1,32)]
+    return InlineKeyboardMarkup(inline_keyboard=[days[i:i+7] for i in range(0,len(days),7)])
+
+def resume_month_keyboard(lang):
+    months=[InlineKeyboardButton(text=name,callback_data=f"resume:bmonth:{i+1}") for i,name in enumerate(RESUME_MONTHS[lang])]
+    return InlineKeyboardMarkup(inline_keyboard=[months[i:i+3] for i in range(0,12,3)])
 
 def restore_old_photo(input_path, output_path):
     token=os.getenv("REPLICATE_API_TOKEN","").strip()
@@ -346,7 +361,7 @@ def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
         for label,value in present:
             story.append(Paragraph(escape(label).upper(),label_style))
             story.append(Paragraph(escape(value).replace("\n","<br/>"),body_style))
-    section(copy["sections"][0],[("full_name",copy["labels"][0]),("phone",copy["labels"][1]),("email",copy["labels"][2]),("location",copy["labels"][3]),("role",copy["labels"][4])])
+    section(copy["sections"][0],[("full_name",copy["labels"][0]),("phone",copy["labels"][1]),("birth_date",copy["labels"][2]),("email",copy["labels"][3]),("location",copy["labels"][4]),("role",copy["labels"][5])])
     section(copy["sections"][1],[("experience",copy["labels"][5])])
     section(copy["sections"][2],[("education",copy["labels"][6])])
     section(copy["sections"][3],[("skills",copy["labels"][7])])
@@ -633,19 +648,36 @@ async def main():
         index=state.get("resume_index",0)
         if value is not None and 0 <= index < len(RESUME_FIELDS):
             state.setdefault("resume_data",{})[RESUME_FIELDS[index]]=value.strip()
+            if RESUME_FIELDS[index]=="birth_year":
+                data=state.setdefault("resume_data",{})
+                if data.get("birth_day") and data.get("birth_month"):
+                    data["birth_date"]="{:02d}.{:02d}.{}".format(int(data["birth_day"]),int(data["birth_month"]),value.strip())
         index+=1
         if index < len(RESUME_FIELDS):
             state["action"]="resume_field"
             state["resume_index"]=index
-            await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_skip_keyboard(lang))
+            if RESUME_FIELDS[index]=="birth_day":
+                await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_day_keyboard())
+            elif RESUME_FIELDS[index]=="birth_month":
+                await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_month_keyboard(lang))
+            else:
+                await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_skip_keyboard(lang))
             return
         photo_path=state.get("resume_photo_path")
         out=TMP/f"resume_{uid}_{uuid.uuid4().hex[:8]}.pdf"
         named=None
         try:
+            TMP.mkdir(parents=True,exist_ok=True)
             await asyncio.to_thread(build_resume_pdf,state.get("resume_data",{}),photo_path,out,lang,ad_line(uid))
+            if not out.is_file() or out.stat().st_size < 500:
+                raise RuntimeError("Resume PDF output missing or too small after generation")
+            with out.open("rb") as pdf_check:
+                if pdf_check.read(5) != b"%PDF-":
+                    raise RuntimeError("Resume generator output is not a valid PDF file")
             named=branded_file(out)
-            await message.answer_document(FSInputFile(named),caption=ad_line(uid))
+            if not named.is_file() or named.stat().st_size < 500:
+                raise RuntimeError("Branded resume PDF is missing after rename")
+            await message.answer_document(FSInputFile(str(named),filename=named.name),caption=ad_line(uid))
             await message.answer(RESUME_COPY[lang]["done"],reply_markup=main_keyboard(uid))
         except Exception as exc:
             await notify_service_failure("Rezyume PDF yaratish", uid, exc)
@@ -655,6 +687,34 @@ async def main():
             if named: named.unlink(missing_ok=True)
             if photo_path: Path(photo_path).unlink(missing_ok=True)
             states.pop(uid,None)
+
+    @dp.callback_query(F.data.startswith("resume:bday:"))
+    async def resume_birth_day(c: CallbackQuery):
+        if not await callback_gate(c,bot): return
+        uid=c.from_user.id
+        state=states.get(uid,{})
+        if state.get("action")!="resume_field" or state.get("resume_index")!=2:
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        day=int(c.data.rsplit(":",1)[-1])
+        if not 1 <= day <= 31:
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        state.setdefault("resume_data",{})["birth_day"]=str(day)
+        await resume_next(c.message,uid)
+        await c.answer()
+
+    @dp.callback_query(F.data.startswith("resume:bmonth:"))
+    async def resume_birth_month(c: CallbackQuery):
+        if not await callback_gate(c,bot): return
+        uid=c.from_user.id
+        state=states.get(uid,{})
+        if state.get("action")!="resume_field" or state.get("resume_index")!=3:
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        month=int(c.data.rsplit(":",1)[-1])
+        if not 1 <= month <= 12:
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        state.setdefault("resume_data",{})["birth_month"]=str(month)
+        await resume_next(c.message,uid)
+        await c.answer()
 
     @dp.callback_query(F.data=="resume:photo_skip")
     async def resume_photo_skip(c: CallbackQuery):
@@ -672,8 +732,13 @@ async def main():
     async def resume_field_skip(c: CallbackQuery):
         if not await callback_gate(c,bot): return
         uid=c.from_user.id
-        if states.get(uid,{}).get("action")!="resume_field":
+        state=states.get(uid,{})
+        if state.get("action")!="resume_field":
             await c.answer(tr(uid,"invalid"),show_alert=True); return
+        if state.get("resume_index") in (2,3,4):
+            data=state.setdefault("resume_data",{})
+            data.pop("birth_day",None); data.pop("birth_month",None); data.pop("birth_year",None); data.pop("birth_date",None)
+            state["resume_index"]=4
         await resume_next(c.message,uid)
         await c.answer()
 
@@ -1038,9 +1103,17 @@ async def main():
             return
         if state.get("action")=="resume_field":
             lang=state.get("resume_lang","uz")
+            index=state.get("resume_index",0)
             if not m.text:
-                await m.answer(RESUME_COPY[lang]["prompts"][state.get("resume_index",0)],reply_markup=resume_skip_keyboard(lang)); return
-            await resume_next(m,uid,m.text)
+                await m.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_skip_keyboard(lang)); return
+            value=m.text.strip()
+            if index==1 and not re.fullmatch(r"[0-9]{9}",value):
+                errors={"uz":"❗ Telefon raqami faqat 9 ta raqamdan iborat bo‘lishi kerak. Qayta kiriting:","ru":"❗ Номер должен состоять ровно из 9 цифр. Введите ещё раз:","en":"❗ The phone number must contain exactly 9 digits. Please try again:"}
+                await m.answer(errors[lang]); return
+            if index==4 and not re.fullmatch(r"[0-9]{4}",value):
+                errors={"uz":"❗ Yilni 4 ta raqam bilan kiriting (masalan, 1998):","ru":"❗ Введите год четырьмя цифрами (например, 1998):","en":"❗ Enter the year using 4 digits (for example, 1998):"}
+                await m.answer(errors[lang]); return
+            await resume_next(m,uid,value)
             return
 
         if state.get("action")=="support_wait":
