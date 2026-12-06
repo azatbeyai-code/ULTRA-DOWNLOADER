@@ -577,9 +577,9 @@ async def main():
                     caption=header[:1024], parse_mode="HTML"
                 )
             set_media_archive_message(archive_id, archive_chat_id, copied.message_id, "saved")
-        except TelegramAPIError:
-            log.exception("Media archive topic copy failed for user %s, archive row %s", uid, archive_id)
+        except Exception as exc:
             set_media_archive_message(archive_id, archive_chat_id, None, "failed")
+            await notify_service_failure("Media arxivga saqlash", uid, exc)
             if uid == ADMIN_ID:
                 await m.answer("⚠️ Media arxivga saqlanmadi. Botga Manage Topics ruxsatini bering.")
 
@@ -973,17 +973,18 @@ async def main():
                 create_qr_image(target,qr_path)
                 await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_ready")+"\n"+ad_line(uid))
                 await status.edit_text("✅")
-            except Exception:
-                log.exception("QR video preparation failed")
+            except Exception as exc:
+                await notify_service_failure("QR video tayyorlash", uid, exc)
                 if state["action"]=="qr_url_interval":
                     qr_path=work/"qr_fallback.png"
                     try:
                         create_qr_image(state["url"],qr_path)
                         await m.answer_document(FSInputFile(qr_path),caption=tr(uid,"qr_link_ready")+"\n"+ad_line(uid))
-                    except Exception:
-                        await m.answer(tr(uid,"qr_upload_error"))
+                    except Exception as fallback_exc:
+                        await notify_service_failure("QR-kod yaratish", uid, fallback_exc)
+                        await m.answer(temporary_unavailable(uid))
                 else:
-                    await m.answer(tr(uid,"qr_upload_error"))
+                    await m.answer(temporary_unavailable(uid))
             finally:
                 if state["action"]=="qr_upload_interval" and source:
                     source.unlink(missing_ok=True)
@@ -1203,12 +1204,12 @@ async def main():
                     video_path=branded_file(prepared.mp4_path)
                     await m.answer_video(FSInputFile(video_path),supports_streaming=True,caption=ad_line(uid))
                 await status.edit_text({"uz":"✅ Tayyor","ru":"✅ Готово","en":"✅ Done"}.get(get_language(uid) or "ru"))
-            except (DownloadError,MediaProcessingError) as e:
-                msg=str(e)
-                await status.edit_text(msg if (get_language(uid) or "ru")=="ru" else ("Faylni yuklab yoki qayta ishlab bo‘lmadi. Havolani tekshirib, keyinroq urinib ko‘ring." if (get_language(uid) or "ru")=="uz" else "The file could not be downloaded or processed. Please check the link and try again later."))
-            except Exception:
-                log.exception("download failed")
-                await status.edit_text({"uz":"⚠️ Faylni qayta ishlab bo‘lmadi. Keyinroq urinib ko‘ring.","ru":"⚠️ Не удалось обработать файл. Попробуйте позже.","en":"⚠️ Unable to process this file. Please try again later."}.get(get_language(uid) or "ru"))
+            except (DownloadError,MediaProcessingError) as exc:
+                await notify_service_failure("Video yoki audio yuklab olish", uid, exc)
+                await status.edit_text(temporary_unavailable(uid))
+            except Exception as exc:
+                await notify_service_failure("Video yoki audio yuklab olish", uid, exc)
+                await status.edit_text(temporary_unavailable(uid))
             finally: shutil.rmtree(work,ignore_errors=True); states.pop(uid,None)
             return
         await m.answer(tr(uid,"welcome"),reply_markup=main_keyboard(uid))
