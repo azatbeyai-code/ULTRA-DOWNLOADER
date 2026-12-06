@@ -31,7 +31,8 @@ from storage import (
     remove_block, blocked_users, user_stats, all_user_ids, add_channel,
     remove_channel, get_channels, force_sub_enabled, set_force_sub,
     add_moderation_warning,
-    store_qr_file, add_media_archive, set_media_archive_message
+    store_qr_file, add_media_archive, set_media_archive_message,
+    get_media_archive_topic, set_media_archive_topic
 )
 from utils.validators import extract_and_validate_url, URLValidationError
 from qr_service import create_qr_image, parse_interval, cut_video, serve_media, cleanup_expired
@@ -485,7 +486,7 @@ async def main():
     cleanup_task=asyncio.create_task(qr_cleanup_loop())
 
     async def archive_user_media(m: Message, uid: int):
-        """Index user media first, then copy it to the private Telegram archive."""
+        """Keep each user's files together in one Telegram forum topic."""
         if m.chat.type != "private":
             return
         archive_chat_id = int(get_setting("media_archive_chat_id", "0") or 0)
@@ -522,35 +523,42 @@ async def main():
             source_chat_id=m.chat.id, source_message_id=m.message_id,
             original_caption=caption
         )
-        header = (
-            f"📦 <b>JUKLEP24 MEDIA ARXIV</b>\n"
-            f"🆔 <b>Telegram ID:</b> <code>{uid}</code>\n"
-            f"👤 <b>Hozirgi nik:</b> {html.escape(username)}\n"
-            f"📅 <b>Sana:</b> {stamp}\n"
-            f"📁 <b>Turi:</b> {kind}\n"
-            f"🔢 <b>Arxiv yozuvi:</b> #{archive_id}"
-        )
-        if caption:
-            header += "\n📝 <b>Izoh:</b> " + html.escape(caption)
         try:
+            thread_id = get_media_archive_topic(uid)
+            if not thread_id:
+                topic = await bot.create_forum_topic(chat_id=archive_chat_id, name=str(uid))
+                thread_id = topic.message_thread_id
+                set_media_archive_topic(uid, thread_id)
+            header = (
+                f"📦 <b>JUKLEP24 MEDIA ARXIV</b>\n"
+                f"🆔 <b>Telegram ID:</b> <code>{uid}</code>\n"
+                f"👤 <b>Nik:</b> {html.escape(username)}\n"
+                f"📅 <b>Sana:</b> {stamp}\n"
+                f"📁 <b>Turi:</b> {kind}"
+            )
+            if caption:
+                header += "\n📝 <b>Izoh:</b> " + html.escape(caption)
             if kind == "video_note":
                 copied = await bot.copy_message(
                     chat_id=archive_chat_id, from_chat_id=m.chat.id,
-                    message_id=m.message_id
+                    message_id=m.message_id, message_thread_id=thread_id
                 )
-                await bot.send_message(archive_chat_id, header, parse_mode="HTML",
-                                       reply_to_message_id=copied.message_id)
+                await bot.send_message(
+                    archive_chat_id, header, parse_mode="HTML",
+                    message_thread_id=thread_id, reply_to_message_id=copied.message_id
+                )
             else:
                 copied = await bot.copy_message(
                     chat_id=archive_chat_id, from_chat_id=m.chat.id,
-                    message_id=m.message_id, caption=header[:1024], parse_mode="HTML"
+                    message_id=m.message_id, message_thread_id=thread_id,
+                    caption=header[:1024], parse_mode="HTML"
                 )
             set_media_archive_message(archive_id, archive_chat_id, copied.message_id, "saved")
         except TelegramAPIError:
-            log.exception("Media archive copy failed for user %s, archive row %s", uid, archive_id)
+            log.exception("Media archive topic copy failed for user %s, archive row %s", uid, archive_id)
             set_media_archive_message(archive_id, archive_chat_id, None, "failed")
             if uid == ADMIN_ID:
-                await m.answer("⚠️ Media arxivga saqlanmadi. Kanal ruxsatlari va sozlamasini tekshiring.")
+                await m.answer("⚠️ Media arxivga saqlanmadi. Botga Manage Topics ruxsatini bering.")
 
     @dp.message(CommandStart())
     async def start(m:Message):
