@@ -371,14 +371,14 @@ def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
     section(copy["sections"][3],[("skills",copy["labels"][8])])
     section(copy["sections"][4],[("languages",copy["labels"][9])])
     section(copy["sections"][5],[("additional",copy["labels"][10])])
+    footer_text = slogan if slogan else {"uz":"@juklep24_bot — sifatli xizmat!","ru":"@juklep24_bot — качественный сервис!","en":"@juklep24_bot — quality service!"}[lang]
     def footer(canvas, document):
         canvas.saveState()
         canvas.setStrokeColor(colors.HexColor("#D8E0E8"))
         canvas.line(18*mm,15*mm,A4[0]-18*mm,15*mm)
         canvas.setFont(font_name,7.5)
         canvas.setFillColor(colors.HexColor("#526579"))
-        footer_slogan = slogan or {"uz":"@juklep24_bot — sifatli xizmat!","ru":"@juklep24_bot — качественный сервис!","en":"@juklep24_bot — quality service!"}[lang]
-        canvas.drawString(18*mm,10*mm,footer_slogan)
+        canvas.drawString(18*mm,10*mm,footer_text)
         canvas.drawRightString(A4[0]-18*mm,10*mm,str(document.page))
         canvas.restoreState()
     Path(output_path).parent.mkdir(parents=True,exist_ok=True)
