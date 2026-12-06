@@ -41,6 +41,15 @@ Start command: python bot.py (also defined in Procfile).
 - The hosting provider must keep the public web process and files available and route inbound HTTP traffic to the configured port.
 
 
+## Nick PRO
+- Nicknames include Unicode bold, italic, bold-italic, script, fraktur, double-struck, monospace, sans-serif bold, and sans-serif italic letter styles, mixed with decorative symbols and emoji.
+
+## Old photo restoration
+- The menu includes AI restoration for old family photos with scratches, folds, stains, fading, and blur.
+- The service uses Microsoft's Bringing Old Photos Back to Life model through Replicate.
+- Add `REPLICATE_API_TOKEN` to FadeHost environment variables. The feature will report that setup is missing until the token is configured.
+- Replicate usage is billed by the provider; check the model's current pricing before enabling the feature for users.
+
 ## Resume builder
 - The main menu includes a resume/CV builder.
 - Users choose the resume document language independently: Uzbek, Russian, or English.
