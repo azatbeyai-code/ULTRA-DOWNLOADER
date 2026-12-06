@@ -57,11 +57,16 @@ Start command: python bot.py (also defined in Procfile).
 - Optional questions can be skipped. The finished resume is generated as a PDF with the Juklep24 promotional line in the footer and delivery caption.
 - ReportLab is installed from requirements.txt to generate PDF files.
 
-## Private Telegram media archive
-- Create a private Telegram channel and add the bot as an administrator with permission to post messages.
-- Make the configured administrator (Telegram ID 8501495238) a channel administrator too.
-- Publish `/set_archive` as a post in that private channel. The bot links the channel automatically.
-- User-submitted photos, videos, documents, audio, voice messages, animations, and video notes are indexed in SQLite first, then copied to the private channel.
-- Each archive record is keyed by the user's permanent Telegram ID and stores the upload date/time, media type, Telegram file ID, and channel message ID. The user's current username is updated in the local index when it changes; the channel post retains the username shown when that media was uploaded.
+## Private Telegram media archive (Topics)
+- Create a **private supergroup**, enable **Topics**, and add the bot as an administrator with **Manage Topics** permission.
+- Make the configured administrator (Telegram ID 8501495238) a group administrator.
+- Send `/set_archive` as a message inside that private Topics group while logged in as the configured administrator. The bot validates permissions and links the group.
+- The bot creates one topic per user, named with that user's permanent Telegram ID (for example, `827383`). The topic mapping is stored in SQLite, so media sent days or months later is added to the same topic rather than creating another topic.
+- Photos, videos, documents, audio, voice messages, animations, and video notes are copied into that user's topic with the upload date/time, current username, and media type in the caption or adjacent metadata.
+- Each archive record is indexed by Telegram ID and stores upload date/time, media type, Telegram file ID, and topic/message identifiers.
 - Media bytes are stored in Telegram, not persistently on FadeHost. Existing bot features may still use temporary files while processing uploads; those temporary files are cleaned up after processing.
-- Do not delete archive channel posts if you want to retain the media history. Telegram is not a guaranteed permanent backup; keep an independent backup for critical data.
+- Do not delete archive topics or their messages if you want to retain media history. Telegram is not a guaranteed permanent backup; keep an independent backup for critical data.
+
+## Service failure notifications
+- Technical failures are logged and sent immediately to the administrator (Telegram ID 8501495238), including the service name, affected user's Telegram ID, timestamp, and traceback details.
+- Users receive a polite localized temporary-unavailability message instead of FadeHost paths, environment-variable names, or raw exception text.
