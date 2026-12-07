@@ -234,26 +234,65 @@ def fmt_keyboard():
       [InlineKeyboardButton(text=x,callback_data=f"fmt:{x}") for x in ("JPG","PNG")]
     ])
 
-RESUME_FIELDS = ("full_name","phone","birth_day","birth_month","birth_year","email","location","role","experience","education","skills","languages","additional")
+RESUME_FIELDS = (
+    "full_name","birth_year","birth_place","nationality","party_affiliation","education","graduated",
+    "specialization","academic_degree","academic_title","foreign_languages","current_address_position",
+    "state_awards","elected_membership","work_history",
+    "father_name","father_birth","father_work","father_home",
+    "mother_name","mother_birth","mother_work","mother_home",
+    "older_brother_name","older_brother_birth","older_brother_work","older_brother_home",
+    "younger_brother_name","younger_brother_birth","younger_brother_work","younger_brother_home",
+)
 RESUME_COPY = {
 "uz": {
-"title":"REZYUME","photo_prompt":"📸 Rezyume uchun suratingizni yuboring. Xohlasangiz, bu bosqichni o‘tkazib yuboring.",
-"photo_skip":"Suratsiz davom etish","skip":"O‘tkazib yuborish","done":"✅ Rezyume tayyor! Ma’lumotlaringiz asosida PDF fayl yaratildi.",
-"prompts":["To‘liq ism-familiyangizni kiriting:","Telefon raqamingizni 9 ta raqam bilan kiriting (faqat raqamlar):","Tug‘ilgan kuningizni tanlang:","Tug‘ilgan oyingizni tanlang:","Tug‘ilgan yilingizni 4 ta raqam bilan yozing:","Elektron pochtangizni kiriting:","Yashash manzilingiz (shahar yoki tuman):","Qaysi lavozim yoki kasb bo‘yicha ish qidiryapsiz?","Ish tajribangizni yozing (kompaniya, lavozim, yillar va vazifalar):","Ta’limingizni yozing (muassasa, yo‘nalish, yillar):","Ko‘nikmalaringizni yozing:","Qaysi tillarni bilasiz va darajangiz qanday?","Qo‘shimcha ma’lumotlar (kurslar, sertifikatlar, yutuqlar):"],
-"labels":["To‘liq ism-familiya","Telefon","Tug‘ilgan sana","Elektron pochta","Manzil","Maqsadli lavozim","Ish tajribasi","Ta’lim","Ko‘nikmalar","Tillar","Qo‘shimcha ma’lumot"],
-"sections":["ALOQA VA MAQSAD","ISH TAJRIBASI","TA’LIM","KO‘NIKMALAR","TILLAR","QO‘SHIMCHA MA’LUMOT"]},
+"document_title":"MA’LUMOTNOMA","name_placeholder":"Ism Familiya Otasining ismi",
+"photo_prompt":"📸 MA’LUMOTNOMA uchun portret suratingizni yuboring. PDF ichida surat 4:3 ramkaga moslashtiriladi. Xohlasangiz, o‘tkazib yuboring.",
+"photo_skip":"Suratsiz davom etish","skip":"O‘tkazib yuborish","done":"✅ MA’LUMOTNOMA tayyor! Ikki sahifali PDF hujjat yaratildi.",
+"prompts":[
+"Ism, familiya va otangizning ismini to‘liq kiriting:","Tug‘ilgan yilingizni kiriting:","Tug‘ilgan joyingizni kiriting:","Millatingizni kiriting:","Partiyaviyligingizni kiriting (bo‘lmasa, «Yo‘q»):","Ma’lumotingizni kiriting:","Qaysi ta’lim muassasasini tamomlagansiz?","Ma’lumotingiz bo‘yicha mutaxassisligingiz:","Ilmiy darajangiz (bo‘lmasa, «Yo‘q»):","Ilmiy unvoningiz (bo‘lmasa, «Yo‘q»):","Qaysi chet tillarini bilasiz?","Manzilingiz va lavozimingizni kiriting:","Qanday davlat mukofotlari bilan taqdirlangansiz? (bo‘lmasa, «Yo‘q»):","Xalq deputatlari Kengashi yoki boshqa saylanadigan organlarga a’zoligingiz (bo‘lmasa, «Yo‘q»):","Mehnat faoliyatingizni kiriting. Har bir ish joyini yangi qatordan yozing:",
+"OTASI — F.I.Sh.:","OTASI — tug‘ilgan yili va joyi:","OTASI — ish joyi va lavozimi:","OTASI — turar joyi:",
+"ONASI — F.I.Sh.:","ONASI — tug‘ilgan yili va joyi:","ONASI — ish joyi va lavozimi:","ONASI — turar joyi:",
+"AKASI — F.I.Sh.:","AKASI — tug‘ilgan yili va joyi:","AKASI — ish joyi va lavozimi:","AKASI — turar joyi:",
+"UKASI — F.I.Sh.:","UKASI — tug‘ilgan yili va joyi:","UKASI — ish joyi va lavozimi:","UKASI — turar joyi:"],
+"labels":["F.I.Sh.","Tug‘ilgan yili","Tug‘ilgan joyi","Millati","Partiyaviyligi","Ma’lumoti","Tamomlagan","Mutaxassisligi","Ilmiy darajasi","Ilmiy unvoni","Qaysi chet tillarini biladi","Manzili va lavozimi"],
+"awards_title":"Davlat mukofotlari bilan taqdirlanganmi (qanaqa):",
+"elected_title":"Xalq deputatlari, respublika, viloyat, shahar va tuman Kengashi deputatimi yoki boshqa saylanadigan organlarning a’zosimi:",
+"work_title":"MEHNAT FAOLIYATI","relatives_title":"yaqin qarindoshlari haqida MA’LUMOT",
+"relative_headers":["Qarindoshlik darajasi","Familiya, ismi va otasining ismi","Tug‘ilgan yili va joyi","Ish joyi va lavozimi","Turar joyi"],
+"relations":[("father","Otasi"),("mother","Onasi"),("older_brother","Akasi"),("younger_brother","Ukasi")],
+"default_ad":"@juklep24_bot — sifatli xizmat!"},
 "ru": {
-"title":"РЕЗЮМЕ","photo_prompt":"📸 Отправьте фотографию для резюме. При желании этот шаг можно пропустить.",
-"photo_skip":"Продолжить без фото","skip":"Пропустить","done":"✅ Резюме готово! PDF-файл создан на основе ваших данных.",
-"prompts":["Укажите имя и фамилию:","Укажите номер телефона (ровно 9 цифр, только цифры):","Выберите день рождения:","Выберите месяц рождения:","Введите год рождения (4 цифры):","Укажите электронную почту:","Укажите место проживания (город или район):","На какую должность или профессию вы претендуете?","Опишите опыт работы (компания, должность, годы и обязанности):","Укажите образование (учебное заведение, направление, годы):","Перечислите навыки:","Какими языками владеете и на каком уровне?","Дополнительная информация (курсы, сертификаты, достижения):"],
-"labels":["Имя и фамилия","Телефон","Дата рождения","Электронная почта","Место проживания","Желаемая должность","Опыт работы","Образование","Навыки","Языки","Дополнительная информация"],
-"sections":["КОНТАКТЫ И ЦЕЛЬ","ОПЫТ РАБОТЫ","ОБРАЗОВАНИЕ","НАВЫКИ","ЯЗЫКИ","ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ"]},
+"document_title":"СПРАВКА","name_placeholder":"Имя Фамилия Отчество",
+"photo_prompt":"📸 Отправьте портретное фото для справки. В PDF оно будет аккуратно вписано в рамку 4:3. Фото можно пропустить.",
+"photo_skip":"Продолжить без фото","skip":"Пропустить","done":"✅ Справка готова! Создан двухстраничный PDF-документ.",
+"prompts":[
+"Введите фамилию, имя и отчество полностью:","Укажите год рождения:","Укажите место рождения:","Укажите национальность:","Партийность (если нет, напишите «Нет»):","Укажите образование:","Какое учебное заведение окончили?","Укажите специальность по образованию:","Учёная степень (если нет, напишите «Нет»):","Учёное звание (если нет, напишите «Нет»):","Какими иностранными языками владеете?","Укажите адрес и должность:","Государственные награды (если нет, напишите «Нет»):","Являетесь ли депутатом Кенгаша или членом другого выборного органа?","Опишите трудовую деятельность. Каждое место работы — с новой строки:",
+"ОТЕЦ — Ф.И.О.:","ОТЕЦ — год и место рождения:","ОТЕЦ — место работы и должность:","ОТЕЦ — место проживания:",
+"МАТЬ — Ф.И.О.:","МАТЬ — год и место рождения:","МАТЬ — место работы и должность:","МАТЬ — место проживания:",
+"СТАРШИЙ БРАТ — Ф.И.О.:","СТАРШИЙ БРАТ — год и место рождения:","СТАРШИЙ БРАТ — место работы и должность:","СТАРШИЙ БРАТ — место проживания:",
+"МЛАДШИЙ БРАТ — Ф.И.О.:","МЛАДШИЙ БРАТ — год и место рождения:","МЛАДШИЙ БРАТ — место работы и должность:","МЛАДШИЙ БРАТ — место проживания:"],
+"labels":["Ф.И.О.","Год рождения","Место рождения","Национальность","Партийность","Образование","Окончил(а)","Специальность","Учёная степень","Учёное звание","Иностранные языки","Адрес и должность"],
+"awards_title":"Государственные награды (какие):","elected_title":"Является ли депутатом Кенгаша или членом другого выборного органа:",
+"work_title":"ТРУДОВАЯ ДЕЯТЕЛЬНОСТЬ","relatives_title":"СВЕДЕНИЯ о близких родственниках",
+"relative_headers":["Степень родства","Фамилия, имя, отчество","Год и место рождения","Место работы и должность","Место проживания"],
+"relations":[("father","Отец"),("mother","Мать"),("older_brother","Старший брат"),("younger_brother","Младший брат")],
+"default_ad":"@juklep24_bot — качественный сервис!"},
 "en": {
-"title":"RESUME","photo_prompt":"📸 Send a photo for your resume. You can skip this step if you prefer.",
-"photo_skip":"Continue without a photo","skip":"Skip","done":"✅ Your resume is ready! The PDF was created using your information.",
-"prompts":["Enter your full name:","Enter your phone number (exactly 9 digits, numbers only):","Choose your birth day:","Choose your birth month:","Enter your birth year (4 digits):","Enter your email address:","Enter your location (city or district):","What position or profession are you applying for?","Describe your work experience (company, role, dates and responsibilities):","Enter your education (institution, field and dates):","List your skills:","Which languages do you speak and at what level?","Additional information (courses, certificates, achievements):"],
-"labels":["Full name","Phone","Date of birth","Email","Location","Target position","Work experience","Education","Skills","Languages","Additional information"],
-"sections":["CONTACT AND OBJECTIVE","WORK EXPERIENCE","EDUCATION","SKILLS","LANGUAGES","ADDITIONAL INFORMATION"]}
+"document_title":"PERSONAL INFORMATION","name_placeholder":"Full name",
+"photo_prompt":"📸 Send a portrait photo for the document. It will be neatly fitted into a 4:3 frame in the PDF. You may skip this step.",
+"photo_skip":"Continue without a photo","skip":"Skip","done":"✅ Your personal information document is ready. A two-page PDF was created.",
+"prompts":[
+"Enter your full name (first, last and father's name):","Enter your year of birth:","Enter your place of birth:","Enter your nationality:","Party affiliation (enter “None” if not applicable):","Enter your education:","Which educational institution did you graduate from?","Enter your educational specialization:","Academic degree (enter “None” if not applicable):","Academic title (enter “None” if not applicable):","Which foreign languages do you speak?","Enter your address and position:","State awards (enter “None” if not applicable):","Are you a member of a local council or another elected body?","Describe your employment history. Put each workplace on a new line:",
+"FATHER — full name:","FATHER — year and place of birth:","FATHER — workplace and position:","FATHER — residence:",
+"MOTHER — full name:","MOTHER — year and place of birth:","MOTHER — workplace and position:","MOTHER — residence:",
+"OLDER BROTHER — full name:","OLDER BROTHER — year and place of birth:","OLDER BROTHER — workplace and position:","OLDER BROTHER — residence:",
+"YOUNGER BROTHER — full name:","YOUNGER BROTHER — year and place of birth:","YOUNGER BROTHER — workplace and position:","YOUNGER BROTHER — residence:"],
+"labels":["Full name","Year of birth","Place of birth","Nationality","Party affiliation","Education","Graduated from","Specialization","Academic degree","Academic title","Foreign languages","Address and position"],
+"awards_title":"State awards (please specify):","elected_title":"Membership in a local council or another elected body:",
+"work_title":"EMPLOYMENT HISTORY","relatives_title":"INFORMATION ABOUT CLOSE RELATIVES",
+"relative_headers":["Relationship","Full name","Year and place of birth","Workplace and position","Residence"],
+"relations":[("father","Father"),("mother","Mother"),("older_brother","Older brother"),("younger_brother","Younger brother")],
+"default_ad":"@juklep24_bot — quality service!"}
 }
 
 def resume_skip_keyboard(lang, photo=False):
@@ -308,83 +347,160 @@ def restore_old_photo(input_path, output_path):
 
 
 def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
+    """Build the official two-page MA'LUMOTNOMA document in Uzbek, Russian or English."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import mm
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as PDFImage
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as PDFImage, PageBreak
     from xml.sax.saxutils import escape
-    font_name="Helvetica"
-    bold_name="Helvetica-Bold"
+    from PIL import Image as PILImage, ImageOps, ImageEnhance
+
+    lang = lang if lang in ("uz", "ru", "en") else "uz"
+    copy = RESUME_COPY[lang]
+    font_name, bold_name = "Helvetica", "Helvetica-Bold"
     import reportlab
-    reportlab_fonts=Path(reportlab.__file__).resolve().parent/"fonts"
-    font_paths=[
-        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf","/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-        ("/usr/share/fonts/dejavu/DejaVuSans.ttf","/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"),
-        ("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf","/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
-        (str(reportlab_fonts/"Vera.ttf"),str(reportlab_fonts/"VeraBd.ttf"))]
-    for regular,bold in font_paths:
+    fonts = Path(reportlab.__file__).resolve().parent / "fonts"
+    candidates = [
+        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
+        (str(fonts / "Vera.ttf"), str(fonts / "VeraBd.ttf")),
+    ]
+    for regular, bold in candidates:
         if os.path.exists(regular) and os.path.exists(bold):
             try:
-                pdfmetrics.registerFont(TTFont("JuklepResume",regular))
-                pdfmetrics.registerFont(TTFont("JuklepResumeBold",bold))
-                font_name,bold_name="JuklepResume","JuklepResumeBold"
+                pdfmetrics.registerFont(TTFont("JuklepOfficial", regular))
+                pdfmetrics.registerFont(TTFont("JuklepOfficialBold", bold))
+                font_name, bold_name = "JuklepOfficial", "JuklepOfficialBold"
                 break
             except Exception:
-                pass
-    copy=RESUME_COPY[lang]
-    doc=SimpleDocTemplate(str(output_path),pagesize=A4,rightMargin=18*mm,leftMargin=18*mm,topMargin=18*mm,bottomMargin=22*mm)
-    styles=getSampleStyleSheet()
-    title_style=ParagraphStyle("ResumeTitle",parent=styles["Title"],fontName=bold_name,fontSize=21,leading=25,textColor=colors.HexColor("#233B5D"),alignment=0,spaceAfter=5)
-    section_style=ParagraphStyle("ResumeSection",parent=styles["Heading2"],fontName=bold_name,fontSize=10,leading=14,textColor=colors.HexColor("#233B5D"),spaceBefore=11,spaceAfter=5)
-    body_style=ParagraphStyle("ResumeBody",parent=styles["BodyText"],fontName=font_name,fontSize=9.5,leading=14,textColor=colors.HexColor("#263238"),spaceAfter=3)
-    label_style=ParagraphStyle("ResumeLabel",parent=styles["BodyText"],fontName=bold_name,fontSize=8.5,leading=11,textColor=colors.HexColor("#526579"),spaceAfter=2)
-    story=[]
-    name=(data.get("full_name") or "").strip()
-    role=(data.get("role") or "").strip()
-    profile=[Paragraph(escape(name or copy["title"]),title_style)]
-    if role: profile.append(Paragraph(escape(role),body_style))
-    if photo_path and os.path.exists(photo_path):
+                continue
+
+    page_w, _ = A4
+    doc = SimpleDocTemplate(str(output_path), pagesize=A4, rightMargin=18*mm, leftMargin=18*mm,
+                            topMargin=15*mm, bottomMargin=21*mm, title=copy["document_title"], author="@juklep24_bot")
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle("OfficialTitle", parent=styles["Title"], fontName=bold_name,
+        fontSize=16, leading=20, alignment=1, spaceAfter=5*mm, textColor=colors.HexColor("#171717"))
+    name_style = ParagraphStyle("OfficialName", parent=styles["Normal"], fontName=bold_name,
+        fontSize=12, leading=16, alignment=1, spaceAfter=5*mm)
+    label_style = ParagraphStyle("OfficialLabel", parent=styles["Normal"], fontName=bold_name,
+        fontSize=8.2, leading=10, spaceAfter=1)
+    value_style = ParagraphStyle("OfficialValue", parent=styles["Normal"], fontName=font_name,
+        fontSize=8.4, leading=11, spaceAfter=2)
+    section_style = ParagraphStyle("OfficialSection", parent=styles["Heading2"], fontName=bold_name,
+        fontSize=11, leading=14, alignment=1, spaceBefore=3*mm, spaceAfter=2*mm)
+    table_head = ParagraphStyle("OfficialTableHead", parent=styles["Normal"], fontName=bold_name,
+        fontSize=7.4, leading=9, alignment=1)
+    table_cell = ParagraphStyle("OfficialTableCell", parent=styles["Normal"], fontName=font_name,
+        fontSize=7.6, leading=9.5, alignment=1)
+
+    def safe(value):
+        return escape(str(value or "").strip()).replace("\n", "<br/>") or "—"
+    def field(key):
+        return str(data.get(key) or "").strip()
+
+    story = [Paragraph(copy["document_title"], title_style),
+             Paragraph(safe(field("full_name") or copy["name_placeholder"]), name_style)]
+    photo_flowable = None
+    processed = None
+    if photo_path and Path(photo_path).is_file():
         try:
-            from PIL import Image as PILImage
-            with PILImage.open(photo_path) as im: iw,ih=im.size
-            scale=min(30*mm/iw,38*mm/ih)
-            pic=PDFImage(photo_path,width=iw*scale,height=ih*scale)
-            top=Table([[profile,pic]],colWidths=[doc.width-34*mm,34*mm])
-            top.setStyle(TableStyle([("VALIGN",(0,0),(-1,-1),"TOP"),("ALIGN",(1,0),(1,0),"RIGHT"),("LEFTPADDING",(0,0),(-1,-1),0),("RIGHTPADDING",(0,0),(-1,-1),0),("TOPPADDING",(0,0),(-1,-1),0),("BOTTOMPADDING",(0,0),(-1,-1),0)]))
-            story.append(top)
-        except Exception: story.extend(profile)
-    else: story.extend(profile)
-    story.append(Spacer(1,5*mm))
-    def section(title, values):
-        present=[(label,(data.get(key) or "").strip()) for key,label in values if (data.get(key) or "").strip()]
-        if not present: return
-        story.append(Paragraph(escape(title),section_style))
-        for label,value in present:
-            story.append(Paragraph(escape(label).upper(),label_style))
-            story.append(Paragraph(escape(value).replace("\n","<br/>"),body_style))
-    section(copy["sections"][0],[("full_name",copy["labels"][0]),("phone",copy["labels"][1]),("birth_date",copy["labels"][2]),("email",copy["labels"][3]),("location",copy["labels"][4]),("role",copy["labels"][5])])
-    section(copy["sections"][1],[("experience",copy["labels"][6])])
-    section(copy["sections"][2],[("education",copy["labels"][7])])
-    section(copy["sections"][3],[("skills",copy["labels"][8])])
-    section(copy["sections"][4],[("languages",copy["labels"][9])])
-    section(copy["sections"][5],[("additional",copy["labels"][10])])
-    footer_text = slogan if slogan else {"uz":"@juklep24_bot — sifatli xizmat!","ru":"@juklep24_bot — качественный сервис!","en":"@juklep24_bot — quality service!"}[lang]
+            with PILImage.open(photo_path) as source:
+                image = ImageOps.exif_transpose(source).convert("RGB")
+                image = ImageOps.fit(image, (1200, 900), method=PILImage.Resampling.LANCZOS, centering=(0.5, 0.40))
+                image = ImageEnhance.Contrast(image).enhance(1.04)
+                image = ImageEnhance.Color(image).enhance(0.96)
+                processed = Path(output_path).with_name(Path(output_path).stem + "_photo.jpg")
+                image.save(processed, "JPEG", quality=94, optimize=True)
+            photo_flowable = PDFImage(str(processed), width=42*mm, height=31.5*mm)
+        except Exception:
+            photo_flowable = None
+
+    identity_keys = [
+        ("birth_year", copy["labels"][1]), ("birth_place", copy["labels"][2]),
+        ("nationality", copy["labels"][3]), ("party_affiliation", copy["labels"][4]),
+        ("education", copy["labels"][5]), ("graduated", copy["labels"][6]),
+        ("specialization", copy["labels"][7]), ("academic_degree", copy["labels"][8]),
+        ("academic_title", copy["labels"][9]), ("foreign_languages", copy["labels"][10]),
+        ("current_address_position", copy["labels"][11]),
+    ]
+    identity_rows = []
+    for i in range(0, len(identity_keys), 2):
+        k1, l1 = identity_keys[i]
+        right = identity_keys[i+1] if i+1 < len(identity_keys) else (None, "")
+        left_cell = [Paragraph(safe(l1), label_style), Paragraph(safe(field(k1)), value_style)]
+        right_cell = [Paragraph(safe(right[1]), label_style), Paragraph(safe(field(right[0])), value_style)] if right[0] else ""
+        identity_rows.append([left_cell, right_cell])
+    identity_table = Table(identity_rows, colWidths=[(doc.width-44*mm)/2]*2, hAlign="LEFT")
+    identity_table.setStyle(TableStyle([
+        ("VALIGN",(0,0),(-1,-1),"TOP"), ("LEFTPADDING",(0,0),(-1,-1),1),
+        ("RIGHTPADDING",(0,0),(-1,-1),5), ("TOPPADDING",(0,0),(-1,-1),2),
+        ("BOTTOMPADDING",(0,0),(-1,-1),2)]))
+    if photo_flowable:
+        top = Table([[identity_table, photo_flowable]], colWidths=[doc.width-46*mm,46*mm])
+        top.setStyle(TableStyle([
+            ("VALIGN",(0,0),(-1,-1),"TOP"), ("ALIGN",(1,0),(1,0),"RIGHT"),
+            ("BOX",(1,0),(1,0),0.8,colors.HexColor("#777777")),
+            ("LEFTPADDING",(0,0),(-1,-1),0), ("RIGHTPADDING",(0,0),(-1,-1),2),
+            ("TOPPADDING",(0,0),(-1,-1),2), ("BOTTOMPADDING",(0,0),(-1,-1),2)]))
+        story.append(top)
+    else:
+        story.append(identity_table)
+
+    story.append(Paragraph(copy["awards_title"], section_style))
+    story.append(Paragraph(safe(field("state_awards")), value_style))
+    story.append(Paragraph(copy["elected_title"], label_style))
+    story.append(Paragraph(safe(field("elected_membership")), value_style))
+    story.append(Paragraph(copy["work_title"], section_style))
+    work_lines = [line.strip(" •\t") for line in field("work_history").splitlines() if line.strip()]
+    if not work_lines: work_lines = ["—"]
+    for number, line in enumerate(work_lines, 1):
+        story.append(Paragraph(f"{number}. {safe(line)}", value_style))
+
+    story.append(PageBreak())
+    story.append(Paragraph(copy["relatives_title"], title_style))
+    story.append(Paragraph(safe(field("full_name") or copy["name_placeholder"]), name_style))
+    rows = [[Paragraph(safe(x), table_head) for x in copy["relative_headers"]]]
+    for relation_key, relation_label in copy["relations"]:
+        rows.append([
+            Paragraph(safe(relation_label), table_cell),
+            Paragraph(safe(field(relation_key+"_name")), table_cell),
+            Paragraph(safe(field(relation_key+"_birth")), table_cell),
+            Paragraph(safe(field(relation_key+"_work")), table_cell),
+            Paragraph(safe(field(relation_key+"_home")), table_cell),
+        ])
+    relatives = Table(rows, colWidths=[25*mm,34*mm,35*mm,43*mm,doc.width-137*mm],
+                      rowHeights=[17*mm,22*mm,22*mm,22*mm,22*mm], repeatRows=1)
+    relatives.setStyle(TableStyle([
+        ("GRID",(0,0),(-1,-1),0.65,colors.HexColor("#333333")),
+        ("BACKGROUND",(0,0),(-1,0),colors.HexColor("#F1F3F5")),
+        ("VALIGN",(0,0),(-1,-1),"MIDDLE"),
+        ("LEFTPADDING",(0,0),(-1,-1),3), ("RIGHTPADDING",(0,0),(-1,-1),3),
+        ("TOPPADDING",(0,0),(-1,-1),4), ("BOTTOMPADDING",(0,0),(-1,-1),4)]))
+    story.append(relatives)
+
+    footer_text = slogan or copy["default_ad"]
     def footer(canvas, document):
         canvas.saveState()
-        canvas.setStrokeColor(colors.HexColor("#D8E0E8"))
-        canvas.line(18*mm,15*mm,A4[0]-18*mm,15*mm)
-        canvas.setFont(font_name,7.5)
-        canvas.setFillColor(colors.HexColor("#526579"))
+        canvas.setStrokeColor(colors.HexColor("#D5D5D5"))
+        canvas.setLineWidth(0.5)
+        canvas.line(18*mm,15*mm,page_w-18*mm,15*mm)
+        canvas.setFont(font_name,7)
+        canvas.setFillColor(colors.HexColor("#555555"))
         canvas.drawString(18*mm,10*mm,footer_text)
-        canvas.drawRightString(A4[0]-18*mm,10*mm,str(document.page))
+        canvas.drawRightString(page_w-18*mm,10*mm,str(document.page))
         canvas.restoreState()
+
     Path(output_path).parent.mkdir(parents=True,exist_ok=True)
     doc.build(story,onFirstPage=footer,onLaterPages=footer)
     if not Path(output_path).is_file() or Path(output_path).stat().st_size < 500:
-        raise RuntimeError("PDF file was not created or is empty")
+        raise RuntimeError("Official information PDF was not created or is empty")
+    if processed: processed.unlink(missing_ok=True)
+
 
 def admin_keyboard(uid):
     return InlineKeyboardMarkup(inline_keyboard=[
@@ -668,106 +784,37 @@ async def main():
         index=state.get("resume_index",0)
         if value is not None and 0 <= index < len(RESUME_FIELDS):
             state.setdefault("resume_data",{})[RESUME_FIELDS[index]]=value.strip()
-            if RESUME_FIELDS[index]=="birth_year":
-                data=state.setdefault("resume_data",{})
-                if data.get("birth_day") and data.get("birth_month"):
-                    data["birth_date"]="{:02d}.{:02d}.{}".format(int(data["birth_day"]),int(data["birth_month"]),value.strip())
         index+=1
         if index < len(RESUME_FIELDS):
             state["action"]="resume_field"
             state["resume_index"]=index
-            if RESUME_FIELDS[index]=="birth_day":
-                await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_day_keyboard(lang))
-            elif RESUME_FIELDS[index]=="birth_month":
-                await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_month_keyboard(lang))
-            else:
-                await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_skip_keyboard(lang))
+            await message.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_skip_keyboard(lang))
             return
         photo_path=state.get("resume_photo_path")
-        out=TMP/f"resume_{uid}_{uuid.uuid4().hex[:8]}.pdf"
+        out=TMP/f"official_info_{uid}_{uuid.uuid4().hex[:8]}.pdf"
         named=None
         try:
             TMP.mkdir(parents=True,exist_ok=True)
             await asyncio.to_thread(build_resume_pdf,state.get("resume_data",{}),photo_path,out,lang,ad_line(uid))
             if not out.is_file() or out.stat().st_size < 500:
-                raise RuntimeError("Resume PDF output missing or too small after generation")
+                raise RuntimeError("Official information PDF output missing or too small")
             with out.open("rb") as pdf_check:
                 if pdf_check.read(5) != b"%PDF-":
-                    raise RuntimeError("Resume generator output is not a valid PDF file")
+                    raise RuntimeError("Official information generator output is not a valid PDF")
             named=branded_file(out)
             if not named.is_file() or named.stat().st_size < 500:
-                raise RuntimeError("Branded resume PDF is missing after rename")
+                raise RuntimeError("Branded official information PDF is missing")
             await message.answer_document(FSInputFile(str(named),filename=named.name),caption=ad_line(uid))
             await message.answer(RESUME_COPY[lang]["done"],reply_markup=main_keyboard(uid))
         except Exception as exc:
-            await notify_service_failure("Rezyume PDF yaratish", uid, exc)
-            await message.answer(temporary_unavailable(uid), reply_markup=main_keyboard(uid))
+            await notify_service_failure("MA’LUMOTNOMA PDF yaratish",uid,exc)
+            await message.answer(temporary_unavailable(uid),reply_markup=main_keyboard(uid))
         finally:
             out.unlink(missing_ok=True)
             if named: named.unlink(missing_ok=True)
             if photo_path: Path(photo_path).unlink(missing_ok=True)
+            Path(out).with_name(Path(out).stem+"_photo.jpg").unlink(missing_ok=True)
             states.pop(uid,None)
-
-    @dp.callback_query(F.data.startswith("resume:bday:"))
-    async def resume_birth_day(c: CallbackQuery):
-        if not await callback_gate(c,bot): return
-        uid=c.from_user.id
-        state=states.get(uid,{})
-        if state.get("action")!="resume_field" or state.get("resume_index")!=2:
-            await c.answer(tr(uid,"invalid"),show_alert=True); return
-        day=int(c.data.rsplit(":",1)[-1])
-        if not 1 <= day <= 31:
-            await c.answer(tr(uid,"invalid"),show_alert=True); return
-        state.setdefault("resume_data",{})["birth_day"]=str(day)
-        await resume_next(c.message,uid)
-        await c.answer()
-
-    @dp.callback_query(F.data.startswith("resume:bmonth:"))
-    async def resume_birth_month(c: CallbackQuery):
-        if not await callback_gate(c,bot): return
-        uid=c.from_user.id
-        state=states.get(uid,{})
-        if state.get("action")!="resume_field" or state.get("resume_index")!=3:
-            await c.answer(tr(uid,"invalid"),show_alert=True); return
-        month=int(c.data.rsplit(":",1)[-1])
-        if not 1 <= month <= 12:
-            await c.answer(tr(uid,"invalid"),show_alert=True); return
-        day=int(state.get("resume_data",{}).get("birth_day","1"))
-        month_max={2:29,4:30,6:30,9:30,11:30}.get(month,31)
-        if day > month_max:
-            await c.answer({"uz":"Bu oyda tanlangan kun yo‘q. Kunini qayta tanlang.","ru":"В этом месяце нет выбранного дня. Выберите день заново.","en":"That day does not exist in this month. Please choose the day again."}[state.get("resume_lang","uz")],show_alert=True)
-            state["resume_index"]=2
-            await c.message.answer(RESUME_COPY[state.get("resume_lang","uz")]["prompts"][2],reply_markup=resume_day_keyboard(state.get("resume_lang","uz")))
-            return
-        state.setdefault("resume_data",{})["birth_month"]=str(month)
-        await resume_next(c.message,uid)
-        await c.answer()
-
-    @dp.callback_query(F.data=="resume:photo_skip")
-    async def resume_photo_skip(c: CallbackQuery):
-        if not await callback_gate(c,bot): return
-        uid=c.from_user.id
-        state=states.get(uid,{})
-        if state.get("action")!="resume_photo":
-            await c.answer(tr(uid,"invalid"),show_alert=True); return
-        state["action"]="resume_field"
-        state["resume_index"]=-1
-        await resume_next(c.message,uid)
-        await c.answer()
-
-    @dp.callback_query(F.data=="resume:skip")
-    async def resume_field_skip(c: CallbackQuery):
-        if not await callback_gate(c,bot): return
-        uid=c.from_user.id
-        state=states.get(uid,{})
-        if state.get("action")!="resume_field":
-            await c.answer(tr(uid,"invalid"),show_alert=True); return
-        if state.get("resume_index") in (2,3,4):
-            data=state.setdefault("resume_data",{})
-            data.pop("birth_day",None); data.pop("birth_month",None); data.pop("birth_year",None); data.pop("birth_date",None)
-            state["resume_index"]=4
-        await resume_next(c.message,uid)
-        await c.answer()
 
     @dp.callback_query(F.data.startswith("nick:page:"))
     async def nick_page(c:CallbackQuery):
@@ -1183,11 +1230,8 @@ async def main():
             if not m.text:
                 await m.answer(RESUME_COPY[lang]["prompts"][index],reply_markup=resume_skip_keyboard(lang)); return
             value=m.text.strip()
-            if index==1 and not re.fullmatch(r"[0-9]{9}",value):
-                errors={"uz":"❗ Telefon raqami faqat 9 ta raqamdan iborat bo‘lishi kerak. Qayta kiriting:","ru":"❗ Номер должен состоять ровно из 9 цифр. Введите ещё раз:","en":"❗ The phone number must contain exactly 9 digits. Please try again:"}
-                await m.answer(errors[lang]); return
-            if index==4 and not re.fullmatch(r"[0-9]{4}",value):
-                errors={"uz":"❗ Yilni 4 ta raqam bilan kiriting (masalan, 1998):","ru":"❗ Введите год четырьмя цифрами (например, 1998):","en":"❗ Enter the year using 4 digits (for example, 1998):"}
+            if index==1 and value and not re.fullmatch(r"[0-9]{4}",value):
+                errors={"uz":"❗ Tug‘ilgan yilni 4 ta raqam bilan kiriting (masalan, 1998):","ru":"❗ Введите год рождения четырьмя цифрами (например, 1998):","en":"❗ Enter the birth year using 4 digits (for example, 1998):"}
                 await m.answer(errors[lang]); return
             await resume_next(m,uid,value)
             return
