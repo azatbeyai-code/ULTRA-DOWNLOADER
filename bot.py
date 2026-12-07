@@ -119,7 +119,7 @@ TEXT={
 "ru":{
 "choose":"🌐 Выберите язык / Choose language","welcome":"✨ Juklep24 — ваши полезные инструменты в одном месте. Выберите действие:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","restore":"🧓 Восстановить старое фото","repeat":"🔢 Повторить текст",
-"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Ник PRO","qr":"🔳 Создать QR-код","resume":"📄 Создать резюме","draw":"🎨 Создать изображение","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
+"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Ник PRO","qr":"🔳 Создать QR-код","resume":"📄 Создать справку","draw":"🎨 Создать изображение","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
 "send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово — создам 100 вариантов с разными красивыми шрифтами, символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.","restore_prompt":"Отправьте старую фотографию — бот попробует восстановить царапины, заломы, пятна и выцветшие участки.",
 "qr_prompt":"Отправьте любую HTTP/HTTPS-ссылку или загрузите видео. Для видео можно выбрать отрезок от 1 до 60 секунд.","qr_interval":"Укажите начало и конец отрезка: например, 1:20-1:40. Максимум 60 секунд.","qr_bad_interval":"Неверный интервал. Пример: 1:20-1:40. Длина отрезка — от 1 до 60 секунд.","qr_ready":"✅ QR-файл готов. Видео по QR доступно всем по ссылке в течение 24 часов.","qr_link_ready":"✅ QR-файл готов. Ссылка откроется после сканирования.","qr_public_missing":"Для публикации видео администратору нужно настроить PUBLIC_BASE_URL и публичный порт на хостинге. Обычные ссылки можно кодировать в QR без этой настройки.","qr_upload_error":"Не удалось подготовить видео. Попробуйте другой файл или ссылку.",
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
@@ -142,7 +142,7 @@ TEXT={
 "en":{
 "choose":"🌐 Choose language / Выберите язык","welcome":"✨ Juklep24 — your useful tools in one place. Choose an action:", "admin":"🛠️ Admin panel",
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","restore":"🧓 Restore old photo","repeat":"🔢 Repeat text",
-"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nick PRO","qr":"🔳 QR Generator","resume":"📄 Create a resume","draw":"🎨 Create an image","admin":"🛠️ Admin panel","back":"⬅️ Back",
+"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nick PRO","qr":"🔳 QR Generator","resume":"📄 Personal information","draw":"🎨 Create an image","admin":"🛠️ Admin panel","back":"⬅️ Back",
 "send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word to get 100 nicknames in different stylish fonts, with symbols and emojis.","send_bg":"Send an image to remove its background.","restore_prompt":"Send an old photo. The bot will try to repair scratches, folds, stains and fading.",
 "qr_prompt":"Send any HTTP/HTTPS link or upload a video. For videos, choose a clip from 1 to 60 seconds.","qr_interval":"Enter the clip start and end, for example 1:20-1:40. Maximum length: 60 seconds.","qr_bad_interval":"Invalid interval. Example: 1:20-1:40. Clip length must be 1–60 seconds.","qr_ready":"✅ QR file is ready. The video is publicly available through its QR link for 24 hours.","qr_link_ready":"✅ QR file is ready. Scan it to open the link.","qr_public_missing":"The administrator must configure PUBLIC_BASE_URL and a public hosting port to share video files. Regular links can be turned into QR codes without this setting.","qr_upload_error":"Could not prepare the video. Try another file or link.",
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
@@ -168,7 +168,7 @@ TEXT["uz"] = {
 "welcome":"✨ Juklep24 — foydali vositalar bir joyda. Kerakli bo‘limni tanlang:",
 "admin":"🛠️ Admin panel","video":"🎬 Video yuklab olish","audio":"🎵 Audioni ajratib olish",
 "bg":"🖼️ Rasm fonini olib tashlash","restore":"🧓 Eski suratni tiklash","repeat":"🔢 Matnni takrorlash","convert":"📄 Rasmlarni faylga aylantirish",
-"help":"🆘 Yordam","nick":"✨ Nik PRO","qr":"🔳 QR-kod yaratish","resume":"📄 Rezyume tayyorlash","draw":"🎨 Rasm chizdirish","back":"⬅️ Orqaga",
+"help":"🆘 Yordam","nick":"✨ Nik PRO","qr":"🔳 QR-kod yaratish","resume":"📄 MA’LUMOTNOMA tayyorlash","draw":"🎨 Rasm chizdirish","back":"⬅️ Orqaga",
 "send_link":"Kerakli video havolasini yuboring.","nick_prompt":"Ism yoki so‘z yuboring — turli chiroyli shriftlar, belgilar va emojilar bilan 100 ta nik tayyorlayman.",
 "send_bg":"Fonini olib tashlash uchun rasm yuboring.","restore_prompt":"Eski suratni yuboring. Bot tirnalgan, buklangan, dog‘ tushgan va xiralashgan joylarini tiklashga harakat qiladi.","qr_prompt":"Istalgan HTTP/HTTPS havolani yuboring yoki video yuklang. Videodan 1–60 soniyalik parcha tanlashingiz mumkin.",
 "qr_interval":"Parcha boshlanishi va tugashini yuboring. Masalan: 1:20-1:40. Eng ko‘pi 60 soniya.",
@@ -1032,7 +1032,7 @@ async def main():
             return
         if text==tr(uid,"resume"):
             states[uid]={"action":"resume_language"}
-            await m.answer({"uz":"Rezyume qaysi tilda tayyorlansin?","ru":"На каком языке подготовить резюме?","en":"Which language should the resume be in?"}.get(get_language(uid) or "ru"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🇺🇿 O‘zbekcha",callback_data="resume:lang:uz")],[InlineKeyboardButton(text="🇷🇺 Русский",callback_data="resume:lang:ru")],[InlineKeyboardButton(text="🇬🇧 English",callback_data="resume:lang:en")]])); return
+            await m.answer({"uz":"MA’LUMOTNOMA qaysi tilda tayyorlansin?","ru":"На каком языке подготовить справку?","en":"Which language should the personal information document be in?"}.get(get_language(uid) or "ru"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🇺🇿 O‘zbekcha",callback_data="resume:lang:uz")],[InlineKeyboardButton(text="🇷🇺 Русский",callback_data="resume:lang:ru")],[InlineKeyboardButton(text="🇬🇧 English",callback_data="resume:lang:en")]])); return
         if text==tr(uid,"qr"):
             states[uid]={"action":"qr_wait"}
             await m.answer(tr(uid,"qr_prompt"),reply_markup=back_keyboard(uid)); return
