@@ -1355,8 +1355,16 @@ async def main():
                     video_path=branded_file(prepared.mp4_path)
                     await m.answer_video(FSInputFile(video_path),supports_streaming=True,caption=ad_line(uid))
                 await status.edit_text({"uz":"✅ Tayyor","ru":"✅ Готово","en":"✅ Done"}.get(get_language(uid) or "ru"))
-            except (DownloadError,MediaProcessingError) as exc:
-                await notify_service_failure("Video yoki audio yuklab olish", uid, exc)
+            except DownloadError as exc:
+                if exc.code == "download_failed":
+                    await notify_service_failure("Video yoki audio yuklab olish", uid, exc)
+                    await status.edit_text(temporary_unavailable(uid))
+                else:
+                    # Authentication gates and unavailable/private videos are expected
+                    # platform outcomes, not bot-side service failures.
+                    await status.edit_text(exc.user_message(get_language(uid) or "ru"))
+            except MediaProcessingError as exc:
+                await notify_service_failure("Video yoki audio faylni tayyorlash", uid, exc)
                 await status.edit_text(temporary_unavailable(uid))
             except Exception as exc:
                 await notify_service_failure("Video yoki audio yuklab olish", uid, exc)
