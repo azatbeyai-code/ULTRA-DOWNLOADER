@@ -1165,23 +1165,23 @@ async def main():
                 states.pop(uid,None)
             return
         if state.get("action") in ("draw_text_wait","draw_image_wait"):
-            from image_service import generate_led_matrix_image
             mode=state["action"]
+            if mode=="draw_text_wait" and (not m.text or not m.text.strip()):
+                await m.answer({"uz":"Iltimos, rasm g‘oyasini matn bilan yuboring.","ru":"Пожалуйста, отправьте описание изображения текстом.","en":"Please send an image description as text."}.get(get_language(uid) or "ru"))
+                return
+            is_image=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
+            if mode=="draw_image_wait" and not is_image:
+                await m.answer({"uz":"Iltimos, rasm yuboring.","ru":"Пожалуйста, отправьте изображение.","en":"Please send an image."}.get(get_language(uid) or "ru"))
+                return
+            from image_service import generate_led_matrix_image
             source=None
             out=TMP/f"draw_{uid}_{uuid.uuid4().hex[:8]}.png"
             status=await m.answer({"uz":"🎨 Rasm tayyorlanmoqda. Biroz kuting...","ru":"🎨 Создаём изображение. Пожалуйста, подождите...","en":"🎨 Creating your image. Please wait..."}.get(get_language(uid) or "ru"))
             try:
                 if mode=="draw_text_wait":
-                    if not m.text or not m.text.strip():
-                        await m.answer({"uz":"Iltimos, rasm g‘oyasini matn bilan yuboring.","ru":"Пожалуйста, отправьте описание изображения текстом.","en":"Please send an image description as text."}.get(get_language(uid) or "ru"))
-                        return
                     prompt=m.text.strip()[:1800]
                     await asyncio.to_thread(generate_led_matrix_image,prompt,None,out)
                 else:
-                    is_image=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
-                    if not is_image:
-                        await m.answer({"uz":"Iltimos, rasm yuboring.","ru":"Пожалуйста, отправьте изображение.","en":"Please send an image."}.get(get_language(uid) or "ru"))
-                        return
                     file_id=m.photo[-1].file_id if m.photo else m.document.file_id
                     source=TMP/f"draw_source_{uid}_{uuid.uuid4().hex[:8]}.jpg"
                     remote=await bot.get_file(file_id)
