@@ -119,7 +119,7 @@ TEXT={
 "ru":{
 "choose":"🌐 Выберите язык / Choose language","welcome":"✨ Juklep24 — ваши полезные инструменты в одном месте. Выберите действие:", "admin":"🛠️ Админ-панель",
 "video":"🎬 Скачать видео","audio":"🎵 Извлечь аудио","bg":"🖼️ Удалить фон","restore":"🧓 Восстановить старое фото","repeat":"🔢 Повторить текст",
-"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Ник PRO","qr":"🔳 Создать QR-код","resume":"📄 Создать резюме","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
+"convert":"📄 Фото в файл","help":"🆘 Помощь","nick":"✨ Ник PRO","qr":"🔳 Создать QR-код","resume":"📄 Создать резюме","draw":"🎨 Создать изображение","admin":"🛠️ Админ-панель","back":"⬅️ Назад",
 "send_link":"Пожалуйста, отправьте ссылку на нужное видео.","nick_prompt":"Отправьте имя или слово — создам 100 вариантов с разными красивыми шрифтами, символами и эмодзи.","send_bg":"Отправьте изображение для удаления фона.","restore_prompt":"Отправьте старую фотографию — бот попробует восстановить царапины, заломы, пятна и выцветшие участки.",
 "qr_prompt":"Отправьте любую HTTP/HTTPS-ссылку или загрузите видео. Для видео можно выбрать отрезок от 1 до 60 секунд.","qr_interval":"Укажите начало и конец отрезка: например, 1:20-1:40. Максимум 60 секунд.","qr_bad_interval":"Неверный интервал. Пример: 1:20-1:40. Длина отрезка — от 1 до 60 секунд.","qr_ready":"✅ QR-файл готов. Видео по QR доступно всем по ссылке в течение 24 часов.","qr_link_ready":"✅ QR-файл готов. Ссылка откроется после сканирования.","qr_public_missing":"Для публикации видео администратору нужно настроить PUBLIC_BASE_URL и публичный порт на хостинге. Обычные ссылки можно кодировать в QR без этой настройки.","qr_upload_error":"Не удалось подготовить видео. Попробуйте другой файл или ссылку.",
 "send_images":"Отправьте от 1 до 10 изображений. Когда закончите, нажмите «Готово».", "choose_image_mode":"Как обработать изображения?", "separate":"По отдельности", "together":"Объединить в один файл",
@@ -142,7 +142,7 @@ TEXT={
 "en":{
 "choose":"🌐 Choose language / Выберите язык","welcome":"✨ Juklep24 — your useful tools in one place. Choose an action:", "admin":"🛠️ Admin panel",
 "video":"🎬 Download video","audio":"🎵 Extract audio","bg":"🖼️ Remove background","restore":"🧓 Restore old photo","repeat":"🔢 Repeat text",
-"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nick PRO","qr":"🔳 QR Generator","resume":"📄 Create a resume","admin":"🛠️ Admin panel","back":"⬅️ Back",
+"convert":"📄 Images to file","help":"🆘 Help","nick":"✨ Nick PRO","qr":"🔳 QR Generator","resume":"📄 Create a resume","draw":"🎨 Create an image","admin":"🛠️ Admin panel","back":"⬅️ Back",
 "send_link":"Please send the link to the video you need.","nick_prompt":"Send a name or word to get 100 nicknames in different stylish fonts, with symbols and emojis.","send_bg":"Send an image to remove its background.","restore_prompt":"Send an old photo. The bot will try to repair scratches, folds, stains and fading.",
 "qr_prompt":"Send any HTTP/HTTPS link or upload a video. For videos, choose a clip from 1 to 60 seconds.","qr_interval":"Enter the clip start and end, for example 1:20-1:40. Maximum length: 60 seconds.","qr_bad_interval":"Invalid interval. Example: 1:20-1:40. Clip length must be 1–60 seconds.","qr_ready":"✅ QR file is ready. The video is publicly available through its QR link for 24 hours.","qr_link_ready":"✅ QR file is ready. Scan it to open the link.","qr_public_missing":"The administrator must configure PUBLIC_BASE_URL and a public hosting port to share video files. Regular links can be turned into QR codes without this setting.","qr_upload_error":"Could not prepare the video. Try another file or link.",
 "send_images":"Send 1 to 10 images. When finished, tap Done.", "choose_image_mode":"How should the images be processed?", "separate":"Separate files", "together":"Combine into one file","done":"✅ Done",
@@ -168,7 +168,7 @@ TEXT["uz"] = {
 "welcome":"✨ Juklep24 — foydali vositalar bir joyda. Kerakli bo‘limni tanlang:",
 "admin":"🛠️ Admin panel","video":"🎬 Video yuklab olish","audio":"🎵 Audioni ajratib olish",
 "bg":"🖼️ Rasm fonini olib tashlash","restore":"🧓 Eski suratni tiklash","repeat":"🔢 Matnni takrorlash","convert":"📄 Rasmlarni faylga aylantirish",
-"help":"🆘 Yordam","nick":"✨ Nik PRO","qr":"🔳 QR-kod yaratish","resume":"📄 Rezyume tayyorlash","back":"⬅️ Orqaga",
+"help":"🆘 Yordam","nick":"✨ Nik PRO","qr":"🔳 QR-kod yaratish","resume":"📄 Rezyume tayyorlash","draw":"🎨 Rasm chizdirish","back":"⬅️ Orqaga",
 "send_link":"Kerakli video havolasini yuboring.","nick_prompt":"Ism yoki so‘z yuboring — turli chiroyli shriftlar, belgilar va emojilar bilan 100 ta nik tayyorlayman.",
 "send_bg":"Fonini olib tashlash uchun rasm yuboring.","restore_prompt":"Eski suratni yuboring. Bot tirnalgan, buklangan, dog‘ tushgan va xiralashgan joylarini tiklashga harakat qiladi.","qr_prompt":"Istalgan HTTP/HTTPS havolani yuboring yoki video yuklang. Videodan 1–60 soniyalik parcha tanlashingiz mumkin.",
 "qr_interval":"Parcha boshlanishi va tugashini yuboring. Masalan: 1:20-1:40. Eng ko‘pi 60 soniya.",
@@ -208,7 +208,7 @@ def main_keyboard(uid):
     rows=[
       [KeyboardButton(text=tr(uid,"video")),KeyboardButton(text=tr(uid,"audio"))],
       [KeyboardButton(text=tr(uid,"bg")),KeyboardButton(text=tr(uid,"restore"))],[KeyboardButton(text=tr(uid,"repeat"))],
-      [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"qr"))],[KeyboardButton(text=tr(uid,"resume"))],[KeyboardButton(text=tr(uid,"help"))]
+      [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"qr"))],[KeyboardButton(text=tr(uid,"resume"))],[KeyboardButton(text=tr(uid,"draw"))],[KeyboardButton(text=tr(uid,"help"))]
     ]
     if uid==ADMIN_ID: rows.append([KeyboardButton(text=tr(uid,"admin"))])
     return ReplyKeyboardMarkup(keyboard=rows,resize_keyboard=True)
@@ -635,6 +635,22 @@ async def main():
         await c.answer()
 
 
+    @dp.callback_query(F.data.startswith("draw:mode:"))
+    async def draw_mode(c: CallbackQuery):
+        if not await callback_gate(c,bot): return
+        uid=c.from_user.id
+        mode=c.data.rsplit(":",1)[-1]
+        if mode not in ("text","image"):
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        states[uid]={"action":"draw_text_wait" if mode=="text" else "draw_image_wait"}
+        prompts={
+            "uz":{"text":"Rasm g‘oyangizni yoki unda bo‘lishi kerak bo‘lgan matnni yuboring. LED Matrix uslubida tayyorlayman.","image":"LED Matrix uslubiga aylantirish uchun rasm yuboring."},
+            "ru":{"text":"Отправьте идею или текст для изображения. Создам его в стиле LED Matrix.","image":"Отправьте изображение, которое нужно преобразовать в стиль LED Matrix."},
+            "en":{"text":"Send your idea or the text to include. I’ll create it in LED Matrix style.","image":"Send an image to transform into LED Matrix style."}
+        }
+        await c.message.answer(prompts.get(get_language(uid) or "ru",prompts["ru"])[mode],reply_markup=back_keyboard(uid))
+        await c.answer()
+
     @dp.callback_query(F.data.startswith("resume:lang:"))
     async def resume_language(c: CallbackQuery):
         if not await callback_gate(c,bot): return
@@ -947,6 +963,16 @@ async def main():
         if text==tr(uid,"video") or text==tr(uid,"audio"):
             states[uid]={"action":"video" if text==tr(uid,"video") else "audio"}
             await m.answer(tr(uid,"send_link"),reply_markup=back_keyboard(uid)); return
+        if text==tr(uid,"draw"):
+            states[uid]={"action":"draw_choose"}
+            await m.answer(
+                {"uz":"Nimadan rasm yaratamiz?","ru":"На основе чего создать изображение?","en":"What should the image be based on?"}.get(get_language(uid) or "ru"),
+                reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                    [InlineKeyboardButton(text={"uz":"📝 Matn orqali","ru":"📝 По тексту","en":"📝 From text"}.get(get_language(uid) or "ru"),callback_data="draw:mode:text")],
+                    [InlineKeyboardButton(text={"uz":"🖼 Rasm orqali","ru":"🖼 По изображению","en":"🖼 From image"}.get(get_language(uid) or "ru"),callback_data="draw:mode:image")]
+                ])
+            )
+            return
         if text==tr(uid,"resume"):
             states[uid]={"action":"resume_language"}
             await m.answer({"uz":"Rezyume qaysi tilda tayyorlansin?","ru":"На каком языке подготовить резюме?","en":"Which language should the resume be in?"}.get(get_language(uid) or "ru"),reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🇺🇿 O‘zbekcha",callback_data="resume:lang:uz")],[InlineKeyboardButton(text="🇷🇺 Русский",callback_data="resume:lang:ru")],[InlineKeyboardButton(text="🇬🇧 English",callback_data="resume:lang:en")]])); return
@@ -1069,6 +1095,45 @@ async def main():
                 shutil.rmtree(work,ignore_errors=True)
                 states.pop(uid,None)
             return
+        if state.get("action") in ("draw_text_wait","draw_image_wait"):
+            from image_service import generate_led_matrix_image
+            mode=state["action"]
+            source=None
+            out=TMP/f"draw_{uid}_{uuid.uuid4().hex[:8]}.png"
+            status=await m.answer({"uz":"🎨 Rasm tayyorlanmoqda. Biroz kuting...","ru":"🎨 Создаём изображение. Пожалуйста, подождите...","en":"🎨 Creating your image. Please wait..."}.get(get_language(uid) or "ru"))
+            try:
+                if mode=="draw_text_wait":
+                    if not m.text or not m.text.strip():
+                        await m.answer({"uz":"Iltimos, rasm g‘oyasini matn bilan yuboring.","ru":"Пожалуйста, отправьте описание изображения текстом.","en":"Please send an image description as text."}.get(get_language(uid) or "ru"))
+                        return
+                    prompt=m.text.strip()[:1800]
+                    await asyncio.to_thread(generate_led_matrix_image,prompt,None,out)
+                else:
+                    is_image=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
+                    if not is_image:
+                        await m.answer({"uz":"Iltimos, rasm yuboring.","ru":"Пожалуйста, отправьте изображение.","en":"Please send an image."}.get(get_language(uid) or "ru"))
+                        return
+                    file_id=m.photo[-1].file_id if m.photo else m.document.file_id
+                    source=TMP/f"draw_source_{uid}_{uuid.uuid4().hex[:8]}.jpg"
+                    remote=await bot.get_file(file_id)
+                    await bot.download_file(remote.file_path,destination=source)
+                    prompt="Transform the supplied image into a retro LED dot-matrix / glitch-pixel artwork. Preserve the main subject, recognizable silhouette, and overall composition. Use a very dark navy-black screen background with bright white warm LED pixels arranged in a precise grid, subtle scanlines, slight CRT glow, high contrast, crisp pixel pattern. Do not add unrelated objects or extra text."
+                    await asyncio.to_thread(generate_led_matrix_image,prompt,source,out)
+                if not out.is_file() or out.stat().st_size<500:
+                    raise RuntimeError("Image generation returned an empty or invalid PNG")
+                named=branded_file(out)
+                await m.answer_document(FSInputFile(str(named),filename=named.name),caption=ad_line(uid))
+                await status.edit_text({"uz":"✅ Rasm tayyor!","ru":"✅ Изображение готово!","en":"✅ Your image is ready!"}.get(get_language(uid) or "ru"))
+            except Exception as exc:
+                await notify_service_failure("Rasm chizdirish (LED Matrix)",uid,exc)
+                await m.answer(temporary_unavailable(uid))
+            finally:
+                if source: source.unlink(missing_ok=True)
+                out.unlink(missing_ok=True)
+                Path(str(out).replace(out.suffix,"_@juklep24_bot"+out.suffix)).unlink(missing_ok=True)
+                states.pop(uid,None)
+            return
+
         if state.get("action")=="restore_wait":
             is_image=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
             if not is_image:
