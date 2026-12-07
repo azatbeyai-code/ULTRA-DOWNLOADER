@@ -57,7 +57,7 @@ def test_image_edit_calls_flux_kontext_and_preserves_input_ratio(tmp_path, monke
 
     def fake_run(model, *, input):
         calls.append((model, input))
-        assert input["input_image"].read(2) == b"\\xff\\xd8"
+        assert input["input_image"].read(2) == b"\xff\xd8"
         return FakeOutput(png_bytes())
 
     monkeypatch.setitem(sys.modules, "replicate", SimpleNamespace(run=fake_run))
