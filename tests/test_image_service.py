@@ -45,7 +45,7 @@ def test_text_generation_calls_flux_schnell_and_saves_png(tmp_path, monkeypatch)
     result = generate_led_matrix_image("a neon city at night", None, output)
 
     assert result == output
-    assert output.read_bytes().startswith(b"\\x89PNG")
+    assert output.read_bytes().startswith(b"\x89PNG")
     assert calls[0][0] == "black-forest-labs/flux-schnell"
     assert calls[0][1]["output_format"] == "png"
     assert "LED dot-matrix" in calls[0][1]["prompt"]
@@ -72,7 +72,7 @@ def test_image_edit_calls_flux_kontext_and_preserves_input_ratio(tmp_path, monke
     )
 
     assert result == output
-    assert output.read_bytes().startswith(b"\\x89PNG")
+    assert output.read_bytes().startswith(b"\x89PNG")
     assert calls[0][0] == "black-forest-labs/flux-kontext-pro"
     assert calls[0][1]["aspect_ratio"] == "match_input_image"
     assert calls[0][1]["output_format"] == "png"
