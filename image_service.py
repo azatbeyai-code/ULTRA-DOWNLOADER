@@ -1,6 +1,7 @@
 """Replicate-backed image generation and LED-matrix image editing."""
 from __future__ import annotations
 
+import io
 import os
 from pathlib import Path
 from typing import Any
@@ -10,19 +11,25 @@ TEXT_MODEL = "black-forest-labs/flux-schnell"
 EDIT_MODEL = "black-forest-labs/flux-kontext-pro"
 
 
-def build_led_prompt(description: str) -> str:
+def build_led_prompt(description: str, *, preserve_subject: bool = False) -> str:
     description = (description or "").strip()
     if not description:
         raise ValueError("Image description cannot be empty.")
+    subject_instruction = (
+        " Preserve the uploaded subject's identity, recognizable features, pose, "
+        "silhouette, and overall composition; do not replace it with a different subject."
+        if preserve_subject else
+        " Keep the main subject clear and centered."
+    )
     return (
         "Create a polished, high-contrast retro LED dot-matrix / glitch-pixel artwork "
         "based on this idea: " + description + ". "
         "Use a very dark navy-black CRT screen background, bright warm-white LED dots "
         "arranged in a precise rectangular grid, subtle scanlines, restrained phosphor "
-        "glow, slight analog screen texture, and crisp pixel geometry. "
-        "Keep the main subject clear and centered. If the request includes exact wording, "
-        "render that wording as accurately and legibly as possible. No watermark, no logo, "
-        "no unrelated text."
+        "glow, slight analog screen texture, and crisp pixel geometry."
+        + subject_instruction +
+        " If the request includes exact wording, render that wording as accurately and "
+        "legibly as possible. No watermark, no logo, no unrelated text."
     )
 
 
@@ -38,7 +45,6 @@ def _save_output(result: Any, output_path: Path) -> Path:
     elif isinstance(result, (bytes, bytearray)):
         payload = bytes(result)
     elif isinstance(result, str) and result.startswith(("https://", "http://")):
-        # Replicate FileOutput objects are preferred; URL fallback supports older SDK outputs.
         import urllib.request
         request = urllib.request.Request(result, headers={"User-Agent": "Juklep24Bot/1.0"})
         with urllib.request.urlopen(request, timeout=90) as response:
@@ -58,6 +64,19 @@ def _save_output(result: Any, output_path: Path) -> Path:
         output_path.unlink(missing_ok=True)
         raise RuntimeError("Image model output is not a valid image.") from exc
     return output_path
+
+
+def _normalized_jpeg(image_path: Path) -> io.BytesIO:
+    """Normalize EXIF orientation and actual image format before upload to Replicate."""
+    from PIL import Image, ImageOps
+
+    with Image.open(image_path) as source:
+        image = ImageOps.exif_transpose(source).convert("RGB")
+        buffer = io.BytesIO()
+        image.save(buffer, format="JPEG", quality=94, optimize=True)
+    buffer.name = "juklep24_input.jpg"
+    buffer.seek(0)
+    return buffer
 
 
 def generate_led_matrix_image(
@@ -89,15 +108,18 @@ def generate_led_matrix_image(
         image_path = Path(input_image)
         if not image_path.is_file():
             raise FileNotFoundError(f"Input image not found: {image_path}")
-        with image_path.open("rb") as image_file:
+        normalized = _normalized_jpeg(image_path)
+        try:
             result = replicate.run(
                 EDIT_MODEL,
                 input={
-                    "prompt": description,
-                    "input_image": image_file,
+                    "prompt": build_led_prompt(description, preserve_subject=True),
+                    "input_image": normalized,
                     "aspect_ratio": "match_input_image",
                     "output_format": "png",
                     "safety_tolerance": 2,
                 },
             )
+        finally:
+            normalized.close()
     return _save_output(result, Path(output_path))
