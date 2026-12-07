@@ -11,10 +11,46 @@ from config import Config
 logger = logging.getLogger(__name__)
 
 
+def classify_download_error(error: object) -> str:
+    """Return a stable, user-safe category without exposing extractor output."""
+    detail = str(error).casefold()
+    if any(term in detail for term in (
+        "sign in", "login required", "not a bot", "confirm you're not",
+        "confirm you’re not", "authentication", "private video",
+    )):
+        return "authentication_required"
+    if any(term in detail for term in (
+        "video unavailable", "not available", "private", "404",
+    )):
+        return "unavailable"
+    return "download_failed"
+
+
 class DownloadError(Exception):
-    def __init__(self, ru_message: str):
-        super().__init__(ru_message)
-        self.ru_message = ru_message
+    MESSAGES = {
+        "authentication_required": {
+            "uz": "🔒 Platforma qo‘shimcha tasdiqlash yoki tizimga kirishni talab qilmoqda. Bot bu cheklovni chetlab o‘tmaydi. Boshqa ochiq havolani yuborib ko‘ring.",
+            "ru": "🔒 Платформа требует входа или дополнительной проверки. Бот не обходит эти ограничения. Попробуйте другую общедоступную ссылку.",
+            "en": "🔒 The platform requires sign-in or additional verification. The bot does not bypass these restrictions. Try another public link.",
+        },
+        "unavailable": {
+            "uz": "❌ Video mavjud emas yoki unga kirish cheklangan.",
+            "ru": "❌ Видео недоступно или доступ к нему ограничен.",
+            "en": "❌ The video is unavailable or access is restricted.",
+        },
+        "download_failed": {
+            "uz": "⚠️ Videoni yuklab bo‘lmadi. Platformada vaqtinchalik muammo bo‘lishi mumkin. Keyinroq urinib ko‘ring.",
+            "ru": "⚠️ Не удалось скачать видео. Возможно, на платформе временная проблема. Попробуйте позже.",
+            "en": "⚠️ The video could not be downloaded. The platform may be temporarily unavailable. Please try again later.",
+        },
+    }
+
+    def __init__(self, code: str):
+        self.code = code if code in self.MESSAGES else "download_failed"
+        super().__init__(self.MESSAGES[self.code]["ru"])
+
+    def user_message(self, lang: str = "ru") -> str:
+        return self.MESSAGES[self.code].get(lang, self.MESSAGES[self.code]["ru"])
 
 
 @dataclass
@@ -107,22 +143,25 @@ class VideoDownloader:
                             return unique_files[0], title
                     except Exception as exc:
                         error = exc
-                        logger.warning("Download attempt %s failed: %s", attempt + 1, exc)
+                        category = classify_download_error(exc)
+                        if category == "authentication_required":
+                            logger.warning(
+                                "Download stopped: platform requested authentication (attempt %s)",
+                                attempt + 1,
+                            )
+                            break
+                        logger.warning(
+                            "Download attempt %s failed (%s)",
+                            attempt + 1, type(exc).__name__,
+                        )
                 raise error
 
             try:
                 path, title = await asyncio.to_thread(run_download)
                 return DownloadedMedia(path, title)
             except Exception as exc:
-                detail = str(exc).lower()
-                if any(term in detail for term in (
-                    "sign in", "login required", "confirm you're not a bot",
-                    "private video", "authentication"
-                )):
-                    raise DownloadError(
-                        "🔒 Платформа требует входа или дополнительную проверку. "
-                        "Бот не обходит ограничения доступа."
-                    ) from exc
+                code = classify_download_error(exc)
+                raise DownloadError(code) from exc
                 if any(term in detail for term in (
                     "video unavailable", "not available", "private", "404"
                 )):
