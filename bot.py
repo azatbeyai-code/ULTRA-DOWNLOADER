@@ -474,7 +474,7 @@ def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
             Paragraph(safe(field(relation_key+"_home")), table_cell),
         ])
     relatives = Table(rows, colWidths=[25*mm,34*mm,35*mm,43*mm,doc.width-137*mm],
-                      rowHeights=[17*mm,22*mm,22*mm,22*mm,22*mm], repeatRows=1)
+                      repeatRows=1)
     relatives.setStyle(TableStyle([
         ("GRID",(0,0),(-1,-1),0.65,colors.HexColor("#333333")),
         ("BACKGROUND",(0,0),(-1,0),colors.HexColor("#F1F3F5")),
