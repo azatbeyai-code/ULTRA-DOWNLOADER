@@ -1219,11 +1219,13 @@ async def main():
 
         if state.get("action")=="resume_photo":
             lang=state.get("resume_lang","uz")
-            if not m.photo:
+            is_image=bool(m.photo) or bool(m.document and (m.document.mime_type or "").startswith("image/"))
+            if not is_image:
                 await m.answer(RESUME_COPY[lang]["photo_prompt"],reply_markup=resume_skip_keyboard(lang,photo=True)); return
             photo_path=TMP/f"resume_photo_{uid}_{uuid.uuid4().hex[:8]}.jpg"
             try:
-                remote=await bot.get_file(m.photo[-1].file_id)
+                photo_file_id=m.photo[-1].file_id if m.photo else m.document.file_id
+                remote=await bot.get_file(photo_file_id)
                 await bot.download_file(remote.file_path,destination=photo_path)
                 state["resume_photo_path"]=str(photo_path)
                 state["action"]="resume_field"
