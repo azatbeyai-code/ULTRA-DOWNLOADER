@@ -11,6 +11,13 @@ The bot includes a `🎨 Rasm chizdirish` service with two modes:
 
 Set `REPLICATE_API_TOKEN` in the hosting environment. The same token is used by the old-photo restoration feature. Replicate usage is billed per model/output; check the current model pricing before enabling the service for users.
 
+## Telegram Mini App
+- Open the Mini App from the `📱 Mini App` button in the bot's reply keyboard.
+- The Mini App is served by the same aiohttp process at `/` and `/miniapp` on the configured `PORT`.
+- Set `WEB_APP_URL=https://ultra-downloader.fadehost.app` in FadeHost (or use `PUBLIC_BASE_URL`) so Telegram opens the correct HTTPS address.
+- The Mini App provides a responsive service catalogue in Uzbek, Russian, and English. Selecting a service securely sends the selection through Telegram Web App data to the bot; existing bot handlers then continue the selected workflow in the Telegram chat, including media uploads and generated-file delivery.
+- Configure the Telegram bot's Mini App domain in BotFather if Telegram requests domain authorization. The web app URL must use HTTPS.
+
 ## Requirements
 - Python 3.11+
 - FFmpeg and FFprobe installed on the host

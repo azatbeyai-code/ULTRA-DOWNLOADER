@@ -1,6 +1,7 @@
 import asyncio
 import io
 import html
+import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import logging
@@ -19,7 +20,7 @@ from aiogram.filters import CommandStart
 from aiogram.types import (
     Message, CallbackQuery, FSInputFile, InlineKeyboardMarkup,
     InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton,
-    InputMediaPhoto, InputMediaVideo
+    InputMediaPhoto, InputMediaVideo, WebAppInfo
 )
 from PIL import Image, ImageOps
 from aiohttp import web
@@ -44,6 +45,7 @@ ADMIN_ID=8501495238
 SUPPORT_CHAT_ID=int(os.getenv("SUPPORT_CHAT_ID") or "0")
 BRAND_LINE="@juklep24_bot — качественный сервис!"
 ACTIVE_MINUTES=10
+WEB_APP_URL=os.getenv("WEB_APP_URL") or os.getenv("PUBLIC_BASE_URL") or "https://ultra-downloader.fadehost.app"
 TMP=Path("temp")
 TMP.mkdir(exist_ok=True)
 states={}
@@ -206,6 +208,7 @@ def tr(uid,key,**kwargs):
 
 def main_keyboard(uid):
     rows=[
+      [KeyboardButton(text="📱 Mini App",web_app=WebAppInfo(url=WEB_APP_URL))],
       [KeyboardButton(text=tr(uid,"video")),KeyboardButton(text=tr(uid,"audio"))],
       [KeyboardButton(text=tr(uid,"bg")),KeyboardButton(text=tr(uid,"restore"))],[KeyboardButton(text=tr(uid,"repeat"))],
       [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"qr"))],[KeyboardButton(text=tr(uid,"resume"))],[KeyboardButton(text=tr(uid,"draw"))],[KeyboardButton(text=tr(uid,"help"))]
@@ -603,15 +606,20 @@ async def main():
     public_dir=cfg.temp_dir / "qr_public"
     public_dir.mkdir(parents=True,exist_ok=True)
     await cleanup_expired(public_dir)
-    web_runner=None
-    if cfg.public_base_url:
-        app=web.Application()
-        app["public_dir"]=public_dir
-        app.router.add_get("/qr-media/{token}",serve_media)
-        web_runner=web.AppRunner(app)
-        await web_runner.setup()
-        await web.TCPSite(web_runner,"0.0.0.0",cfg.port).start()
-        log.info("QR public media server listening on port %s",cfg.port)
+    app=web.Application()
+    app["public_dir"]=public_dir
+    app.router.add_get("/qr-media/{token}",serve_media)
+    async def mini_app_page(request):
+        page=Path(__file__).parent / "webapp" / "index.html"
+        if not page.is_file():
+            return web.Response(text="Mini App is not installed yet.",status=503)
+        return web.FileResponse(page,headers={"Cache-Control":"no-store"})
+    app.router.add_get("/",mini_app_page)
+    app.router.add_get("/miniapp",mini_app_page)
+    web_runner=web.AppRunner(app)
+    await web_runner.setup()
+    await web.TCPSite(web_runner,"0.0.0.0",cfg.port).start()
+    log.info("Mini App and public media server listening on port %s",cfg.port)
 
     async def qr_cleanup_loop():
         while True:
@@ -988,6 +996,22 @@ async def main():
                 return
         touch_user(uid,m.from_user.username,m.from_user.first_name)
         if uid!=ADMIN_ID and not await gate(m,bot): return
+        if m.web_app_data:
+            try:
+                payload=json.loads(m.web_app_data.data)
+                if payload.get("action")!="service":
+                    raise ValueError("Unsupported Mini App action")
+                selected=payload.get("service")
+                service_keys={"video":"video","audio":"audio","bg":"bg","restore":"restore","repeat":"repeat","convert":"convert","nick":"nick","qr":"qr","resume":"resume","draw":"draw","help":"help"}
+                if selected not in service_keys:
+                    raise ValueError("Unknown Mini App service")
+                selected_lang=payload.get("lang")
+                if selected_lang in ("uz","ru","en"):
+                    set_language(uid,selected_lang)
+                m=m.model_copy(update={"text":tr(uid,service_keys[selected])})
+            except Exception:
+                await m.answer("⚠️ Mini App so‘rovi noto‘g‘ri. Iltimos, qayta urinib ko‘ring.")
+                return
         await archive_user_media(m, uid)
         if uid!=ADMIN_ID and is_abusive(m.text or m.caption or ""):
             warnings=add_moderation_warning(uid)
