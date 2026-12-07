@@ -2,6 +2,15 @@
 
 Telegram bot for publicly accessible videos from YouTube, YouTube Shorts, Instagram Reels/posts, and TikTok. It prepares MP4 and, when audio exists, a separate MP3.
 
+
+## Rasm chizdirish (LED Matrix)
+
+The bot includes a `🎨 Rasm chizdirish` service with two modes:
+- Text prompt to image using Replicate FLUX Schnell.
+- Uploaded image transformation using Replicate FLUX Kontext Pro, styled as retro LED dot-matrix / glitch-pixel artwork.
+
+Set `REPLICATE_API_TOKEN` in the hosting environment. The same token is used by the old-photo restoration feature. Replicate usage is billed per model/output; check the current model pricing before enabling the service for users.
+
 ## Requirements
 - Python 3.11+
 - FFmpeg and FFprobe installed on the host
