@@ -48,6 +48,7 @@ def test_text_generation_calls_flux_schnell_and_saves_png(tmp_path, monkeypatch)
     assert output.read_bytes().startswith(b"\x89PNG")
     assert calls[0][0] == "black-forest-labs/flux-schnell"
     assert calls[0][1]["output_format"] == "png"
+    assert calls[0][1]["aspect_ratio"] == "16:9"
     assert "LED dot-matrix" in calls[0][1]["prompt"]
 
 
