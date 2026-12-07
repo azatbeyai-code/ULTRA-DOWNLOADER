@@ -100,7 +100,7 @@ def generate_led_matrix_image(
                 "prompt": build_led_prompt(description),
                 "go_fast": True,
                 "num_outputs": 1,
-                "aspect_ratio": "1:1",
+                "aspect_ratio": "16:9",
                 "output_format": "png",
             },
         )
