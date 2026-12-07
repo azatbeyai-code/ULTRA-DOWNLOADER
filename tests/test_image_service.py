@@ -11,8 +11,10 @@ from image_service import build_led_prompt, generate_led_matrix_image
 def test_led_prompt_contains_reference_style():
     prompt = build_led_prompt("a small fox under the moon")
     assert "a small fox under the moon" in prompt
-    assert "LED dot-matrix" in prompt
-    assert "dark navy-black" in prompt
+    assert "LED-matrix display" in prompt
+    assert "rectangular grid" in prompt
+    assert "warm white" in prompt
+    assert "very dark charcoal" in prompt
 
 
 def test_led_prompt_rejects_empty_description():
