@@ -1183,24 +1183,24 @@ async def main():
                     await asyncio.to_thread(generate_led_matrix_image,prompt,None,out)
                 else:
                     file_id=m.photo[-1].file_id if m.photo else m.document.file_id
-                    source=TMP/f"draw_source_{uid}_{uuid.uuid4().hex[:8]}.jpg"
+                    source=TMP/f"draw_source_{uid}_{uuid.uuid4().hex[:8]}.bin"
                     remote=await bot.get_file(file_id)
                     await bot.download_file(remote.file_path,destination=source)
-                    prompt="Transform the supplied image into a retro LED dot-matrix / glitch-pixel artwork. Preserve the main subject, recognizable silhouette, and overall composition. Use a very dark navy-black screen background with bright white warm LED pixels arranged in a precise grid, subtle scanlines, slight CRT glow, high contrast, crisp pixel pattern. Do not add unrelated objects or extra text."
+                    prompt="Transform the uploaded image into the retro LED dot-matrix / glitch-pixel style shown by the service reference."
                     await asyncio.to_thread(generate_led_matrix_image,prompt,source,out)
                 if not out.is_file() or out.stat().st_size<500:
                     raise RuntimeError("Image generation returned an empty or invalid PNG")
                 named=branded_file(out)
                 await m.answer_document(FSInputFile(str(named),filename=named.name),caption=ad_line(uid))
                 await status.edit_text({"uz":"✅ Rasm tayyor!","ru":"✅ Изображение готово!","en":"✅ Your image is ready!"}.get(get_language(uid) or "ru"))
+                states.pop(uid,None)
             except Exception as exc:
                 await notify_service_failure("Rasm chizdirish (LED Matrix)",uid,exc)
-                await m.answer(temporary_unavailable(uid))
+                await status.edit_text(temporary_unavailable(uid))
             finally:
                 if source: source.unlink(missing_ok=True)
                 out.unlink(missing_ok=True)
                 Path(str(out).replace(out.suffix,"_@juklep24_bot"+out.suffix)).unlink(missing_ok=True)
-                states.pop(uid,None)
             return
 
         if state.get("action")=="restore_wait":
