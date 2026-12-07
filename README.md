@@ -59,12 +59,15 @@ Start command: python bot.py (also defined in Procfile).
 - Add `REPLICATE_API_TOKEN` to FadeHost environment variables. The feature will report that setup is missing until the token is configured.
 - Replicate usage is billed by the provider; check the model's current pricing before enabling the feature for users.
 
-## Resume builder
-- The main menu includes a resume/CV builder.
-- Users choose the resume document language independently: Uzbek, Russian, or English.
-- The bot optionally collects a profile photo, then asks for full name, phone, email, location, target role, work experience, education, skills, languages, and additional information.
-- Optional questions can be skipped. The finished resume is generated as a PDF with the Juklep24 promotional line in the footer and delivery caption.
-- ReportLab is installed from requirements.txt to generate PDF files.
+## Official MA’LUMOTNOMA builder
+- The main menu includes `📄 MA’LUMOTNOMA tayyorlash`.
+- Users choose the document language independently: Uzbek, Russian, or English. The prompts, field labels, section headings, relatives table, completion message, and PDF are localized consistently.
+- The two-page layout follows the user's supplied official form: personal details and employment history on page one; a close-relatives table on page two.
+- The form collects the 31 fields in the supplied template, including father, mother, older brother, and younger brother details.
+- A portrait photo is optional. When provided, it is automatically EXIF-corrected, cropped to a 4:3 frame, lightly adjusted, and placed in the top-right area. Users can skip the photo and continue.
+- Optional text fields can be skipped. The birth-year field is validated as four digits to match the supplied form.
+- The PDF contains the Juklep24 promotional line in its footer and the delivery caption.
+- ReportLab and Pillow are installed from requirements.txt to generate the PDF and prepare the photo.
 
 ## Private Telegram media archive (Topics)
 - Create a **private supergroup**, enable **Topics**, and add the bot as an administrator with **Manage Topics** permission.
