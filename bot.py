@@ -816,6 +816,16 @@ async def main():
             Path(out).with_name(Path(out).stem+"_photo.jpg").unlink(missing_ok=True)
             states.pop(uid,None)
 
+    @dp.callback_query(F.data=="resume:skip")
+    async def resume_field_skip(c: CallbackQuery):
+        if not await callback_gate(c,bot): return
+        uid=c.from_user.id
+        state=states.get(uid,{})
+        if state.get("action")!="resume_field":
+            await c.answer(tr(uid,"invalid"),show_alert=True); return
+        await resume_next(c.message,uid,"")
+        await c.answer()
+
     @dp.callback_query(F.data.startswith("nick:page:"))
     async def nick_page(c:CallbackQuery):
         if not await callback_gate(c,bot): return
