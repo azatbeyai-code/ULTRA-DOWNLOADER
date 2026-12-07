@@ -15,21 +15,38 @@ def build_led_prompt(description: str, *, preserve_subject: bool = False) -> str
     description = (description or "").strip()
     if not description:
         raise ValueError("Image description cannot be empty.")
+
     subject_instruction = (
-        " Preserve the uploaded subject's identity, recognizable features, pose, "
-        "silhouette, and overall composition; do not replace it with a different subject."
+        " Treat the uploaded image as the content source, not as a loose inspiration. "
+        "Keep the exact same main subject, recognizable identity, number of people or "
+        "objects, pose, silhouette, relative positions, camera angle, and overall framing. "
+        "Do not add, remove, replace, beautify, or rearrange important elements. "
+        "Convert the whole image into the LED-dot artwork; do not merely add a glowing "
+        "filter over a normal photograph."
         if preserve_subject else
-        " Keep the main subject clear and centered."
+        " Compose one clear central subject or phrase with strong, readable shapes."
     )
+
     return (
-        "Create a polished, high-contrast retro LED dot-matrix / glitch-pixel artwork "
-        "based on this idea: " + description + ". "
-        "Use a very dark navy-black CRT screen background, bright warm-white LED dots "
-        "arranged in a precise rectangular grid, subtle scanlines, restrained phosphor "
-        "glow, slight analog screen texture, and crisp pixel geometry."
-        + subject_instruction +
-        " If the request includes exact wording, render that wording as accurately and "
-        "legibly as possible. No watermark, no logo, no unrelated text."
+        "Recreate the requested artwork in the exact visual language of a classic "
+        "monochrome LED-matrix display / retro electronic message board. "
+        "The entire visible artwork must be constructed from a dense, perfectly aligned "
+        "rectangular grid of tiny, evenly spaced, circular luminous LED pixels. "
+        "Letters, edges, silhouettes, highlights, and shadows must all be formed from "
+        "individual dots; absolutely no smooth vector lettering, solid filled shapes, "
+        "photographic surfaces, or ordinary pixel blocks. "
+        "Use a nearly pure black, very dark charcoal background. Use only warm white "
+        "to pale ivory LEDs, with restrained amber-white bloom around each dot. "
+        "Keep the dot spacing uniform across the full canvas, crisp and sharply defined, "
+        "with subtle horizontal CRT scanlines and very faint analog screen grain. "
+        "High contrast, clean negative space, precise geometry, premium minimal look. "
+        "Avoid colored RGB lights, neon gradients, blue/purple backgrounds, 3D objects, "
+        "cartoon styling, realistic photography, smooth gradients, large square pixels, "
+        "frames, borders, watermarks, logos, and any extra text. "
+        + subject_instruction
+        + " Requested content or idea: " + description
+        + ". If exact wording is supplied, reproduce the characters in that wording "
+        "without spelling changes, omissions, or extra words."
     )
 
 
