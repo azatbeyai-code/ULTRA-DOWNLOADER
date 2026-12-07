@@ -435,7 +435,7 @@ def build_resume_pdf(data, photo_path, output_path, lang, slogan=None):
         left_cell = [Paragraph(safe(l1), label_style), Paragraph(safe(field(k1)), value_style)]
         right_cell = [Paragraph(safe(right[1]), label_style), Paragraph(safe(field(right[0])), value_style)] if right[0] else ""
         identity_rows.append([left_cell, right_cell])
-    identity_table = Table(identity_rows, colWidths=[(doc.width-44*mm)/2]*2, hAlign="LEFT")
+    identity_table = Table(identity_rows, colWidths=[(doc.width-46*mm)/2]*2, hAlign="LEFT")
     identity_table.setStyle(TableStyle([
         ("VALIGN",(0,0),(-1,-1),"TOP"), ("LEFTPADDING",(0,0),(-1,-1),1),
         ("RIGHTPADDING",(0,0),(-1,-1),5), ("TOPPADDING",(0,0),(-1,-1),2),
