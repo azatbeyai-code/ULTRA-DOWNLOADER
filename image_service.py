@@ -17,7 +17,7 @@ def build_led_prompt(description: str, *, preserve_subject: bool = False) -> str
         raise ValueError("Image description cannot be empty.")
 
     subject_instruction = (
-        " Treat the uploaded image as the content source, not as a loose inspiration. "
+        " Preserve the uploaded image content as the source, not as loose inspiration. "
         "Keep the exact same main subject, recognizable identity, number of people or "
         "objects, pose, silhouette, relative positions, camera angle, and overall framing. "
         "Do not add, remove, replace, beautify, or rearrange important elements. "
@@ -28,7 +28,7 @@ def build_led_prompt(description: str, *, preserve_subject: bool = False) -> str
     )
 
     return (
-        "Recreate the requested artwork in the exact visual language of a classic "
+        "Recreate the requested artwork as LED dot-matrix art in the exact visual language of a classic "
         "monochrome LED-matrix display / retro electronic message board. "
         "The entire visible artwork must be constructed from a dense, perfectly aligned "
         "rectangular grid of tiny, evenly spaced, circular luminous LED pixels. "
