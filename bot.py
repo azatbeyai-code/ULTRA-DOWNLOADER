@@ -733,6 +733,21 @@ async def main():
         states.pop(uid,None)
         if is_blocked(uid):
             await m.answer(tr(uid,"blocked")); return
+        # Mini App browser fallback: /start svc_<service>_<language>
+        parts=(m.text or "").split(maxsplit=1)
+        if len(parts)>1 and parts[1].startswith("svc_"):
+            deep=parts[1].split("_")
+            service_keys={"video":"video","audio":"audio","bg":"bg","restore":"restore","draw":"draw","repeat":"repeat","convert":"convert","qr":"qr","resume":"resume","nick":"nick","help":"help"}
+            selected=deep[1] if len(deep)>1 else ""
+            selected_lang=deep[2] if len(deep)>2 else ""
+            if selected not in service_keys:
+                await m.answer(tr(uid,"invalid")); return
+            if selected_lang in ("uz","ru","en"):
+                set_language(uid,selected_lang)
+            elif not lang:
+                await m.answer(TEXT["uz"]["choose"],reply_markup=lang_keyboard()); return
+            await all_messages(m.model_copy(update={"text":tr(uid,service_keys[selected])}))
+            return
         if lang:
             await m.answer("Assalomu alaykum va rahmatullohi va barokatuh!")
             if not await gate(m,bot): return
