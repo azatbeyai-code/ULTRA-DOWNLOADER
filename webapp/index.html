@@ -164,8 +164,7 @@ render();if(tg&&tg.BackButton){try{tg.BackButton.hide()}catch(e){}}
   const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.55,.52),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,4.05,-2.17);scene.add(sign);
   // Counter and food display
   box(scene,3.5,1.05,.82,woodMat,0,.58,-.15);box(scene,3.58,.12,.9,mat(0x493326),0,1.14,-.15);
-  const counterTap=counterTap.userData.gameAction="serve";
-  box(scene,3.05,.42,.68,mat(0x9cc3c0,.25),0,1.42,-.18);
+  const counterTap=box(scene,3.05,.42,.68,mat(0x9cc3c0,.25),0,1.42,-.18);counterTap.userData.gameAction="serve";
   for(let i=0;i<7;i++){const samsa=new THREE.Mesh(new THREE.ConeGeometry(.19,.28,4),mat(i%2?0xc98b42:0xe6b45e),);samsa.position.set(-1.22+i*.4,1.42,-.12);samsa.rotation.y=Math.PI/4;samsa.castShadow=true;scene.add(samsa)}
   // Tandoor oven
   const tandoor=cyl(scene,.56,.68,1.25,mat(0x9b5939),2.65,.62,-1.45,20);tandoor.userData.gameAction="restock";cyl(scene,.52,.58,.15,mat(0x382d27),2.65,1.28,-1.45,20);
