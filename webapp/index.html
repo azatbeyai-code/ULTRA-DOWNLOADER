@@ -107,7 +107,7 @@ const till=mat(0x354e57,.4,.15);box(scene,2.2,.9,1,till,7.3,.48,7);box(scene,1.5
 const cashier=new T.Group();scene.add(cashier);cyl(cashier,.2,.8,mat(0x3c6471),7.3,.8,6.1);let head=new T.Mesh(new T.SphereGeometry(.2,12,10),mat(0xd9a27c));head.position.set(7.3,1.4,6.1);cashier.add(head);
 const parking=new T.Group();scene.add(parking);const carColors=[0x477e9b,0x9b4c40,0x4e5a64,0xd0ad60,0x5b8062,0xddd9cc];
 function car(x,z,i){let g=new T.Group();parking.add(g);box(g,1.4,.45,2.35,mat(carColors[i%carColors.length],.38,.25),x,.45,z);box(g,1.05,.48,1.15,glass,x,.85,z-.12);for(let side of [-1,1])for(let end of [-1,1]){let w=cyl(g,.22,.18,mat(0x25282b),x+side*.72,.25,z+end*.72);w.rotation.z=Math.PI/2}return g}
-const cars=[];for(let i=0;i<8;i++){let x=-7+(i%4)*2.3,z=13+Math.floor(i/4)*3;box(scene,2.1,.03,4,mat(0x899b94),x,.02,z);cars.push(car(x,z,i))}
+const road=box(scene,20,.12,10,mat(0x555e60),0,-.12,15);const cars=[];for(let i=0;i<8;i++){let x=-7+(i%4)*2.3,z=13+Math.floor(i/4)*3;box(scene,2.1,.03,4,mat(0x899b94),x,.02,z);cars.push(car(x,z,i));cars[i].userData={slotX:x,slotZ:z,drive:i<3,progress:Math.random()}}
 for(let i=0;i<8;i++){box(scene,.12,.12,5,mat(0xf0e7c8),-8+i*2.2,.04,13)}
 // Automatic sliding entrance doors
 const doorL=box(scene,1.2,2.5,.08,glass,-1.1,1.25,9.84),doorR=box(scene,1.2,2.5,.08,glass,1.1,1.25,9.84);
