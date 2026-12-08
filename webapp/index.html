@@ -113,7 +113,7 @@ for(let i=0;i<8;i++){box(scene,.12,.12,5,mat(0xf0e7c8),-8+i*2.2,.04,13)}
 const doorL=box(scene,1.2,2.5,.08,glass,-1.1,1.25,9.84),doorR=box(scene,1.2,2.5,.08,glass,1.1,1.25,9.84);
 const customerMat=[mat(0x3f7791),mat(0x9a5346),mat(0x6c8c56),mat(0x7b6ba1),mat(0xc28a43),mat(0x4d626b)],skin=[mat(0xe1b18b),mat(0xb97e5d),mat(0x8d6048)];
 const customers=[];const states=["Spawn","WalkToEntrance","Browse","SearchProducts","TakeProduct","WalkToCashier","Queue","Pay","Exit","Despawn"];
-function person(i){let g=new T.Group();scene.add(g);let body=new T.Mesh(new T.CapsuleGeometry(.23,.55,4,8),customerMat[i%customerMat.length]);body.position.y=.85;g.add(body);let h=new T.Mesh(new T.SphereGeometry(.19,12,10),skin[i%3]);h.position.y=1.35;g.add(h);let bag=box(g,.22,.3,.1,mat(0x75563b),.28,.82,-.1);g.userData={state:"Spawn",timer:Math.random()*2,target:0,speed:.8+(i%4)*.15,phase:i,type:["Student","Office Worker","Mother","Elderly Person","Tourist","VIP Customer","Rich Customer"][i%7],budget:20+Math.random()*55,patience:2.5+Math.random()*4,purchaseAmount:10+Math.random()*30};g.visible=false;customers.push(g)}
+function person(i){let g=new T.Group();scene.add(g);let body=new T.Mesh(new T.CapsuleGeometry(.23,.55,4,8),customerMat[i%customerMat.length]);body.position.y=.85;g.add(body);let h=new T.Mesh(new T.SphereGeometry(.19,12,10),skin[i%3]);h.position.y=1.35;g.add(h);let bag=box(g,.22,.3,.1,mat(0x75563b),.28,.82,-.1);g.userData={state:"Spawn",timer:Math.random()*2,target:0,speed:.8+(i%4)*.15,phase:i,type:["Student","Office Worker","Mother","Elderly Person","Tourist","VIP Customer","Rich Customer"][i%7],shelfIndex:i%12,budget:20+Math.random()*55,patience:2.5+Math.random()*4,purchaseAmount:10+Math.random()*30};g.visible=false;customers.push(g)}
 for(let i=0;i<12;i++)person(i);
 const workers=[];for(let i=0;i<5;i++){let g=new T.Group();scene.add(g);let b=new T.Mesh(new T.CapsuleGeometry(.2,.5,4,8),mat(i===0?0x315d70:0x547b58));b.position.y=.8;g.add(b);let h=new T.Mesh(new T.SphereGeometry(.17,10,8),skin[0]);h.position.y=1.3;g.add(h);g.position.set(6+i*.6,0,6.2);workers.push(g)}
 let clock=new T.Clock(),elapsed=0,spawnTimer=0,zoom=1,panX=0,panZ=0;
@@ -140,7 +140,7 @@ case"Pay":if(d.timer>.8){window.__smePurchase?.(Math.min(d.budget,d.purchaseAmou
 case"Exit":target=new T.Vector3(-1,0,14);break;
 case"Despawn":g.visible=false;break;
 }
-if(d.state==="WalkToEntrance"||d.state==="WalkToCashier"||d.state==="Exit"){let v=new T.Vector3(target.x-g.position.x,0,target.z-g.position.z);if(v.length()<.2){if(d.state==="WalkToEntrance")nextState(g,"Browse");else if(d.state==="WalkToCashier")nextState(g,"Queue");else nextState(g,"Despawn")}else{v.normalize();g.position.addScaledVector(v,dt*d.speed);g.rotation.y=Math.atan2(v.x,v.z);}}
+if(d.state==="WalkToEntrance"||d.state==="WalkToShelf"||d.state==="WalkToCashier"||d.state==="Exit"){let v=new T.Vector3(target.x-g.position.x,0,target.z-g.position.z);if(v.length()<.2){if(d.state==="WalkToEntrance")nextState(g,"WalkToShelf");else if(d.state==="WalkToShelf")nextState(g,"Browse");else if(d.state==="WalkToCashier")nextState(g,"Queue");else nextState(g,"Despawn")}else{v.normalize();g.position.addScaledVector(v,dt*d.speed);g.rotation.y=Math.atan2(v.x,v.z);}}
 if(d.state==="Browse"&&d.timer>.7)nextState(g,"SearchProducts");
 });
 doorL.position.x=-1.1-Math.sin(elapsed*2)*.15;doorR.position.x=1.1+Math.sin(elapsed*2)*.15;
