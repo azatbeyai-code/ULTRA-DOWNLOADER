@@ -1,253 +1,150 @@
 <!doctype html>
 <html lang="uz">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101820">
-<title>JUKLEP24 — Biznes Simulyator</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><title>Supermarket Empire Tycoon 3D</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#101820;--panel:#192630;--panel2:#21323d;--line:#314653;--text:#f4f5f2;--muted:#9baeb6;--gold:#f1b85b;--green:#55c79a;--red:#e87979;--blue:#7aa9ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#263e48 0,transparent 38%),linear-gradient(160deg,#101820,#131d25 55%,#18232b);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(22px + env(safe-area-inset-bottom))}
-main{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:13px 2px 17px}.brand{display:flex;align-items:center;gap:10px}.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#e8b45e,#b97838);display:grid;place-items:center;color:#1a2023;font-weight:950;font-size:19px;box-shadow:0 6px 18px #0004}.brand b{font-size:14px;letter-spacing:.8px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.lang{background:#1c2b35;color:#e9f0f0;border:1px solid var(--line);padding:8px 9px;border-radius:10px;font-weight:800}
-.hero{border:1px solid #40515a;border-radius:20px;overflow:hidden;background:linear-gradient(115deg,#273b43,#1a2932 65%,#2d3031);box-shadow:0 16px 35px #0003}.scene{height:176px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#304650,#253a42 64%,#1d2b31)}.scene:before{content:"";position:absolute;left:0;right:0;bottom:0;height:42px;background:repeating-linear-gradient(90deg,#202d31 0 42px,#26383a 42px 44px);border-top:2px solid #8b7656}.sun{position:absolute;right:25px;top:20px;width:37px;height:37px;border-radius:50%;background:#e8bb6a;box-shadow:0 0 35px #e8bb6a66}.building{position:absolute;bottom:41px;left:8%;width:27%;height:74px;border:3px solid #8d7656;border-bottom:0;background:#46514d;border-radius:7px 7px 0 0}.building:before{content:"";position:absolute;top:14px;left:13%;width:74%;height:27px;background:#f1ca7d;border:4px solid #243238;border-radius:4px}.building:after{content:"SOMSA";position:absolute;top:-22px;left:0;right:0;text-align:center;font-weight:950;font-size:11px;letter-spacing:2px;color:#f2c778}.shop{position:relative;z-index:2;font-size:82px;filter:drop-shadow(0 8px 5px #0005);transform:translateY(5px)}.scene-label{position:absolute;left:14px;top:13px;background:#101820b8;border:1px solid #ffffff20;border-radius:9px;padding:7px 9px;font-size:10px;color:#f5e6c7;font-weight:800;letter-spacing:.4px}.scene-level{position:absolute;right:12px;bottom:52px;background:#101820b8;border-radius:9px;padding:6px 9px;font-size:10px;color:#fff}.hero-info{padding:15px 16px 17px}.level-line{display:flex;justify-content:space-between;align-items:center;gap:10px}.level-line small{color:var(--gold);font-weight:850;letter-spacing:1px;font-size:10px}.level-line span{font-size:10px;color:var(--muted)}.hero h1{font-size:21px;margin:7px 0 5px;letter-spacing:-.4px}.hero p{font-size:12px;color:#b5c3c7;line-height:1.5;margin:0}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}.stat{background:linear-gradient(145deg,#1c2b35,#18252e);border:1px solid var(--line);border-radius:14px;padding:12px}.stat small{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:10px;margin-bottom:7px}.stat b{font-size:17px;font-weight:850;font-variant-numeric:tabular-nums}.stat .sub{font-size:10px;color:var(--green);margin-left:5px}
-.card{background:linear-gradient(145deg,#1d2c36,#192630);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.card h2{font-size:13px;margin:0;font-weight:850}.card-head small{font-size:10px;color:var(--muted)}.people{display:flex;align-items:center;gap:6px;min-height:39px;flex-wrap:wrap}.person{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#30434b;border:1px solid #49606a;font-size:19px;animation:arrive .3s ease-out}.people .empty{color:var(--muted);font-size:11px}.queue{font-size:10px;color:var(--muted);margin-top:8px}.bar{height:7px;background:#2c3e47;border-radius:9px;overflow:hidden;margin-top:9px}.bar span{height:100%;display:block;width:0;background:linear-gradient(90deg,#54c79a,#e5bd68);transition:width .25s}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action{min-height:58px;border:1px solid #40545e;background:linear-gradient(145deg,#2a3c46,#21313a);border-radius:12px;color:#edf2f0;text-align:left;padding:10px;font-size:11px;font-weight:800;line-height:1.35}.action em{display:block;font-style:normal;font-size:18px;margin-bottom:4px}.action.primary{grid-column:1/-1;min-height:60px;background:linear-gradient(100deg,#dca64e,#ba793b);border:0;color:#1b2427;text-align:center;font-size:14px;box-shadow:0 8px 18px #b879382b}.action:disabled{opacity:.4}.action:active{transform:scale(.985)}.slider-wrap{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-bottom:8px}.slider-wrap b{font-size:14px;color:var(--gold)}input[type=range]{width:100%;accent-color:var(--gold)}.menu-list{display:grid;gap:7px}.menu-row{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;background:#23343e;border-radius:10px;font-size:11px}.menu-row span{color:#b8c6c9}.menu-row b{color:var(--gold)}.log{font-size:11px;line-height:1.6;color:#b5c3c7;white-space:pre-line;min-height:18px}.notice{font-size:11px;line-height:1.5;color:var(--gold);min-height:17px;margin-top:9px}.end{width:100%;padding:13px;border-radius:12px;border:1px solid #4d626c;background:#21343d;color:#f2e8d7;font-weight:850;font-size:12px;margin-top:3px}.reset{display:block;margin:10px auto;border:0;background:transparent;color:#80939d;font-size:10px;padding:8px}.footer{text-align:center;color:#82939c;font-size:10px;margin:19px 0 6px}.footer b{color:#d8b06b}.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#f1f3ec;color:#1d2b30;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:800;box-shadow:0 8px 24px #0005;transition:.2s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
-@keyframes arrive{from{transform:translateY(8px) scale(.8);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
-@media(min-width:520px){.stats{grid-template-columns:repeat(4,1fr)}.scene{height:205px}.shop{font-size:96px}}
-
-/* Immersive tycoon game presentation */
-.scene{height:250px!important;overflow:hidden;border-bottom:1px solid #465c61}
-.hero{border-color:#52666b;box-shadow:0 18px 42px #0006}
-.hero-info{padding:10px 14px 13px;background:linear-gradient(180deg,#1b2a32,#17242c)}
-.hero-info p{display:none}
-.hero h1{font-size:17px;margin:4px 0 0}
-.level-line small{font-size:9px}
-.stats{gap:6px;margin:9px 0}
-.stat{padding:9px 10px;border-radius:11px;background:linear-gradient(145deg,#263943,#1a2931)}
-.stat small{font-size:9px;margin-bottom:5px}
-.stat b{font-size:14px}
-.card{padding:11px;margin:8px 0;border-radius:13px;background:linear-gradient(145deg,#202f38,#17252d)}
-.card-head{margin-bottom:9px}
-.card h2{font-size:11px}
-.actions{gap:7px}
-.action{min-height:53px;padding:8px;font-size:10px;border-radius:11px}
-.action em{font-size:16px;margin-bottom:2px}
-.action.primary{min-height:53px;font-size:12px}
-.people{min-height:32px}
-.person{width:29px;height:29px;font-size:16px}
-.menu-row{padding:7px 9px;font-size:10px}
-#report{font-size:10px}
-.end{background:linear-gradient(100deg,#d9a44f,#a96d36);color:#1b2528;border:0}
-#world3d{touch-action:pan-y}
-@media(min-width:520px){.scene{height:285px!important}}
-
-</style>
-</head>
-<body><main>
-<header class="top"><div class="brand"><div class="logo">J.</div><div><b>JUKLEP24 BUSINESS</b><small>@juklep24_bot · TYCOON SIMULATOR</small></div></div><select class="lang" id="lang" aria-label="Language"><option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option></select></header>
-<section class="hero"><div class="scene"><div id="world3d" aria-label="Animated 3D samsa shop and customers"></div><div class="sun"></div><div class="building"></div><div class="scene-label" id="dayLabel">1-KUN · BOSHLANISH</div><div class="shop" id="shopArt">🛒</div><div class="scene-level" id="sceneLevel">KO‘CHA SAVDOSI</div></div><div class="hero-info"><div class="level-line"><small id="chapter">BIZNESINGIZNING BOSHLANISHI</small><span id="goal">Maqsad: katta restoran</span></div><h1 id="stageName">Ko‘cha somsa savdosi</h1><p id="stageDesc">Kichik aravacha, birinchi somsalar va katta orzular. Mijozlarni kutib oling!</p></div></section>
-<section class="stats">
-<div class="stat"><small>💰 <span id="cashLabel">BALANS</span></small><b id="cash">500 so‘m</b></div>
-<div class="stat"><small>⭐ <span id="repLabel">OBRO‘</span></small><b id="rep">10/100</b></div>
-<div class="stat"><small>🥟 <span id="stockLabel">SOMSA</span></small><b id="stock">12 dona</b></div>
-<div class="stat"><small>👨‍🍳 <span id="staffLabel">ISHCHILAR</span></small><b id="staff">0</b></div>
-</section>
-<section class="card"><div class="card-head"><h2 id="guestsTitle">🚶 MIJOZLAR KELMOQDA</h2><small id="guestCount">0 / 0</small></div><div class="people" id="people"><span class="empty">Mijozlar sizni kutmoqda...</span></div><div class="queue" id="queueText">Xizmat tezligi va obro‘ mijozlar soniga ta’sir qiladi.</div><div class="bar"><span id="repBar"></span></div></section>
-<section class="card"><div class="card-head"><h2 id="priceTitle">🥟 SOMSA NARXI</h2><small id="priceHint">Narxni belgilang</small></div><div class="slider-wrap"><span id="cheap">Arzon</span><b id="priceValue">20 so‘m</b><span id="expensive">Qimmat</span></div><input type="range" id="price" min="10" max="50" step="1" value="20"></section>
-<section class="card"><div class="card-head"><h2 id="manageTitle">🏪 BIZNESNI BOSHQARISH</h2><small id="manageSub">Har bir qaror muhim</small></div><div class="actions">
-<button class="action primary" id="serve"><em>🥟</em><span id="serveText">Mijozlarga xizmat ko‘rsatish</span></button>
-<button class="action" id="restock"><em>🧺</em><span id="restockText">Mahsulot xarid qilish</span></button>
-<button class="action" id="hire"><em>👨‍🍳</em><span id="hireText">Ishchi yollash</span></button>
-<button class="action" id="ads"><em>📣</em><span id="adsText">Reklama berish</span></button>
-<button class="action" id="upgrade"><em>🏗️</em><span id="upgradeText">Shahobcha ochish</span></button>
-</div><div class="notice" id="notice"></div></section>
-<section class="card"><div class="card-head"><h2 id="menuTitle">📋 BIZNES MENYUSI</h2><small id="unlockLabel">Darajaga qarab ochiladi</small></div><div class="menu-list" id="menuList"></div></section>
-<section class="card"><div class="card-head"><h2 id="reportTitle">📈 OXIRGI NATIJA</h2><small id="customersLabel">Bugungi savdo</small></div><div class="log" id="report">Birinchi savdongizni boshlang.</div></section>
-<button class="end" id="endDay">🌙 Kunni yakunlash</button><button class="reset" id="reset">O‘yinni boshidan boshlash</button>
-<div class="footer" id="footer">@juklep24_bot — <b>sifatli xizmat!</b></div>
-</main><div class="toast" id="toast"></div>
+:root{color-scheme:dark;--bg:#101820;--panel:#192630;--panel2:#243640;--line:#40545e;--text:#f4f5f2;--muted:#9eb0b7;--gold:#f2bd61;--green:#59d3a0;--blue:#80b9ff;--red:#ed8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit}#app{height:100dvh;max-width:900px;margin:auto;display:flex;flex-direction:column;background:linear-gradient(160deg,#17252d,#101820)}
+header{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:#17252df2;border-bottom:1px solid #344852;z-index:4;gap:8px}.brand{font-size:12px;font-weight:950;letter-spacing:.5px}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:600;margin-top:2px}.resources{display:flex;gap:6px}.resource{background:#263943;border:1px solid #425963;border-radius:9px;padding:6px 8px;font-size:10px;font-weight:850;white-space:nowrap}.resource b{color:var(--gold)}
+#viewport{position:relative;flex:1;min-height:180px;background:linear-gradient(#9bb9b5,#718c84 58%,#536c62);overflow:hidden;touch-action:none}#world{position:absolute;inset:0}#world canvas{display:block;width:100%;height:100%}
+.sceneTag{position:absolute;z-index:2;top:9px;left:10px;background:#14232bd9;border:1px solid #ffffff26;padding:7px 9px;border-radius:9px;font-size:10px;font-weight:850;pointer-events:none}.sceneTag.right{left:auto;right:10px;text-align:right}.hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#14232bc9;border:1px solid #ffffff22;border-radius:20px;padding:6px 10px;color:#e6eee9;font-size:9px;white-space:nowrap;pointer-events:none}
+#hud{padding:8px 11px 5px;background:#17252d;border-top:1px solid #344852}.progressLine{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:5px}.progressLine b{color:var(--gold)}.bar{height:5px;border-radius:9px;background:#344650;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#54d2a0,#f2bd61);width:0%}
+#panel{height:224px;min-height:190px;max-height:34vh;overflow:auto;padding:9px 11px 10px;background:#17252d;border-top:1px solid #344852}.panelHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.panelHead strong{font-size:12px}.panelHead small{font-size:9px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tile{border:1px solid #40545e;background:linear-gradient(145deg,#2a3d47,#20313a);border-radius:11px;padding:9px 7px;min-height:57px;text-align:left;font-size:10px;font-weight:800}.tile span{display:block;font-size:17px;margin-bottom:4px}.tile small{display:block;color:#b6c5c9;font-size:9px;font-weight:600;margin-top:3px}.tile:disabled{opacity:.38}.tile.primary{background:linear-gradient(120deg,#e3b35c,#bd813e);color:#1d2829;border:0}.tile.primary small{color:#39413a}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#101a21;border-top:1px solid #344852;z-index:4}.tab{border:1px solid transparent;border-radius:10px;background:transparent;padding:7px 2px;color:#91a4ab;font-size:9px;font-weight:800}.tab span{display:block;font-size:17px;margin-bottom:2px}.tab.active{background:#293c46;border-color:#4a626c;color:#f5d18b}
+.rowCard{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#243640;border:1px solid #40545e;border-radius:10px;padding:8px;margin:6px 0;font-size:10px}.rowCard b{color:var(--gold)}.rowCard button{border:0;border-radius:8px;background:#dcae59;color:#1b2729;padding:7px 9px;font-size:9px;font-weight:900}.rowCard button:disabled{opacity:.4}.notice{font-size:10px;color:var(--gold);min-height:14px;margin:5px 2px}.toast{position:fixed;z-index:9;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,12px);opacity:0;background:#f3f3e9;color:#1b292d;border-radius:10px;padding:9px 13px;font-size:11px;font-weight:850;transition:.2s;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:650px){#app{border-left:1px solid #344852;border-right:1px solid #344852}#panel{height:230px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.resource{font-size:11px;padding:7px 10px}}
+</style></head>
+<body><div id="app">
+<header><div class="brand">🏬 SUPERMARKET EMPIRE <small>TYCOON 3D · @juklep24_bot</small></div><div class="resources"><div class="resource">💵 <b id="cash">1,000</b></div><div class="resource">💎 <b id="gems">10</b></div><div class="resource">🪙 <b id="gold">0</b></div><div class="resource">⭐ <b id="level">1</b></div></div></header>
+<section id="viewport"><div id="world"></div><div class="sceneTag" id="storeTag">SMALL TOWN · STORE 01</div><div class="sceneTag right" id="dayTag">DAY 1<br>OPEN</div><div class="hint">Drag: move camera · Pinch: zoom · Tap: interact</div></section>
+<section id="hud"><div class="progressLine"><span id="mission">🎯 Mission: Serve 100 customers</span><b id="xp">0 / 100 XP</b></div><div class="bar"><i id="xpbar"></i></div></section>
+<section id="panel"></section>
+<nav id="tabs">
+<button class="tab active" data-tab="store"><span>🏬</span>Store</button><button class="tab" data-tab="research"><span>🔬</span>Research</button><button class="tab" data-tab="staff"><span>👷</span>Staff</button><button class="tab" data-tab="marketing"><span>📣</span>Marketing</button><button class="tab" data-tab="stats"><span>📊</span>Stats</button>
+</nav></div><div class="toast" id="toast"></div>
 <script>
-(function(){
-var tg=window.Telegram&&window.Telegram.WebApp;try{if(tg){tg.ready();tg.expand();tg.setHeaderColor("#101820");tg.setBackgroundColor("#101820")}}catch(e){}
-var copy={
-uz:{day:"-KUN",dayTag:"BOSHLANISH",goal:"Maqsad: katta restoran",chapter:"BIZNESINGIZNING BOSHLANISHI",cash:"BALANS",rep:"OBRO‘",stock:"SOMSA",staff:"ISHCHILAR",guests:"🚶 MIJOZLAR KELMOQDA",price:"🥟 SOMSA NARXI",priceHint:"Narxni belgilang",cheap:"Arzon",expensive:"Qimmat",manage:"🏪 BIZNESNI BOSHQARISH",manageSub:"Har bir qaror muhim",serve:"Mijozlarga xizmat ko‘rsatish",restock:"Mahsulot xarid qilish",hire:"Ishchi yollash",ads:"Reklama berish",upgrade:"Biznesni kengaytirish",menu:"📋 BIZNES MENYUSI",unlock:"Darajaga qarab ochiladi",report:"📈 OXIRGI NATIJA",customers:"Bugungi savdo",end:"🌙 Kunni yakunlash",reset:"O‘yinni boshidan boshlash",stage:["Ko‘cha somsa savdosi","Kichik somsa shahobchasi","Shinam kafe","Katta restoran","Restoranlar tarmog‘i"],desc:["Kichik aravacha, birinchi somsalar va katta orzular. Mijozlarni kutib oling!","Endi o‘zingizning kichik shahobchangiz bor. Mijozlar ko‘paymoqda!","Mijozlar uchun qulay kafe ochdingiz. Menyuni kengaytiring!","Shahardagi mashhur restoranlardan biriga aylandingiz!","Bir nechta filial, katta jamoa va kuchli brend — siz biznes imperiyasini qurdingiz!"],upgradeNames:["Kichik shahobcha ochish — 1 800 so‘m","Kafega aylantirish — 5 000 so‘m","Katta restoran qurish — 15 000 so‘m","Yangi filial ochish — 30 000 so‘m"],restock:"🧺 Mahsulot xarid qilish · 120 so‘m",hire:"👨‍🍳 Ishchi yollash · 900 so‘m",ads:"📣 Reklama berish · 200 so‘m",serveNow:"🥟 Mijozlarga xizmat ko‘rsatish",stockNeed:"Avval somsa mahsulotlarini xarid qiling.",funds:"Mablag‘ yetarli emas!",hired:"Yangi ishchi ishga olindi!",adDone:"Reklama yangi mijozlarni jalb qildi!",restocked:"20 ta somsa uchun mahsulot olindi!",sold:"Sotildi",revenue:"Tushum",cost:"Xarajat",profit:"Sof foyda",noGuest:"Mijozlar yo‘q. Reklama bering yoki obro‘ni oshiring.",greeting:"Xush kelibsiz! Birinchi somsalaringizni sotishni boshlang.",customers:"Mijoz",menuNames:["Somsa","Choy","Shashlik","Milliy taomlar","Premium menyu"],menuStatus:["Ochildi","Keyingi bosqichda ochiladi"],endToast:"Yangi kun boshlandi!",resetConfirm:"Barcha o‘yin natijalari o‘chirilsinmi?",footer:"sifatli xizmat!",people:"Mijozlar navbatda",workers:"Ishchilar savdoni avtomatik oshiradi",scene:["KO‘CHA SAVDOSI","SOMSAXONA","KAFE","RESTORAN","RESTORANLAR TARMOĞI"],priceLow:"Narx juda past — foyda kamayadi.",priceHigh:"Narx juda baland — mijozlar kamayadi.",wages:"Ish haqi",rent:"Ijara",first:"Birinchi savdongizni boshlang.",daySummary:"Kun yakuni",customersCount:"Mijozlar"}, 
-ru:{day:"-Й ДЕНЬ",dayTag:"СТАРТ",goal:"Цель: большой ресторан",chapter:"НАЧАЛО ВАШЕГО БИЗНЕСА",cash:"БАЛАНС",rep:"РЕПУТАЦИЯ",stock:"САМСА",staff:"СОТРУДНИКИ",guests:"🚶 КЛИЕНТЫ ПРИХОДЯТ",price:"🥟 ЦЕНА САМСЫ",priceHint:"Установите цену",cheap:"Дешевле",expensive:"Дороже",manage:"🏪 УПРАВЛЕНИЕ БИЗНЕСОМ",manageSub:"Каждое решение важно",serve:"Обслужить клиентов",restock:"Закупить продукты",hire:"Нанять работника",ads:"Запустить рекламу",upgrade:"Расширить бизнес",menu:"📋 МЕНЮ ЗАВЕДЕНИЯ",unlock:"Открывается по уровню",report:"📈 ПОСЛЕДНИЙ ОТЧЁТ",customers:"Продажи за сегодня",end:"🌙 Завершить день",reset:"Начать игру заново",stage:["Уличная торговля самсой","Небольшая самса-точка","Уютное кафе","Большой ресторан","Сеть ресторанов"],desc:["Небольшая тележка, первая самса и большие мечты. Встречайте клиентов!","Теперь у вас есть своя небольшая точка. Клиентов становится больше!","Вы открыли уютное кафе. Расширяйте меню!","Вы стали владельцем одного из известных ресторанов города!","Несколько филиалов, большая команда и сильный бренд — вы построили бизнес-империю!"],upgradeNames:["Открыть самса-точку — 1 800 сум","Переоборудовать в кафе — 5 000 сум","Построить ресторан — 15 000 сум","Открыть новый филиал — 30 000 сум"],restock:"🧺 Закупить продукты · 120 сум",hire:"👨‍🍳 Нанять работника · 900 сум",ads:"📣 Реклама · 200 сум",serveNow:"🥟 Обслужить клиентов",stockNeed:"Сначала закупите продукты для самсы.",funds:"Недостаточно средств!",hired:"Новый сотрудник нанят!",adDone:"Реклама привлекла новых клиентов!",restocked:"Закуплены продукты на 20 самс!",sold:"Продано",revenue:"Выручка",cost:"Расходы",profit:"Чистая прибыль",noGuest:"Клиентов нет. Запустите рекламу или повышайте репутацию.",greeting:"Добро пожаловать! Продайте свою первую самсу.",customers:"Клиент",menuNames:["Самса","Чай","Шашлык","Национальные блюда","Премиум-меню"],menuStatus:["Доступно","Откроется на следующем уровне"],endToast:"Начался новый день!",resetConfirm:"Удалить весь игровой прогресс?",footer:"качественный сервис!",people:"Клиенты в очереди",workers:"Сотрудники автоматически увеличивают продажи",scene:["УЛИЧНАЯ ТОРГОВЛЯ","САМСАХАНА","КАФЕ","РЕСТОРАН","СЕТЬ РЕСТОРАНОВ"],priceLow:"Цена слишком низкая — прибыль падает.",priceHigh:"Цена слишком высокая — клиентов меньше.",wages:"Зарплата",rent:"Аренда",first:"Начните первую продажу.",daySummary:"Итоги дня",customersCount:"Клиенты"},
-en:{day:" DAY",dayTag:"START",goal:"Goal: a major restaurant",chapter:"THE BEGINNING OF YOUR BUSINESS",cash:"BALANCE",rep:"REPUTATION",stock:"SAMSA",staff:"STAFF",guests:"🚶 CUSTOMERS ARRIVING",price:"🥟 SAMSA PRICE",priceHint:"Set your price",cheap:"Lower",expensive:"Higher",manage:"🏪 BUSINESS MANAGEMENT",manageSub:"Every decision matters",serve:"Serve customers",restock:"Buy supplies",hire:"Hire an employee",ads:"Advertise",upgrade:"Expand business",menu:"📋 BUSINESS MENU",unlock:"Unlocked as you grow",report:"📈 LATEST REPORT",customers:"Today's sales",end:"🌙 End the day",reset:"Restart the game",stage:["Street samsa seller","Small samsa shop","Cozy cafe","Large restaurant","Restaurant chain"],desc:["A small cart, your first samsas and big dreams. Welcome your customers!","You now own a small shop. More customers are coming!","You opened a welcoming cafe. Expand your menu!","You are now the owner of a popular city restaurant!","Multiple branches, a big team and a strong brand — you built an empire!"],upgradeNames:["Open a small shop — 1,800 UZS","Upgrade to a cafe — 5,000 UZS","Build a large restaurant — 15,000 UZS","Open a new branch — 30,000 UZS"],restock:"🧺 Buy supplies · 120 UZS",hire:"👨‍🍳 Hire staff · 900 UZS",ads:"📣 Advertise · 200 UZS",serveNow:"🥟 Serve customers",stockNeed:"Buy samsa supplies first.",funds:"Not enough money!",hired:"A new employee has been hired!",adDone:"Your ad attracted new customers!",restocked:"Supplies for 20 samsas purchased!",sold:"Sold",revenue:"Revenue",cost:"Expenses",profit:"Net profit",noGuest:"No customers yet. Advertise or build your reputation.",greeting:"Welcome! Sell your very first samsa.",customers:"Customers",menuNames:["Samsa","Tea","Shashlik","Local dishes","Premium menu"],menuStatus:["Available","Unlock at the next level"],endToast:"A new day begins!",resetConfirm:"Delete all game progress?",footer:"quality service!",people:"Customers in line",workers:"Staff automatically increase sales",scene:["STREET VENDOR","SAMS A SHOP","CAFE","RESTAURANT","RESTAURANT CHAIN"],priceLow:"Price is too low — profits shrink.",priceHigh:"Price is too high — fewer customers.",wages:"Wages",rent:"Rent",first:"Start your first sale.",daySummary:"Daily summary",customersCount:"Customers"}
-};
-var lang="uz",t=copy[lang],key="juklep24_business_tycoon_v2",state;
-function fresh(){return {day:1,cash:500,rep:12,stock:12,workers:0,price:20,level:0,served:0,revenue:0,spent:0,branches:0,report:"",todayCustomers:0}}
-try{state=JSON.parse(localStorage.getItem(key))||fresh()}catch(e){state=fresh()}
-var $=function(id){return document.getElementById(id)};
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
-function money(n){return Math.round(n).toLocaleString(lang==="en"?"en-US":"ru-RU")+" "+(lang==="en"?"UZS":"so‘m")}
-function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(function(){$("toast").classList.remove("show")},2300)}
-function maxLevel(){return Math.min(state.level,4)}
-function render(){
-window.__businessSimUpdate&&window.__businessSimUpdate(state.level,Math.max(3,Math.min(8,Math.round(2+state.rep/18+state.workers*.6+(state.level*1.2)))));
-t=copy[lang];document.documentElement.lang=lang;
-$("dayLabel").textContent=state.day+t.day+" · "+t.dayTag;$("goal").textContent=t.goal;$("chapter").textContent=t.chapter;
-$("cashLabel").textContent=t.cash;$("repLabel").textContent=t.rep;$("stockLabel").textContent=t.stock;$("staffLabel").textContent=t.staff;
-$("guestsTitle").textContent=t.guests;$("priceTitle").textContent=t.price;$("priceHint").textContent=t.priceHint;$("cheap").textContent=t.cheap;$("expensive").textContent=t.expensive;
-$("manageTitle").textContent=t.manage;$("manageSub").textContent=t.manageSub;$("menuTitle").textContent=t.menu;$("unlockLabel").textContent=t.unlock;$("reportTitle").textContent=t.report;$("customersLabel").textContent=t.customers;$("endDay").textContent=t.end;$("reset").textContent=t.reset;
-$("cash").textContent=money(state.cash);$("rep").textContent=state.rep+"/100";$("stock").textContent=state.stock+" "+(lang==="en"?"units":lang==="ru"?"шт.":"dona");$("staff").textContent=state.workers;
-$("stageName").textContent=t.stage[maxLevel()];$("stageDesc").textContent=t.desc[maxLevel()];$("sceneLevel").textContent=t.scene[maxLevel()];
-$("shopArt").textContent=["🛒","🏪","☕","🍽️","🏨"][maxLevel()];
-$("price").value=state.price;$("priceValue").textContent=money(state.price);$("repBar").style.width=state.rep+"%";
-$("serveText").textContent=t.serveNow;$("restockText").textContent=t.restock;$("hireText").textContent=t.hire;$("adsText").textContent=t.ads;
-$("upgradeText").textContent=state.level>=4?(lang==="uz"?"Barcha bosqichlar ochildi":lang==="ru"?"Все уровни открыты":"All levels unlocked"):t.upgradeNames[state.level];
-$("serve").disabled=state.stock<=0;$("restock").disabled=state.cash<120;$("hire").disabled=state.cash<900||state.workers>=12;$("ads").disabled=state.cash<200;$("upgrade").disabled=state.level>=4||state.cash<[1800,5000,15000,30000][state.level];
-$("upgrade").querySelector("em").textContent=["🏪","☕","🍽️","🏨"][state.level]||"🏆";
-var guests=Math.max(0,Math.min(8,Math.round(2+state.rep/18+state.workers*.6+(state.level*1.2))));
-$("guestCount").textContent=guests+" / "+(guests+3);
-var people=$("people");people.replaceChildren();var faces=["🧑🏻","👩🏼","👨🏽","👩🏻","🧔🏻","👨🏼","👩🏽","🧑🏾"];for(var i=0;i<Math.min(guests,8);i++){var p=document.createElement("span");p.className="person";p.textContent=faces[(i+state.day)%faces.length];people.appendChild(p)}if(!guests){var empty=document.createElement("span");empty.className="empty";empty.textContent=t.noGuest;people.appendChild(empty)}
-$("queueText").textContent=t.people+" · "+t.workers;$("menuList").replaceChildren();
-var unlocked=maxLevel()+1;for(var m=0;m<5;m++){var row=document.createElement("div");row.className="menu-row";var name=document.createElement("span");name.textContent=["🥟 ","🍵 ","🍢 ","🍲 ","✨ "][m]+t.menuNames[m];var status=document.createElement("b");status.textContent=m<unlocked?t.menuStatus[0]:t.menuStatus[1];if(m>=unlocked)status.style.color="#8799a0";row.append(name,status);$("menuList").appendChild(row)}
-$("report").textContent=state.report||t.first;$("footer").innerHTML="@juklep24_bot — <b>"+t.footer+"</b>";
+(()=>{const $=id=>document.getElementById(id);let tab="store",sceneReady=false;
+const departments=[
+{name:"Vegetables & Fruits",icon:"🥦",products:"Apples · Bananas · Watermelons · Tomatoes · Potatoes · Onions · Oranges · Grapes · Peaches",cost:0,unlock:0},
+{name:"Bakery",icon:"🥐",products:"Bread · Cake · Donuts · Croissants · Cookies · Baguettes",cost:500,unlock:1},
+{name:"Dairy",icon:"🥛",products:"Milk · Cheese · Butter · Yogurt · Ice Cream",cost:1200,unlock:2},
+{name:"Meat",icon:"🥩",products:"Chicken · Beef · Steak · Sausages",cost:2500,unlock:3},
+{name:"Seafood",icon:"🦐",products:"Fish · Shrimp · Crab · Salmon",cost:5000,unlock:4},
+{name:"Frozen Foods",icon:"🧊",products:"Frozen Pizza · Frozen Vegetables · Frozen Meat",cost:8500,unlock:5},
+{name:"Drinks",icon:"🥤",products:"Water · Juice · Soda · Coffee · Tea",cost:13000,unlock:6},
+{name:"Snacks",icon:"🍫",products:"Chips · Chocolate · Candy",cost:20000,unlock:7},
+{name:"Cosmetics",icon:"🧴",products:"Perfume · Soap · Shampoo · Cream",cost:35000,unlock:8},
+{name:"Electronics",icon:"📱",products:"TV · Smartphone · Laptop · Headphones · Tablet",cost:60000,unlock:9}
+];
+const fresh=()=>({cash:1000,gems:10,gold:0,level:1,xp:0,day:1,customers:0,revenue:0,expenses:0,satisfaction:82,queue:0,inventory:45,workers:{Cashier:1,Stocker:1,Cleaner:0,Manager:0,"Security Guard":0},workerLevels:{Cashier:1,Stocker:1,Cleaner:1,Manager:1,"Security Guard":1},departments:[0],research:{sales:0,speed:0,shelf:0,parking:0,marketing:0,productivity:0},parking:4,ads:[],upgrades:0,city:0,missions:0,achievements:[],last:Date.now()});
+let s;try{s=Object.assign(fresh(),JSON.parse(localStorage.getItem("sme3d-save")||"{}"))}catch(e){s=fresh()}
+function save(){s.last=Date.now();localStorage.setItem("sme3d-save",JSON.stringify(s))}
+function fmt(n){return Math.floor(n).toLocaleString("en-US")}
+function toast(m){$("toast").textContent=m;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1700)}
+function xp(n){s.xp+=n;if(s.xp>=100){s.xp-=100;s.level++;s.gems+=2;toast("Level up! +2 Gems")}}
+function hireCost(role){return ({Cashier:450,Stocker:350,Cleaner:300,Manager:1200,"Security Guard":700})[role]}
+function hire(role){let c=hireCost(role);if(s.cash<c)return toast("Not enough cash");s.cash-=c;s.expenses+=c;s.workers[role]++;toast(role+" hired");save();render()}
+function buyDept(i){let d=departments[i];if(s.departments.includes(i)||s.cash<d.cost)return; s.cash-=d.cost;s.expenses+=d.cost;s.departments.push(i);s.inventory+=15;xp(20);toast(d.name+" department unlocked");window.__smeBuild?.();save();render()}
+function render(){ $("cash").textContent=fmt(s.cash);$("gems").textContent=fmt(s.gems);$("gold").textContent=fmt(s.gold);$("level").textContent=s.level;$("xp").textContent=s.xp+" / 100 XP";$("xpbar").style.width=s.xp+"%";$("storeTag").textContent=["SMALL TOWN","SUBURBS","MEDIUM CITY","CAPITAL","INTERNATIONAL","MEGA CITY"][s.city]+" · STORE 0"+(s.city+1);$("dayTag").innerHTML="DAY "+s.day+"<br>"+(s.queue?"QUEUE "+s.queue:"OPEN");$("mission").textContent=["🎯 Serve 100 customers","🎯 Earn $1,000","🎯 Unlock a department","🎯 Hire a worker","🎯 Expand parking"][s.missions%5];
+document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));let p="";
+if(tab==="store"){p='<div class="panelHead"><strong>🏬 STORE MANAGEMENT</strong><small>Tap shelves and cashier in 3D</small></div><div class="grid"><button class="tile primary" id="restock"><span>📦</span>Restock shelves<small>45 stock · $120</small></button><button class="tile" id="register"><span>🧾</span>Upgrade register<small>$'+fmt(500+s.upgrades*250)+'</small></button><button class="tile" id="floor"><span>🪄</span>Store upgrade<small>Floor / lights · $'+fmt(800+s.upgrades*400)+'</small></button><button class="tile" id="parking"><span>🅿️</span>Expand parking<small>$'+fmt(600+s.parking*80)+'</small></button><button class="tile" id="city"><span>🌆</span>New city<small>'+ (s.city>=5?"All unlocked":"$"+fmt(10000*(s.city+1)))+'</small></button><button class="tile" id="open"><span>🔔</span>Open store<small>Run customer simulation</small></button></div><div class="panelHead" style="margin-top:10px"><strong>🛒 DEPARTMENTS</strong><small>'+s.departments.length+' / 10 unlocked</small></div>'+departments.map((d,i)=>'<div class="rowCard"><span>'+d.icon+' <b style="color:#fff">'+d.name+'</b><small style="display:block;color:#9eb0b7">'+d.products+'</small></span>'+(s.departments.includes(i)?'<b>OPEN</b>':'<button data-dept="'+i+'" '+(s.cash<d.cost?'disabled':'')+'>Unlock $'+fmt(d.cost)+'</button>')+'</div>').join("");
+}else if(tab==="research"){let rs=[["sales","Sales Boost","💹"],["speed","Customer Speed","🏃"],["shelf","Shelf Capacity","📦"],["parking","Parking Capacity","🅿️"],["marketing","Marketing Efficiency","📣"],["productivity","Worker Productivity","⚙️"]];p='<div class="panelHead"><strong>🔬 RESEARCH TREE</strong><small>Upgrade your empire</small></div>'+rs.map(([k,n,ic])=>'<div class="rowCard"><span>'+ic+' <b style="color:#fff">'+n+'</b><small style="display:block;color:#9eb0b7">Level '+s.research[k]+' · permanent boost</small></span><button data-research="'+k+'">Research $'+fmt(300+s.research[k]*450)+'</button></div>').join("");
+}else if(tab==="staff"){p='<div class="panelHead"><strong>👷 STAFF MANAGEMENT</strong><small>Worker levels 1–100</small></div>'+Object.keys(s.workers).map(r=>'<div class="rowCard"><span>👤 <b style="color:#fff">'+r+'</b><small style="display:block;color:#9eb0b7">'+s.workers[r]+' employed · Level '+s.workerLevels[r]+'</small></span><span><button data-train="'+r+'">Train $'+fmt(s.workerLevels[r]*180)+'</button> <button data-hire="'+r+'">Hire $'+hireCost(r)+'</button></span></div>').join("")+'<div class="notice">Skills: movement speed · stock speed · queue handling · customer satisfaction</div>';
+}else if(tab==="marketing"){let ads=["Facebook Ads","Instagram Ads","TV Ads","Radio Ads","City Billboards"];p='<div class="panelHead"><strong>📣 MARKETING CAMPAIGNS</strong><small>Bring more customers</small></div>'+ads.map((a,i)=>'<div class="rowCard"><span>📡 <b style="color:#fff">'+a+'</b><small style="display:block;color:#9eb0b7">+'+([10,14,24,8,32][i])+'% traffic boost · Active '+(s.ads.includes(i)?"✓":"—")+'</small></span><button data-ad="'+i+'">'+(s.ads.includes(i)?"Active":"Launch $"+fmt([250,350,900,200,1500][i]))+'</button></div>').join("");
+}else{p='<div class="panelHead"><strong>📊 BUSINESS STATISTICS</strong><small>Live performance</small></div><div class="grid">'+[['💵 Revenue','$'+fmt(s.revenue)],['👥 Customers',fmt(s.customers)],['😊 Satisfaction',s.satisfaction+'%'],['🧍 Queue',s.queue],['📈 Profit / min','$'+fmt((s.revenue-s.expenses)/Math.max(1,s.day*5))],['📦 Inventory',fmt(s.inventory)],['🅿️ Parking',s.parking],['🏙️ Cities',s.city+1]].map(a=>'<div class="tile"><span>'+a[0]+'</span>'+a[1]+'</div>').join("")+'</div><div class="rowCard"><span>🏆 Achievements <b>'+s.achievements.length+'/5</b></span><small>'+s.achievements.join(" · ")+'</small></div><div class="rowCard"><span>🏁 Global Empire Progress</span><b>'+Math.round((s.city+1)/6*100)+'%</b></div>'}
+$("panel").innerHTML=p;
+$("restock")?.addEventListener("click",()=>{if(s.cash<120)return toast("Not enough cash");s.cash-=120;s.expenses+=120;s.inventory+=35;toast("Shelves restocked");save();render()});
+$("register")?.addEventListener("click",()=>upgrade("register",500+s.upgrades*250));
+$("floor")?.addEventListener("click",()=>upgrade("store",800+s.upgrades*400));
+$("parking")?.addEventListener("click",()=>{let c=600+s.parking*80;if(s.cash<c)return toast("Not enough cash");s.cash-=c;s.expenses+=c;s.parking+=2;xp(10);window.__smeBuild?.();save();render()});
+$("city")?.addEventListener("click",()=>{let c=10000*(s.city+1);if(s.city>=5||s.cash<c)return toast("City locked / not enough cash");s.cash-=c;s.expenses+=c;s.city++;xp(50);window.__smeBuild?.();save();render()});
+$("open")?.addEventListener("click",()=>{toast("Store is open! Customers are shopping");for(let i=0;i<5;i++)spawnCustomer();});
+document.querySelectorAll("[data-dept]").forEach(b=>b.onclick=()=>buyDept(+b.dataset.dept));
+document.querySelectorAll("[data-research]").forEach(b=>b.onclick=()=>{let k=b.dataset.research,c=300+s.research[k]*450;if(s.cash<c)return toast("Not enough cash");s.cash-=c;s.expenses+=c;s.research[k]++;xp(12);save();render()});
+document.querySelectorAll("[data-hire]").forEach(b=>b.onclick=()=>hire(b.dataset.hire));
+document.querySelectorAll("[data-train]").forEach(b=>b.onclick=()=>{let r=b.dataset.train,c=s.workerLevels[r]*180;if(s.cash<c||s.workerLevels[r]>=100)return toast("Cannot train");s.cash-=c;s.expenses+=c;s.workerLevels[r]++;xp(5);save();render()});
+document.querySelectorAll("[data-ad]").forEach(b=>b.onclick=()=>{let i=+b.dataset.ad,c=[250,350,900,200,1500][i];if(s.ads.includes(i))return;if(s.cash<c)return toast("Not enough cash");s.cash-=c;s.expenses+=c;s.ads.push(i);xp(10);save();render()});
 }
-$("lang").addEventListener("change",function(e){lang=e.target.value;render()});
-$("price").addEventListener("input",function(){state.price=Number(this.value);$("priceValue").textContent=money(state.price);save()});
-$("restock").addEventListener("click",function(){if(state.cash<120)return toast(t.funds);state.cash-=120;state.spent+=120;state.stock+=20;toast(t.restocked);save();render()});
-$("hire").addEventListener("click",function(){if(state.cash<900)return toast(t.funds);if(state.workers>=12)return;state.cash-=900;state.spent+=900;state.workers++;state.rep=Math.min(100,state.rep+2);toast(t.hired);save();render()});
-$("ads").addEventListener("click",function(){if(state.cash<200)return toast(t.funds);state.cash-=200;state.spent+=200;state.rep=Math.min(100,state.rep+10);toast(t.adDone);save();render()});
-$("serve").addEventListener("click",function(){
-if(state.stock<=0)return toast(t.stockNeed);
-var demand=Math.max(2,Math.round(4+state.rep*.16+state.level*3+state.workers*2-(state.price-20)*.35));
-var sold=Math.min(state.stock,demand),income=sold*state.price;state.stock-=sold;state.cash+=income;state.revenue+=income;state.served+=sold;state.todayCustomers+=demand;
-state.rep=Math.min(100,state.rep+(sold>=demand?2:1));var line=t.sold+": "+sold+" · "+t.revenue+": "+money(income);state.report=line;toast(line);save();render();
-});
-$("upgrade").addEventListener("click",function(){var costs=[1800,5000,15000,30000],cost=costs[state.level];if(state.level>=4||state.cash<cost)return toast(t.funds);state.cash-=cost;state.spent+=cost;state.level++;state.rep=Math.min(100,state.rep+8);state.stock+=10;state.report=t.stage[state.level]+" — "+t.upgradeNames[state.level-1];toast(t.stage[state.level]);save();render()});
-$("endDay").addEventListener("click",function(){
-var rent=[20,70,180,500,900][state.level],wages=state.workers*65,auto=Math.min(state.stock,state.workers*(state.level+2)*2),autoRevenue=auto*state.price,expenses=rent+wages;
-state.stock-=auto;state.cash+=autoRevenue-expenses;state.revenue+=autoRevenue;state.served+=auto;state.rep=Math.max(0,Math.min(100,state.rep+(auto>0?1:-2)));
-var profit=state.revenue-state.spent-expenses;
-state.report=t.daySummary+"\n"+t.sold+": "+state.served+"\n"+t.revenue+": "+money(state.revenue)+"\n"+t.cost+": "+money(expenses)+"\n"+t.profit+": "+money(profit);
-state.day++;state.todayCustomers=0;state.served=0;state.revenue=0;state.spent=0;save();render();toast(t.endToast);
-});
-$("reset").addEventListener("click",function(){if(confirm(t.resetConfirm)){state=fresh();save();render();toast(t.greeting)}});
-window.__businessSimCustomerPurchase=function(){if(state.stock<=0)return false;var earned=state.price;state.stock--;state.cash+=earned;state.revenue+=earned;state.served++;state.todayCustomers++;state.rep=Math.min(100,state.rep+(state.price<=32?0.18:0.08));state.report=t.sold+": 1 · "+t.revenue+": "+money(earned);save();render();return true;};
-window.__businessSimWorkerCount=function(){return state.workers;};
-render();if(tg&&tg.BackButton){try{tg.BackButton.hide()}catch(e){}}
+function upgrade(kind,c){if(s.cash<c)return toast("Not enough cash");s.cash-=c;s.expenses+=c;s.upgrades++;xp(10);window.__smeBuild?.();save();render();toast(kind+" upgraded")}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+function spawnCustomer(){if(!window.__smeSpawn)return;window.__smeSpawn()}
+window.__smePurchase=function(){if(s.inventory<=0)return false;let amount=18+s.research.sales*4;s.inventory--;s.cash+=amount;s.revenue+=amount;s.customers++;s.queue=Math.max(0,s.queue-1);s.satisfaction=Math.min(100,s.satisfaction+(s.queue<3?0.1:-.2));xp(1);if(s.customers>=100&&!s.achievements.includes("100 Customers"))s.achievements.push("100 Customers");if(s.revenue>=1000&&!s.achievements.includes("Millionaire"))s.achievements.push("Millionaire");if(s.customers===1)s.achievements.push("First Sale");if(s.customers>=1000&&!s.achievements.includes("1000 Customers"))s.achievements.push("1000 Customers");save();render();return true};
+window.__smeWorkerCount=()=>s.workers.Cashier+s.workers.Stocker+s.workers.Cleaner+s.workers.Manager+s.workers["Security Guard"];
+window.__smeGetDepartments=()=>s.departments.slice();
+window.__smeGetParking=()=>s.parking;
+window.__smeState=()=>s;
+function tick(){let elapsed=Math.min(10,(Date.now()-s.last)/1000);if(elapsed>0&&s.inventory>0){let auto=Math.min(s.inventory,Math.floor(elapsed*(.15+s.workers.Cashier*.07+s.research.speed*.04)));if(auto>0){s.inventory-=auto;s.cash+=auto*18;s.revenue+=auto*18;s.customers+=auto;s.queue=Math.max(0,Math.min(20,s.queue+Math.round(auto/3)-s.workers.Cashier));save();render()}}}
+setInterval(tick,5000);render();
+try{let tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setHeaderColor("#17252d");tg.setBackgroundColor("#101820")}}catch(e){}
 })();
 </script>
 <script type="module">
-(async function(){
- const root=document.getElementById("world3d");if(!root)return;
- try{
-  const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x304650);scene.fog=new THREE.Fog(0x304650,12,25);
-  const camera=new THREE.PerspectiveCamera(37,1,.1,60);camera.position.set(8.5,7.4,10.5);camera.lookAt(0,1.1,0);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
-  Object.assign(root.style,{position:"absolute",inset:"0",zIndex:"1",overflow:"hidden"});renderer.domElement.style.cssText="width:100%;height:100%;display:block";
-  const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-  const groundMat=mat(0x69736b),tileMat=mat(0x8c8b7d),wallMat=mat(0xc5a77d),trimMat=mat(0x503c2d),woodMat=mat(0x805437),goldMat=mat(0xe7b65f,.35,.25);
-  scene.add(new THREE.HemisphereLight(0xc8e5ff,0x4c3c2d,2.0));
-  const sun=new THREE.DirectionalLight(0xffe0ad,3.0);sun.position.set(-4,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-9;sun.shadow.camera.right=9;sun.shadow.camera.top=9;sun.shadow.camera.bottom=-9;scene.add(sun);
-  function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-  function cyl(parent,rt,rb,h,material,x,y,z,seg=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(18,16),groundMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
-  for(let i=-5;i<=5;i++){const line=box(scene,.018,.008,13,mat(0x9b9b88),i*.85,.005,1.1);line.castShadow=false}
-  // Shop facade, awning, counter and warm lit window
-  box(scene,7.2,3.7,.38,wallMat,0,1.85,-2.5);
-  box(scene,7.5,.24,.55,trimMat,0,3.78,-2.5);
-  box(scene,2.65,1.65,.12,mat(0x344d52,.3),-1.25,1.85,-2.27);
-  box(scene,2.42,1.4,.035,mat(0xf0c879,.3),-1.25,1.85,-2.18);
-  for(let x=-2.1;x<0;x+=.48)box(scene,.035,1.38,.045,trimMat,x,1.85,-2.12);
-  box(scene,2.7,.1,.22,trimMat,-1.25,1.04,-2.08);
-  // Roof canopy with alternating fabric panels
-  const canopy=box(scene,7.4,.16,1.55,mat(0x9e4938),0,3.15,-1.55);
-  for(let i=0;i<10;i++){const stripe=box(scene,.36,.18,1.58,i%2?mat(0xf1d8ad):mat(0xb74f3b),-3.25+i*.72,3.16,-1.55);stripe.rotation.z=-.015}
-  box(scene,7.3,.12,.12,trimMat,0,2.34,-.72);
-  // Shop sign
-  box(scene,2.7,.58,.13,mat(0x243b39),0,4.05,-2.25);
-  const signCanvas=document.createElement("canvas");signCanvas.width=512;signCanvas.height=128;const ctx=signCanvas.getContext("2d");ctx.fillStyle="#263d37";ctx.fillRect(0,0,512,128);ctx.fillStyle="#f5d18d";ctx.font="bold 62px Arial";ctx.textAlign="center";ctx.fillText("ISSIQ SOMSA",256,84);
-  const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.55,.52),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,4.05,-2.17);scene.add(sign);
-  // Counter and food display
-  box(scene,3.5,1.05,.82,woodMat,0,.58,-.15);box(scene,3.58,.12,.9,mat(0x493326),0,1.14,-.15);
-  const counterTap=box(scene,3.05,.42,.68,mat(0x9cc3c0,.25),0,1.42,-.18);counterTap.userData.gameAction="serve";
-  for(let i=0;i<7;i++){const samsa=new THREE.Mesh(new THREE.ConeGeometry(.19,.28,4),mat(i%2?0xc98b42:0xe6b45e),);samsa.position.set(-1.22+i*.4,1.42,-.12);samsa.rotation.y=Math.PI/4;samsa.castShadow=true;scene.add(samsa)}
-  // Tandoor oven
-  const tandoor=cyl(scene,.56,.68,1.25,mat(0x9b5939),2.65,.62,-1.45,20);tandoor.userData.gameAction="restock";cyl(scene,.52,.58,.15,mat(0x382d27),2.65,1.28,-1.45,20);
-  const fire=new THREE.PointLight(0xff8a37,2,3);fire.position.set(2.65,1.05,-1.1);scene.add(fire);
-  // Sidewalk planters and benches
-  for(const x of [-4.1,4.1]){box(scene,.58,.48,.58,mat(0x80513a),x,.24,-.1);for(let k=0;k<5;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.19,.75,6),mat(k%2?0x477b50:0x65915a));leaf.position.set(x+(Math.random()-.5)*.3,.8+(Math.random()*.2),-.1+(Math.random()-.5)*.3);leaf.rotation.z=(Math.random()-.5)*.7;scene.add(leaf)}}
-  for(let z=2;z<5;z+=1.3){box(scene,3.2,.12,.7,woodMat,-3,.58,z);for(const x of [-4.35,-1.65])box(scene,.12,.55,.12,trimMat,x,.3,z)}
-  const skin=[0xe7b995,0xc88f68,0x986747,0xf0c8a2,0x80563e],shirts=[0x315f79,0x9b493e,0x54764d,0x6d5a91,0xc18b43,0x4b6466,0xd4d1c5],pants=[0x273746,0x41464b,0x5c4b3e,0x263d3c];
-  const customerMats={skin:skin.map(c=>mat(c)),shirt:shirts.map(c=>mat(c)),pants:pants.map(c=>mat(c)),hair:[mat(0x30251f),mat(0x514034),mat(0x1e2024)]};
-  const customers=[];const stageDecor=new THREE.Group();scene.add(stageDecor);const staffGroup=new THREE.Group();scene.add(staffGroup);
-  function makePerson(i){
-   const g=new THREE.Group();const pick=(a)=>a[(i*7+Math.floor(i/3))%a.length];
-   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,4,8),pick(customerMats.shirt));torso.position.y=1.08;torso.castShadow=true;g.add(torso);
-   const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),pick(customerMats.skin));head.position.y=1.66;head.scale.set(.86,1.05,.9);head.castShadow=true;g.add(head);
-   const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,12,8,0,Math.PI*2,0,Math.PI*.52),pick(customerMats.hair));hair.position.set(0,1.73,-.012);hair.castShadow=true;g.add(hair);
-   const legGeo=new THREE.CapsuleGeometry(.075,.43,3,6),armGeo=new THREE.CapsuleGeometry(.065,.38,3,6);
-   const limbs=[];
-   for(const side of [-1,1]){const leg=new THREE.Mesh(legGeo,pick(customerMats.pants));leg.position.set(side*.105,.48,0);leg.castShadow=true;g.add(leg);limbs.push({mesh:leg,side,kind:"leg"});
-    const arm=new THREE.Mesh(armGeo,pick(customerMats.shirt));arm.position.set(side*.28,1.08,0);arm.rotation.z=side*.18;arm.castShadow=true;g.add(arm);limbs.push({mesh:arm,side,kind:"arm"});
-    const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),pick(customerMats.skin));hand.position.set(side*.29,.82,0);g.add(hand);
-   }
-   // A small shoulder bag makes the crowd feel less repetitive
-   if(i%3===0){const bag=box(g,.22,.3,.1,mat(0x79583c),-.28,1.05,-.13);bag.rotation.z=-.1}
-   g.userData={limbs,phase:i*.8,mode:"walk",wait:0,from:3.9+(i%3)*.35,to:.85+(i%3)*.1,side:(i%5-2)*.62};
-   g.position.set(g.userData.side,0,g.userData.from);scene.add(g);customers.push(g);return g;
-  }
-  
-for(let i=0;i<7;i++)makePerson(i);
-// A real service counter, shelves, display racks and seating areas
-const shelfMat=mat(0x6e5138),glassMat=new THREE.MeshStandardMaterial({color:0x9ec5c7,transparent:true,opacity:.22,roughness:.12});
-for(let row=0;row<2;row++){box(scene,1.15,.12,.42,shelfMat,-2.75,.85+row*.62,-.8);for(let k=0;k<4;k++){const jar=cyl(scene,.09,.09,.22,mat([0xb85c42,0xd5aa54,0x789c78,0xc9c5a9][k]),-3.12+k*.24,1.04+row*.62,-.8,12)}} 
-box(scene,1.25,1.4,.08,glassMat,2.75,1.7,-2.12);
-function addStaff(index){const g=new THREE.Group();const shirt=mat(index%2?0x315d70:0x8c4938),skinMat=mat(0xd6a27e);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.48,4,8),shirt);body.position.y=.95;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),skinMat);head.position.y=1.5;g.add(head);g.position.set(.72+index*.5,0,-.82);staffGroup.add(g)}
-for(let i=0;i<4;i++)addStaff(i);
-// Level-specific construction: cart, cafe seating, restaurant extension and branch sign
-const cartGroup=new THREE.Group();scene.add(cartGroup);
-const shopUpgradeGroup=new THREE.Group();scene.add(shopUpgradeGroup);
-box(shopUpgradeGroup,2.2,2.65,.3,wallMat,4.65,1.32,-2.42);
-box(shopUpgradeGroup,2.28,.16,.38,goldMat,4.65,2.72,-2.42);
-box(shopUpgradeGroup,1.25,1.45,.06,glassMat,4.65,1.25,-2.22);
-box(shopUpgradeGroup,.9,.22,.08,trimMat,4.65,2.25,-2.18);
-
-box(cartGroup,1.55,.78,.7,woodMat,-2.7,.55,1.1);box(cartGroup,1.7,.1,.82,goldMat,-2.7,1,1.1);
-for(const x of [-3.25,-2.15])cyl(cartGroup,.22,.22,.12,mat(0x252a2c),x,.25,1.1,16).rotation.z=Math.PI/2;
-box(cartGroup,.08,1.7,.08,trimMat,-3.35,1.7,1.1);box(cartGroup,.08,1.7,.08,trimMat,-2.05,1.7,1.1);box(cartGroup,1.55,.1,1.0,mat(0xb94f3b),-2.7,2.45,1.1);
-const cafeGroup=new THREE.Group();scene.add(cafeGroup);
-for(let i=0;i<3;i++){const x=-3.4+i*1.25;const z=2.4; cyl(cafeGroup,.43,.43,.12,woodMat,x,.78,z,20);cyl(cafeGroup,.07,.07,.72,trimMat,x,.38,z,12);for(const side of [-1,1]){box(cafeGroup,.42,.12,.42,woodMat,x+side*.63,.53,z);box(cafeGroup,.08,.5,.08,trimMat,x+side*.63,.28,z)}}
-const restaurantGroup=new THREE.Group();scene.add(restaurantGroup);
-box(restaurantGroup,3.1,2.5,.3,wallMat,4.15,1.25,-2.4);box(restaurantGroup,3.2,.2,.4,trimMat,4.15,2.55,-2.4);
-for(let i=0;i<3;i++)box(restaurantGroup,.7,1.25,.05,glassMat,3.15+i,1.35,-2.2);
-const branchGroup=new THREE.Group();scene.add(branchGroup);
-for(let i=0;i<2;i++){box(branchGroup,1.4,1.2,.3,wallMat,-4.5+i*9,.6,-4.2);box(branchGroup,1.5,.15,.35,goldMat,-4.5+i*9,1.3,-4.2)}
-
-  // Floating coin glint when a customer completes a purchase
-  const coinGroup=new THREE.Group();const coin=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.045,20),goldMat);coin.rotation.x=Math.PI/2;coinGroup.add(coin);coinGroup.visible=false;scene.add(coinGroup);
-  const clock=new THREE.Clock();let level=0,crowd=5,lastWidth=0,coinTimer=0;
-  function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);lastWidth=w}
-  const ro=new ResizeObserver(resize);ro.observe(root);resize();
-  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  renderer.domElement.addEventListener("pointerdown",function(event){
-   const rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
-   raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects([counterTap,tandoor],false)[0];
-   if(hit&&hit.object.userData.gameAction==="serve")document.getElementById("serve").click();
-   else if(hit&&hit.object.userData.gameAction==="restock")document.getElementById("restock").click();
-  },{passive:true});
-
-  window.__businessSimUpdate=function(l,c){level=Math.max(0,Math.min(4,l||0));crowd=Math.max(2,Math.min(8,c||3));cartGroup.visible=level===0;shopUpgradeGroup.visible=level>=1;cafeGroup.visible=level>=2;restaurantGroup.visible=level>=3;branchGroup.visible=level>=4;customers.forEach((o,i)=>o.visible=i<Math.max(2,Math.min(7,crowd)));staffGroup.children.forEach((o,i)=>o.visible=i<Math.min(4,window.__businessSimWorkerCount?window.__businessSimWorkerCount():0));};window.__businessSimUpdate(level,crowd);
-  function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
-   customers.forEach((g,i)=>{const d=g.userData;d.phase+=dt*7;const pace=.65+(i%4)*.08;
-    if(d.mode==="walk"){g.position.z-=dt*pace;if(g.position.z<=d.to){g.position.z=d.to;d.mode="buy";d.wait=1.6+(i%3)*.7;if(window.__businessSimCustomerPurchase&&window.__businessSimCustomerPurchase()){coinGroup.position.set(g.position.x,2.15,g.position.z-.3);coinGroup.visible=true;coinTimer=.8;}}}
-    else if(d.mode==="buy"){d.wait-=dt;if(d.wait<=0){d.mode="leave";}}
-    else {g.position.z+=dt*pace*1.12;if(g.position.z>d.from){g.position.z=d.from;g.position.x=d.side;d.mode="walk";d.to=.72+(i%3)*.12}}
-    const walking=d.mode!=="buy";d.limbs.forEach(o=>{const swing=walking?Math.sin(d.phase)*(o.kind==="leg"?.48:.3):0;o.mesh.rotation.x=swing*(o.side);});
-    g.position.y=walking?Math.abs(Math.sin(d.phase*2))*.035:0;g.rotation.y=d.mode==="leave"?Math.PI:0;
-   });
-   coinTimer-=dt;if(coinTimer<=0)coinGroup.visible=false;if(coinGroup.visible){coinGroup.position.y+=Math.sin(time*7)*.002;coinGroup.rotation.y=time*2}
-   const targetX=level>=3?0:0;camera.position.x+=(targetX+8.5-camera.position.x)*.015;
-   renderer.render(scene,camera);
-  }animate();
-  document.querySelector(".building").style.display="none";document.querySelector(".shop").style.display="none";document.querySelector(".sun").style.display="none";
-  const sceneEl=document.querySelector(".scene");sceneEl.style.background="transparent";sceneEl.style.setProperty("--unused","0");
-  const style=document.createElement("style");style.textContent=".scene:before{display:none!important}#dayLabel,#sceneLevel{z-index:4;pointer-events:none}#world3d canvas{touch-action:pan-y}";document.head.appendChild(style);
- }catch(err){console.warn("3D scene unavailable; 2D fallback remains.",err);root.style.display="none"}
-})();
-</script>
-</body></html>
+(async()=>{const root=document.getElementById("world");try{
+const T=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+const scene=new T.Scene();scene.background=new T.Color(0x8ba9a1);scene.fog=new T.Fog(0x8ba9a1,27,55);
+const camera=new T.OrthographicCamera(-12,12,9,-9,.1,100);camera.position.set(18,20,18);camera.lookAt(0,0,0);
+const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;root.appendChild(renderer.domElement);
+const mat=(c,r=.8,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+scene.add(new T.HemisphereLight(0xe3f5ff,0x566052,2.2));let sun=new T.DirectionalLight(0xffedcf,3.1);sun.position.set(-8,15,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+function box(g,w,h,d,m,x,y,z){let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+function cyl(g,r,h,m,x,y,z){let o=new T.Mesh(new T.CylinderGeometry(r,r,h,12),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o}
+const floor=box(scene,20,.25,20,mat(0xbab9a8),0,-.15,0);
+for(let x=-9;x<=9;x+=2)for(let z=-9;z<=9;z+=2)box(scene,1.94,.012,1.94,mat((x+z)%4?0xc6c4b3:0xb9b8a8),x,-.015,z);
+const walls=mat(0xe6e0d2),trim=mat(0x5a5146),glass=new T.MeshStandardMaterial({color:0x9ccbd0,roughness:.12,metalness:.12,transparent:true,opacity:.55});
+box(scene,20,3.8,.25,walls,0,1.75,-10);box(scene,.25,3.8,20,walls,-10,1.75,0);box(scene,.25,3.8,20,walls,10,1.75,0);box(scene,6,3.8,.22,walls,-7,1.75,10);
+box(scene,3.5,3,.08,glass,0,1.65,-9.82);box(scene,3.5,3,.08,glass,5,1.65,-9.82);
+box(scene,20,.22,.45,mat(0x344f4a),0,3.7,-10);box(scene,20,.22,.45,mat(0x344f4a),0,3.7,10);
+const sign=box(scene,4,.7,.16,mat(0x1e5148),0,3.3,-9.7);
+const floorDeco=mat(0xd7d1bd),shelf=mat(0x80583a),shelfEdge=mat(0xd1a66b),productColors=[0xd84e42,0xf0bd43,0x68a45f,0x8d75ba,0xe18b48,0x5e9db6,0xd9d0b4];
+const shelfGroups=[];
+function makeShelf(x,z,idx){let g=new T.Group();scene.add(g);box(g,2.2,.18,.9,shelf,x,0.45,z);for(let y=0;y<3;y++){box(g,2.18,.08,.86,shelfEdge,x,.8+y*.52,z);for(let k=0;k<7;k++){let color=productColors[(idx+k+y)%productColors.length];let p=cyl(g,.13,.22,mat(color),x-.9+k*.3,1+y*.52,z);p.scale.y=.8+(k%3)*.3}}box(g,2.3,.08,1,shelf,x,.25,z);shelfGroups.push(g);return g}
+const shelfPos=[[-6,-4],[-2,-4],[2,-4],[6,-4],[-6,0],[-2,0],[2,0],[6,0],[-6,4],[-2,4],[2,4],[6,4]];
+shelfPos.forEach((p,i)=>makeShelf(p[0],p[1],i));
+const till=mat(0x354e57,.4,.15);box(scene,2.2,.9,1,till,7.3,.48,7);box(scene,1.5,.08,.7,mat(0x9bbaae),7.3,.98,7);box(scene,.4,.35,.28,mat(0x17252d,.2),7.3,1.18,6.7);
+const cashier=new T.Group();scene.add(cashier);cyl(cashier,.2,.8,mat(0x3c6471),7.3,.8,6.1);let head=new T.Mesh(new T.SphereGeometry(.2,12,10),mat(0xd9a27c));head.position.set(7.3,1.4,6.1);cashier.add(head);
+const parking=new T.Group();scene.add(parking);const carColors=[0x477e9b,0x9b4c40,0x4e5a64,0xd0ad60,0x5b8062,0xddd9cc];
+function car(x,z,i){let g=new T.Group();parking.add(g);box(g,1.4,.45,2.35,mat(carColors[i%carColors.length],.38,.25),x,.45,z);box(g,1.05,.48,1.15,glass,x,.85,z-.12);for(let side of [-1,1])for(let end of [-1,1]){let w=cyl(g,.22,.18,mat(0x25282b),x+side*.72,.25,z+end*.72);w.rotation.z=Math.PI/2}return g}
+const cars=[];for(let i=0;i<8;i++){let x=-7+(i%4)*2.3,z=13+Math.floor(i/4)*3;box(scene,2.1,.03,4,mat(0x899b94),x,.02,z);cars.push(car(x,z,i))}
+for(let i=0;i<8;i++){box(scene,.12,.12,5,mat(0xf0e7c8),-8+i*2.2,.04,13)}
+// Automatic sliding entrance doors
+const doorL=box(scene,1.2,2.5,.08,glass,-1.1,1.25,9.84),doorR=box(scene,1.2,2.5,.08,glass,1.1,1.25,9.84);
+const customerMat=[mat(0x3f7791),mat(0x9a5346),mat(0x6c8c56),mat(0x7b6ba1),mat(0xc28a43),mat(0x4d626b)],skin=[mat(0xe1b18b),mat(0xb97e5d),mat(0x8d6048)];
+const customers=[];const states=["Spawn","WalkToEntrance","Browse","SearchProducts","TakeProduct","WalkToCashier","Queue","Pay","Exit","Despawn"];
+function person(i){let g=new T.Group();scene.add(g);let body=new T.Mesh(new T.CapsuleGeometry(.23,.55,4,8),customerMat[i%customerMat.length]);body.position.y=.85;g.add(body);let h=new T.Mesh(new T.SphereGeometry(.19,12,10),skin[i%3]);h.position.y=1.35;g.add(h);let bag=box(g,.22,.3,.1,mat(0x75563b),.28,.82,-.1);g.userData={state:"Spawn",timer:Math.random()*2,target:0,speed:.8+(i%4)*.15,phase:i};g.visible=false;customers.push(g)}
+for(let i=0;i<12;i++)person(i);
+const workers=[];for(let i=0;i<5;i++){let g=new T.Group();scene.add(g);let b=new T.Mesh(new T.CapsuleGeometry(.2,.5,4,8),mat(i===0?0x315d70:0x547b58));b.position.y=.8;g.add(b);let h=new T.Mesh(new T.SphereGeometry(.17,10,8),skin[0]);h.position.y=1.3;g.add(h);g.position.set(6+i*.6,0,6.2);workers.push(g)}
+let clock=new T.Clock(),elapsed=0,spawnTimer=0,zoom=1,panX=0,panZ=0;
+function resize(){let w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;let aspect=w/h;camera.left=-10*aspect/1.5*zoom;camera.right=10*aspect/1.5*zoom;camera.top=10/1.5*zoom;camera.bottom=-10/1.5*zoom;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(root);resize();
+let dragging=false,lastX=0,lastY=0,pinch=0;
+root.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;root.setPointerCapture(e.pointerId)});
+root.addEventListener("pointermove",e=>{if(!dragging)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;panX-=dx*.025*zoom;panZ+=dy*.025*zoom;camera.position.x=18+panX;camera.position.z=18+panZ;camera.lookAt(panX,0,panZ)});
+root.addEventListener("pointerup",()=>dragging=false);root.addEventListener("wheel",e=>{zoom=Math.max(.65,Math.min(1.65,zoom+e.deltaY*.001));resize()},{passive:true});
+let pointerStart=null;root.addEventListener("click",()=>{});
+window.__smeBuild=()=>{let unlocked=window.__smeGetDepartments?.()||[0];shelfGroups.forEach((g,i)=>{g.visible=i<unlocked.length+3});cars.forEach((g,i)=>g.visible=i<(window.__smeGetParking?.()||4))};
+window.__smeSpawn=()=>{let g=customers.find(c=>!c.visible);if(!g)return;g.visible=true;g.userData.state="WalkToEntrance";g.position.set(-1,0,14);g.userData.timer=0;g.userData.target=0;window.__smeState().queue++};
+function nextState(g,state){g.userData.state=state;g.userData.timer=0}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);elapsed+=dt;spawnTimer+=dt;
+if(spawnTimer>3.5){spawnTimer=0;window.__smeSpawn()}
+customers.forEach((g,i)=>{if(!g.visible)return;let d=g.userData;d.timer+=dt;let target;
+switch(d.state){
+case"Spawn":nextState(g,"WalkToEntrance");break;
+case"WalkToEntrance":target=new T.Vector3(-1,0,8.7);break;
+case"Browse":case"SearchProducts":if(d.timer>1.8)nextState(g,"TakeProduct");break;
+case"TakeProduct":if(d.timer>.65)nextState(g,"WalkToCashier");break;
+case"WalkToCashier":target=new T.Vector3(6.5,0,7);break;
+case"Queue":if(d.timer>1.2)nextState(g,"Pay");break;
+case"Pay":if(d.timer>.8){window.__smePurchase?.();nextState(g,"Exit")}break;
+case"Exit":target=new T.Vector3(-1,0,14);break;
+case"Despawn":g.visible=false;break;
+}
+if(d.state==="WalkToEntrance"||d.state==="WalkToCashier"||d.state==="Exit"){let v=new T.Vector3(target.x-g.position.x,0,target.z-g.position.z);if(v.length()<.2){if(d.state==="WalkToEntrance")nextState(g,"Browse");else if(d.state==="WalkToCashier")nextState(g,"Queue");else nextState(g,"Despawn")}else{v.normalize();g.position.addScaledVector(v,dt*d.speed);g.rotation.y=Math.atan2(v.x,v.z);}}
+if(d.state==="Browse"&&d.timer>.7)nextState(g,"SearchProducts");
+});
+doorL.position.x=-1.1-Math.sin(elapsed*2)*.15;doorR.position.x=1.1+Math.sin(elapsed*2)*.15;
+workers.forEach((w,i)=>{w.visible=i<(window.__smeWorkerCount?.()||2);w.position.x=6+(i%3)*.6+Math.sin(elapsed+i)*.08;});
+renderer.render(scene,camera)}
+window.__smeBuild();animate();}catch(e){console.warn("3D engine unavailable",e);root.innerHTML='<div style="padding:35px;text-align:center;color:#18342e">3D view could not load. Check your internet connection and reopen the game.</div>'}})();
+</script></body></html>
