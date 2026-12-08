@@ -14,7 +14,7 @@ def test_mini_app_is_supermarket_tycoon_game_only():
     for department in ("Bakery", "Dairy", "Meat", "Seafood", "Frozen Foods",
                        "Drinks", "Snacks", "Cosmetics", "Electronics"):
         assert department in source
-    for feature in ("Research Tree", "Facebook Ads", "Instagram Ads",
+    for feature in ("RESEARCH TREE", "Facebook Ads", "Instagram Ads",
                     "TV Ads", "Radio Ads", "City Billboards",
                     "Parking Capacity", "Worker Productivity",
                     "localStorage", "Telegram.WebApp", "@juklep24_bot"):
