@@ -7,6 +7,7 @@ def test_mini_app_is_supermarket_tycoon_game_only():
     assert "three.module.js" in source
     assert "OrthographicCamera" in source
     assert "WalkToEntrance" in source
+    assert "WalkToShelf" in source
     assert "SearchProducts" in source
     assert "WalkToCashier" in source
     assert "Queue" in source and "Pay" in source and "Despawn" in source
