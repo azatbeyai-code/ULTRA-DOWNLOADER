@@ -19,7 +19,7 @@ main{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between
 </head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">J.</div><div><b>JUKLEP24 BUSINESS</b><small>@juklep24_bot · TYCOON SIMULATOR</small></div></div><select class="lang" id="lang" aria-label="Language"><option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option></select></header>
-<section class="hero"><div class="scene"><div class="sun"></div><div class="building"></div><div class="scene-label" id="dayLabel">1-KUN · BOSHLANISH</div><div class="shop" id="shopArt">🛒</div><div class="scene-level" id="sceneLevel">KO‘CHA SAVDOSI</div></div><div class="hero-info"><div class="level-line"><small id="chapter">BIZNESINGIZNING BOSHLANISHI</small><span id="goal">Maqsad: katta restoran</span></div><h1 id="stageName">Ko‘cha somsa savdosi</h1><p id="stageDesc">Kichik aravacha, birinchi somsalar va katta orzular. Mijozlarni kutib oling!</p></div></section>
+<section class="hero"><div class="scene"><div id="world3d" aria-label="Animated 3D samsa shop and customers"></div><div class="sun"></div><div class="building"></div><div class="scene-label" id="dayLabel">1-KUN · BOSHLANISH</div><div class="shop" id="shopArt">🛒</div><div class="scene-level" id="sceneLevel">KO‘CHA SAVDOSI</div></div><div class="hero-info"><div class="level-line"><small id="chapter">BIZNESINGIZNING BOSHLANISHI</small><span id="goal">Maqsad: katta restoran</span></div><h1 id="stageName">Ko‘cha somsa savdosi</h1><p id="stageDesc">Kichik aravacha, birinchi somsalar va katta orzular. Mijozlarni kutib oling!</p></div></section>
 <section class="stats">
 <div class="stat"><small>💰 <span id="cashLabel">BALANS</span></small><b id="cash">500 so‘m</b></div>
 <div class="stat"><small>⭐ <span id="repLabel">OBRO‘</span></small><b id="rep">10/100</b></div>
@@ -57,6 +57,7 @@ function money(n){return Math.round(n).toLocaleString(lang==="en"?"en-US":"ru-RU
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(function(){$("toast").classList.remove("show")},2300)}
 function maxLevel(){return Math.min(state.level,4)}
 function render(){
+window.__businessSimUpdate&&window.__businessSimUpdate(state.level,Math.max(3,Math.min(8,Math.round(2+state.rep/18+state.workers*.6+(state.level*1.2)))));
 t=copy[lang];document.documentElement.lang=lang;
 $("dayLabel").textContent=state.day+t.day+" · "+t.dayTag;$("goal").textContent=t.goal;$("chapter").textContent=t.chapter;
 $("cashLabel").textContent=t.cash;$("repLabel").textContent=t.rep;$("stockLabel").textContent=t.stock;$("staffLabel").textContent=t.staff;
@@ -99,4 +100,91 @@ state.day++;state.todayCustomers=0;state.served=0;state.revenue=0;state.spent=0;
 $("reset").addEventListener("click",function(){if(confirm(t.resetConfirm)){state=fresh();save();render();toast(t.greeting)}});
 render();if(tg&&tg.BackButton){try{tg.BackButton.hide()}catch(e){}}
 })();
-</script></body></html>
+</script>
+<script type="module">
+(async function(){
+ const root=document.getElementById("world3d");if(!root)return;
+ try{
+  const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x304650);scene.fog=new THREE.Fog(0x304650,12,25);
+  const camera=new THREE.PerspectiveCamera(37,1,.1,60);camera.position.set(8.5,7.4,10.5);camera.lookAt(0,1.1,0);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
+  Object.assign(root.style,{position:"absolute",inset:"0",zIndex:"1",overflow:"hidden"});renderer.domElement.style.cssText="width:100%;height:100%;display:block";
+  const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+  const groundMat=mat(0x69736b),tileMat=mat(0x8c8b7d),wallMat=mat(0xc5a77d),trimMat=mat(0x503c2d),woodMat=mat(0x805437),goldMat=mat(0xe7b65f,.35,.25);
+  scene.add(new THREE.HemisphereLight(0xc8e5ff,0x4c3c2d,2.0));
+  const sun=new THREE.DirectionalLight(0xffe0ad,3.0);sun.position.set(-4,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-9;sun.shadow.camera.right=9;sun.shadow.camera.top=9;sun.shadow.camera.bottom=-9;scene.add(sun);
+  function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+  function cyl(parent,rt,rb,h,material,x,y,z,seg=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(18,16),groundMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+  for(let i=-5;i<=5;i++){const line=box(scene,.018,.008,13,mat(0x9b9b88),i*.85,.005,1.1);line.castShadow=false}
+  // Shop facade, awning, counter and warm lit window
+  box(scene,7.2,3.7,.38,wallMat,0,1.85,-2.5);
+  box(scene,7.5,.24,.55,trimMat,0,3.78,-2.5);
+  box(scene,2.65,1.65,.12,mat(0x344d52,.3),-1.25,1.85,-2.27);
+  box(scene,2.42,1.4,.035,mat(0xf0c879,.3),-1.25,1.85,-2.18);
+  for(let x=-2.1;x<0;x+=.48)box(scene,.035,1.38,.045,trimMat,x,1.85,-2.12);
+  box(scene,2.7,.1,.22,trimMat,-1.25,1.04,-2.08);
+  // Roof canopy with alternating fabric panels
+  const canopy=box(scene,7.4,.16,1.55,mat(0x9e4938),0,3.15,-1.55);
+  for(let i=0;i<10;i++){const stripe=box(scene,.36,.18,1.58,i%2?mat(0xf1d8ad):mat(0xb74f3b),-3.25+i*.72,3.16,-1.55);stripe.rotation.z=-.015}
+  box(scene,7.3,.12,.12,trimMat,0,2.34,-.72);
+  // Shop sign
+  box(scene,2.7,.58,.13,mat(0x243b39),0,4.05,-2.25);
+  const signCanvas=document.createElement("canvas");signCanvas.width=512;signCanvas.height=128;const ctx=signCanvas.getContext("2d");ctx.fillStyle="#263d37";ctx.fillRect(0,0,512,128);ctx.fillStyle="#f5d18d";ctx.font="bold 62px Arial";ctx.textAlign="center";ctx.fillText("ISSIQ SOMSA",256,84);
+  const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.55,.52),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,4.05,-2.17);scene.add(sign);
+  // Counter and food display
+  box(scene,3.5,1.05,.82,woodMat,0,.58,-.15);box(scene,3.58,.12,.9,mat(0x493326),0,1.14,-.15);
+  box(scene,3.05,.42,.68,mat(0x9cc3c0,.25),0,1.42,-.18);
+  for(let i=0;i<7;i++){const samsa=new THREE.Mesh(new THREE.ConeGeometry(.19,.28,4),mat(i%2?0xc98b42:0xe6b45e),);samsa.position.set(-1.22+i*.4,1.42,-.12);samsa.rotation.y=Math.PI/4;samsa.castShadow=true;scene.add(samsa)}
+  // Tandoor oven
+  cyl(scene,.56,.68,1.25,mat(0x9b5939),2.65,.62,-1.45,20);cyl(scene,.52,.58,.15,mat(0x382d27),2.65,1.28,-1.45,20);
+  const fire=new THREE.PointLight(0xff8a37,2,3);fire.position.set(2.65,1.05,-1.1);scene.add(fire);
+  // Sidewalk planters and benches
+  for(const x of [-4.1,4.1]){box(scene,.58,.48,.58,mat(0x80513a),x,.24,-.1);for(let k=0;k<5;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.19,.75,6),mat(k%2?0x477b50:0x65915a));leaf.position.set(x+(Math.random()-.5)*.3,.8+(Math.random()*.2),-.1+(Math.random()-.5)*.3);leaf.rotation.z=(Math.random()-.5)*.7;scene.add(leaf)}}
+  for(let z=2;z<5;z+=1.3){box(scene,3.2,.12,.7,woodMat,-3,.58,z);for(const x of [-4.35,-1.65])box(scene,.12,.55,.12,trimMat,x,.3,z)}
+  const skin=[0xe7b995,0xc88f68,0x986747,0xf0c8a2,0x80563e],shirts=[0x315f79,0x9b493e,0x54764d,0x6d5a91,0xc18b43,0x4b6466,0xd4d1c5],pants=[0x273746,0x41464b,0x5c4b3e,0x263d3c];
+  const customerMats={skin:skin.map(c=>mat(c)),shirt:shirts.map(c=>mat(c)),pants:pants.map(c=>mat(c)),hair:[mat(0x30251f),mat(0x514034),mat(0x1e2024)]};
+  const customers=[];
+  function makePerson(i){
+   const g=new THREE.Group();const pick=(a)=>a[(i*7+Math.floor(i/3))%a.length];
+   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,4,8),pick(customerMats.shirt));torso.position.y=1.08;torso.castShadow=true;g.add(torso);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),pick(customerMats.skin));head.position.y=1.66;head.scale.set(.86,1.05,.9);head.castShadow=true;g.add(head);
+   const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,12,8,0,Math.PI*2,0,Math.PI*.52),pick(customerMats.hair));hair.position.set(0,1.73,-.012);hair.castShadow=true;g.add(hair);
+   const legGeo=new THREE.CapsuleGeometry(.075,.43,3,6),armGeo=new THREE.CapsuleGeometry(.065,.38,3,6);
+   const limbs=[];
+   for(const side of [-1,1]){const leg=new THREE.Mesh(legGeo,pick(customerMats.pants));leg.position.set(side*.105,.48,0);leg.castShadow=true;g.add(leg);limbs.push({mesh:leg,side,kind:"leg"});
+    const arm=new THREE.Mesh(armGeo,pick(customerMats.shirt));arm.position.set(side*.28,1.08,0);arm.rotation.z=side*.18;arm.castShadow=true;g.add(arm);limbs.push({mesh:arm,side,kind:"arm"});
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),pick(customerMats.skin));hand.position.set(side*.29,.82,0);g.add(hand);
+   }
+   // A small shoulder bag makes the crowd feel less repetitive
+   if(i%3===0){const bag=box(g,.22,.3,.1,mat(0x79583c),-.28,1.05,-.13);bag.rotation.z=-.1}
+   g.userData={limbs,phase:i*.8,mode:"walk",wait:0,from:3.9+(i%3)*.35,to:.85+(i%3)*.1,side:(i%5-2)*.62};
+   g.position.set(g.userData.side,0,g.userData.from);scene.add(g);customers.push(g);return g;
+  }
+  for(let i=0;i<7;i++)makePerson(i);
+  // Floating coin glint when a customer completes a purchase
+  const coinGroup=new THREE.Group();const coin=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.045,20),goldMat);coin.rotation.x=Math.PI/2;coinGroup.add(coin);coinGroup.visible=false;scene.add(coinGroup);
+  const clock=new THREE.Clock();let level=0,crowd=5,lastWidth=0,coinTimer=0;
+  function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);lastWidth=w}
+  const ro=new ResizeObserver(resize);ro.observe(root);resize();
+  window.__businessSimUpdate=function(l,c){level=Math.max(0,Math.min(4,l||0));crowd=Math.max(2,Math.min(8,c||3));};
+  function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
+   customers.forEach((g,i)=>{const d=g.userData;d.phase+=dt*7;const pace=.65+(i%4)*.08;
+    if(d.mode==="walk"){g.position.z-=dt*pace;if(g.position.z<=d.to){g.position.z=d.to;d.mode="buy";d.wait=1.6+(i%3)*.7;coinGroup.position.set(g.position.x,2.15,g.position.z-.3);coinGroup.visible=true;coinTimer=.8}}
+    else if(d.mode==="buy"){d.wait-=dt;if(d.wait<=0){d.mode="leave";}}
+    else {g.position.z+=dt*pace*1.12;if(g.position.z>d.from){g.position.z=d.from;g.position.x=d.side;d.mode="walk";d.to=.72+(i%3)*.12}}
+    const walking=d.mode!=="buy";d.limbs.forEach(o=>{const swing=walking?Math.sin(d.phase)*(o.kind==="leg"?.48:.3):0;o.mesh.rotation.x=swing*(o.side);});
+    g.position.y=walking?Math.abs(Math.sin(d.phase*2))*.035:0;g.rotation.y=d.mode==="leave"?Math.PI:0;
+   });
+   coinTimer-=dt;if(coinTimer<=0)coinGroup.visible=false;if(coinGroup.visible){coinGroup.position.y+=Math.sin(time*7)*.002;coinGroup.rotation.y=time*2}
+   const targetX=level>=3?0:0;camera.position.x+=(targetX+8.5-camera.position.x)*.015;
+   renderer.render(scene,camera);
+  }animate();
+  document.querySelector(".building").style.display="none";document.querySelector(".shop").style.display="none";document.querySelector(".sun").style.display="none";
+  const sceneEl=document.querySelector(".scene");sceneEl.style.background="transparent";sceneEl.style.setProperty("--unused","0");
+  const style=document.createElement("style");style.textContent=".scene:before{display:none!important}#dayLabel,#sceneLevel{z-index:4;pointer-events:none}#world3d canvas{touch-action:pan-y}";document.head.appendChild(style);
+ }catch(err){console.warn("3D scene unavailable; 2D fallback remains.",err);root.style.display="none"}
+})();
+</script>
+</body></html>
