@@ -201,6 +201,12 @@ function addStaff(index){const g=new THREE.Group();const shirt=mat(index%2?0x315
 for(let i=0;i<4;i++)addStaff(i);
 // Level-specific construction: cart, cafe seating, restaurant extension and branch sign
 const cartGroup=new THREE.Group();scene.add(cartGroup);
+const shopUpgradeGroup=new THREE.Group();scene.add(shopUpgradeGroup);
+box(shopUpgradeGroup,2.2,2.65,.3,wallMat,4.65,1.32,-2.42);
+box(shopUpgradeGroup,2.28,.16,.38,goldMat,4.65,2.72,-2.42);
+box(shopUpgradeGroup,1.25,1.45,.06,glassMat,4.65,1.25,-2.22);
+box(shopUpgradeGroup,.9,.22,.08,trimMat,4.65,2.25,-2.18);
+
 box(cartGroup,1.55,.78,.7,woodMat,-2.7,.55,1.1);box(cartGroup,1.7,.1,.82,goldMat,-2.7,1,1.1);
 for(const x of [-3.25,-2.15])cyl(cartGroup,.22,.22,.12,mat(0x252a2c),x,.25,1.1,16).rotation.z=Math.PI/2;
 box(cartGroup,.08,1.7,.08,trimMat,-3.35,1.7,1.1);box(cartGroup,.08,1.7,.08,trimMat,-2.05,1.7,1.1);box(cartGroup,1.55,.1,1.0,mat(0xb94f3b),-2.7,2.45,1.1);
@@ -217,7 +223,7 @@ for(let i=0;i<2;i++){box(branchGroup,1.4,1.2,.3,wallMat,-4.5+i*9,.6,-4.2);box(br
   const clock=new THREE.Clock();let level=0,crowd=5,lastWidth=0,coinTimer=0;
   function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);lastWidth=w}
   const ro=new ResizeObserver(resize);ro.observe(root);resize();
-  window.__businessSimUpdate=function(l,c){level=Math.max(0,Math.min(4,l||0));crowd=Math.max(2,Math.min(8,c||3));cartGroup.visible=level===0;cafeGroup.visible=level>=2;restaurantGroup.visible=level>=3;branchGroup.visible=level>=4;staffGroup.children.forEach((o,i)=>o.visible=i<Math.min(4,window.__businessSimWorkerCount?window.__businessSimWorkerCount():0));};window.__businessSimUpdate(level,crowd);
+  window.__businessSimUpdate=function(l,c){level=Math.max(0,Math.min(4,l||0));crowd=Math.max(2,Math.min(8,c||3));cartGroup.visible=level===0;shopUpgradeGroup.visible=level>=1;cafeGroup.visible=level>=2;restaurantGroup.visible=level>=3;branchGroup.visible=level>=4;customers.forEach((o,i)=>o.visible=i<Math.max(2,Math.min(7,crowd)));staffGroup.children.forEach((o,i)=>o.visible=i<Math.min(4,window.__businessSimWorkerCount?window.__businessSimWorkerCount():0));};window.__businessSimUpdate(level,crowd);
   function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
    customers.forEach((g,i)=>{const d=g.userData;d.phase+=dt*7;const pace=.65+(i%4)*.08;
     if(d.mode==="walk"){g.position.z-=dt*pace;if(g.position.z<=d.to){g.position.z=d.to;d.mode="buy";d.wait=1.6+(i%3)*.7;coinGroup.position.set(g.position.x,2.15,g.position.z-.3);coinGroup.visible=true;coinTimer=.8;if(window.__businessSimCustomerPurchase)window.__businessSimCustomerPurchase();}}
