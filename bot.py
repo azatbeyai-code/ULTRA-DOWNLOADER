@@ -600,12 +600,12 @@ async def make_images_file(paths,fmt,out):
         sheet.save(out,format=fmt,quality=95)
 
 async def main():
-    cfg=Config.from_env(); init_db()
-    bot=Bot(token=cfg.bot_token); dp=Dispatcher()
-    downloader=VideoDownloader(cfg)
-    public_dir=cfg.temp_dir / "qr_public"
+    # Bind the hosting health/Web endpoint before database cleanup or Telegram setup.
+    # FadeHost requires the process to listen on PORT (normally 8080) and 0.0.0.0.
+    port=int(os.getenv("PORT","8080"))
+    temp_dir=Path(os.getenv("TEMP_DIR","temp"))
+    public_dir=temp_dir / "qr_public"
     public_dir.mkdir(parents=True,exist_ok=True)
-    await cleanup_expired(public_dir)
     app=web.Application()
     app["public_dir"]=public_dir
     app.router.add_get("/qr-media/{token}",serve_media)
@@ -618,8 +618,13 @@ async def main():
     app.router.add_get("/miniapp",mini_app_page)
     web_runner=web.AppRunner(app)
     await web_runner.setup()
-    await web.TCPSite(web_runner,"0.0.0.0",cfg.port).start()
-    log.info("Mini App and public media server listening on port %s",cfg.port)
+    await web.TCPSite(web_runner,"0.0.0.0",port).start()
+    log.info("Mini App and public media server listening on 0.0.0.0:%s",port)
+
+    cfg=Config.from_env(); init_db()
+    bot=Bot(token=cfg.bot_token); dp=Dispatcher()
+    downloader=VideoDownloader(cfg)
+    await cleanup_expired(public_dir)
 
     async def qr_cleanup_loop():
         while True:
