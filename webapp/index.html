@@ -15,6 +15,33 @@ main{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action{min-height:58px;border:1px solid #40545e;background:linear-gradient(145deg,#2a3c46,#21313a);border-radius:12px;color:#edf2f0;text-align:left;padding:10px;font-size:11px;font-weight:800;line-height:1.35}.action em{display:block;font-style:normal;font-size:18px;margin-bottom:4px}.action.primary{grid-column:1/-1;min-height:60px;background:linear-gradient(100deg,#dca64e,#ba793b);border:0;color:#1b2427;text-align:center;font-size:14px;box-shadow:0 8px 18px #b879382b}.action:disabled{opacity:.4}.action:active{transform:scale(.985)}.slider-wrap{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-bottom:8px}.slider-wrap b{font-size:14px;color:var(--gold)}input[type=range]{width:100%;accent-color:var(--gold)}.menu-list{display:grid;gap:7px}.menu-row{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;background:#23343e;border-radius:10px;font-size:11px}.menu-row span{color:#b8c6c9}.menu-row b{color:var(--gold)}.log{font-size:11px;line-height:1.6;color:#b5c3c7;white-space:pre-line;min-height:18px}.notice{font-size:11px;line-height:1.5;color:var(--gold);min-height:17px;margin-top:9px}.end{width:100%;padding:13px;border-radius:12px;border:1px solid #4d626c;background:#21343d;color:#f2e8d7;font-weight:850;font-size:12px;margin-top:3px}.reset{display:block;margin:10px auto;border:0;background:transparent;color:#80939d;font-size:10px;padding:8px}.footer{text-align:center;color:#82939c;font-size:10px;margin:19px 0 6px}.footer b{color:#d8b06b}.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#f1f3ec;color:#1d2b30;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:800;box-shadow:0 8px 24px #0005;transition:.2s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 @keyframes arrive{from{transform:translateY(8px) scale(.8);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
 @media(min-width:520px){.stats{grid-template-columns:repeat(4,1fr)}.scene{height:205px}.shop{font-size:96px}}
+
+/* Immersive tycoon game presentation */
+.scene{height:250px!important;overflow:hidden;border-bottom:1px solid #465c61}
+.hero{border-color:#52666b;box-shadow:0 18px 42px #0006}
+.hero-info{padding:10px 14px 13px;background:linear-gradient(180deg,#1b2a32,#17242c)}
+.hero-info p{display:none}
+.hero h1{font-size:17px;margin:4px 0 0}
+.level-line small{font-size:9px}
+.stats{gap:6px;margin:9px 0}
+.stat{padding:9px 10px;border-radius:11px;background:linear-gradient(145deg,#263943,#1a2931)}
+.stat small{font-size:9px;margin-bottom:5px}
+.stat b{font-size:14px}
+.card{padding:11px;margin:8px 0;border-radius:13px;background:linear-gradient(145deg,#202f38,#17252d)}
+.card-head{margin-bottom:9px}
+.card h2{font-size:11px}
+.actions{gap:7px}
+.action{min-height:53px;padding:8px;font-size:10px;border-radius:11px}
+.action em{font-size:16px;margin-bottom:2px}
+.action.primary{min-height:53px;font-size:12px}
+.people{min-height:32px}
+.person{width:29px;height:29px;font-size:16px}
+.menu-row{padding:7px 9px;font-size:10px}
+#report{font-size:10px}
+.end{background:linear-gradient(100deg,#d9a44f,#a96d36);color:#1b2528;border:0}
+#world3d{touch-action:pan-y}
+@media(min-width:520px){.scene{height:285px!important}}
+
 </style>
 </head>
 <body><main>
@@ -98,6 +125,8 @@ state.report=t.daySummary+"\n"+t.sold+": "+state.served+"\n"+t.revenue+": "+mone
 state.day++;state.todayCustomers=0;state.served=0;state.revenue=0;state.spent=0;save();render();toast(t.endToast);
 });
 $("reset").addEventListener("click",function(){if(confirm(t.resetConfirm)){state=fresh();save();render();toast(t.greeting)}});
+window.__businessSimCustomerPurchase=function(){if(state.stock<=0)return false;var earned=state.price;state.stock--;state.cash+=earned;state.revenue+=earned;state.served++;state.todayCustomers++;state.rep=Math.min(100,state.rep+(state.price<=32?0.18:0.08));state.report=t.sold+": 1 · "+t.revenue+": "+money(earned);save();render();return true;};
+window.__businessSimWorkerCount=function(){return state.workers;};
 render();if(tg&&tg.BackButton){try{tg.BackButton.hide()}catch(e){}}
 })();
 </script>
@@ -145,7 +174,7 @@ render();if(tg&&tg.BackButton){try{tg.BackButton.hide()}catch(e){}}
   for(let z=2;z<5;z+=1.3){box(scene,3.2,.12,.7,woodMat,-3,.58,z);for(const x of [-4.35,-1.65])box(scene,.12,.55,.12,trimMat,x,.3,z)}
   const skin=[0xe7b995,0xc88f68,0x986747,0xf0c8a2,0x80563e],shirts=[0x315f79,0x9b493e,0x54764d,0x6d5a91,0xc18b43,0x4b6466,0xd4d1c5],pants=[0x273746,0x41464b,0x5c4b3e,0x263d3c];
   const customerMats={skin:skin.map(c=>mat(c)),shirt:shirts.map(c=>mat(c)),pants:pants.map(c=>mat(c)),hair:[mat(0x30251f),mat(0x514034),mat(0x1e2024)]};
-  const customers=[];
+  const customers=[];const stageDecor=new THREE.Group();scene.add(stageDecor);const staffGroup=new THREE.Group();scene.add(staffGroup);
   function makePerson(i){
    const g=new THREE.Group();const pick=(a)=>a[(i*7+Math.floor(i/3))%a.length];
    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,4,8),pick(customerMats.shirt));torso.position.y=1.08;torso.castShadow=true;g.add(torso);
@@ -162,16 +191,36 @@ render();if(tg&&tg.BackButton){try{tg.BackButton.hide()}catch(e){}}
    g.userData={limbs,phase:i*.8,mode:"walk",wait:0,from:3.9+(i%3)*.35,to:.85+(i%3)*.1,side:(i%5-2)*.62};
    g.position.set(g.userData.side,0,g.userData.from);scene.add(g);customers.push(g);return g;
   }
-  for(let i=0;i<7;i++)makePerson(i);
+  
+for(let i=0;i<7;i++)makePerson(i);
+// A real service counter, shelves, display racks and seating areas
+const shelfMat=mat(0x6e5138),glassMat=new THREE.MeshStandardMaterial({color:0x9ec5c7,transparent:true,opacity:.22,roughness:.12});
+for(let row=0;row<2;row++){box(scene,1.15,.12,.42,shelfMat,-2.75,.85+row*.62,-.8);for(let k=0;k<4;k++){const jar=cyl(scene,.09,.09,.22,mat([0xb85c42,0xd5aa54,0x789c78,0xc9c5a9][k]),-3.12+k*.24,1.04+row*.62,-.8,12)}} 
+box(scene,1.25,1.4,.08,glassMat,2.75,1.7,-2.12);
+function addStaff(index){const g=new THREE.Group();const shirt=mat(index%2?0x315d70:0x8c4938),skinMat=mat(0xd6a27e);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.48,4,8),shirt);body.position.y=.95;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),skinMat);head.position.y=1.5;g.add(head);g.position.set(.72+index*.5,0,-.82);staffGroup.add(g)}
+for(let i=0;i<4;i++)addStaff(i);
+// Level-specific construction: cart, cafe seating, restaurant extension and branch sign
+const cartGroup=new THREE.Group();scene.add(cartGroup);
+box(cartGroup,1.55,.78,.7,woodMat,-2.7,.55,1.1);box(cartGroup,1.7,.1,.82,goldMat,-2.7,1,1.1);
+for(const x of [-3.25,-2.15])cyl(cartGroup,.22,.22,.12,mat(0x252a2c),x,.25,1.1,16).rotation.z=Math.PI/2;
+box(cartGroup,.08,1.7,.08,trimMat,-3.35,1.7,1.1);box(cartGroup,.08,1.7,.08,trimMat,-2.05,1.7,1.1);box(cartGroup,1.55,.1,1.0,mat(0xb94f3b),-2.7,2.45,1.1);
+const cafeGroup=new THREE.Group();scene.add(cafeGroup);
+for(let i=0;i<3;i++){const x=-3.4+i*1.25;const z=2.4; cyl(cafeGroup,.43,.43,.12,woodMat,x,.78,z,20);cyl(cafeGroup,.07,.07,.72,trimMat,x,.38,z,12);for(const side of [-1,1]){box(cafeGroup,.42,.12,.42,woodMat,x+side*.63,.53,z);box(cafeGroup,.08,.5,.08,trimMat,x+side*.63,.28,z)}}
+const restaurantGroup=new THREE.Group();scene.add(restaurantGroup);
+box(restaurantGroup,3.1,2.5,.3,wallMat,4.15,1.25,-2.4);box(restaurantGroup,3.2,.2,.4,trimMat,4.15,2.55,-2.4);
+for(let i=0;i<3;i++)box(restaurantGroup,.7,1.25,.05,glassMat,3.15+i,1.35,-2.2);
+const branchGroup=new THREE.Group();scene.add(branchGroup);
+for(let i=0;i<2;i++){box(branchGroup,1.4,1.2,.3,wallMat,-4.5+i*9,.6,-4.2);box(branchGroup,1.5,.15,.35,goldMat,-4.5+i*9,1.3,-4.2)}
+
   // Floating coin glint when a customer completes a purchase
   const coinGroup=new THREE.Group();const coin=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.045,20),goldMat);coin.rotation.x=Math.PI/2;coinGroup.add(coin);coinGroup.visible=false;scene.add(coinGroup);
   const clock=new THREE.Clock();let level=0,crowd=5,lastWidth=0,coinTimer=0;
   function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);lastWidth=w}
   const ro=new ResizeObserver(resize);ro.observe(root);resize();
-  window.__businessSimUpdate=function(l,c){level=Math.max(0,Math.min(4,l||0));crowd=Math.max(2,Math.min(8,c||3));};
+  window.__businessSimUpdate=function(l,c){level=Math.max(0,Math.min(4,l||0));crowd=Math.max(2,Math.min(8,c||3));cartGroup.visible=level===0;cafeGroup.visible=level>=2;restaurantGroup.visible=level>=3;branchGroup.visible=level>=4;staffGroup.children.forEach((o,i)=>o.visible=i<Math.min(4,window.__businessSimWorkerCount?window.__businessSimWorkerCount():0));};
   function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
    customers.forEach((g,i)=>{const d=g.userData;d.phase+=dt*7;const pace=.65+(i%4)*.08;
-    if(d.mode==="walk"){g.position.z-=dt*pace;if(g.position.z<=d.to){g.position.z=d.to;d.mode="buy";d.wait=1.6+(i%3)*.7;coinGroup.position.set(g.position.x,2.15,g.position.z-.3);coinGroup.visible=true;coinTimer=.8}}
+    if(d.mode==="walk"){g.position.z-=dt*pace;if(g.position.z<=d.to){g.position.z=d.to;d.mode="buy";d.wait=1.6+(i%3)*.7;coinGroup.position.set(g.position.x,2.15,g.position.z-.3);coinGroup.visible=true;coinTimer=.8;if(window.__businessSimCustomerPurchase)window.__businessSimCustomerPurchase();}}
     else if(d.mode==="buy"){d.wait-=dt;if(d.wait<=0){d.mode="leave";}}
     else {g.position.z+=dt*pace*1.12;if(g.position.z>d.from){g.position.z=d.from;g.position.x=d.side;d.mode="walk";d.to=.72+(i%3)*.12}}
     const walking=d.mode!=="buy";d.limbs.forEach(o=>{const swing=walking?Math.sin(d.phase)*(o.kind==="leg"?.48:.3):0;o.mesh.rotation.x=swing*(o.side);});
