@@ -17,7 +17,7 @@ def test_mini_app_is_supermarket_tycoon_game_only():
     for feature in ("RESEARCH TREE", "Facebook Ads", "Instagram Ads",
                     "TV Ads", "Radio Ads", "City Billboards",
                     "Parking Capacity", "Worker Productivity",
-                    "localStorage", "Telegram.WebApp", "@juklep24_bot"):
+                    "localStorage", "window.Telegram?.WebApp", "@juklep24_bot"):
         assert feature in source
     for role in ("Cashier", "Stocker", "Cleaner", "Manager", "Security Guard"):
         assert role in source
