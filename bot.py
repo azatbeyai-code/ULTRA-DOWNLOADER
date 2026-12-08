@@ -208,7 +208,7 @@ def tr(uid,key,**kwargs):
 
 def main_keyboard(uid):
     rows=[
-      [KeyboardButton(text="📱 Mini App",web_app=WebAppInfo(url=WEB_APP_URL))],
+      [KeyboardButton(text="🎮 Biznes simulyator",web_app=WebAppInfo(url=WEB_APP_URL))],
       [KeyboardButton(text=tr(uid,"video")),KeyboardButton(text=tr(uid,"audio"))],
       [KeyboardButton(text=tr(uid,"bg")),KeyboardButton(text=tr(uid,"restore"))],[KeyboardButton(text=tr(uid,"repeat"))],
       [KeyboardButton(text=tr(uid,"convert"))],[KeyboardButton(text=tr(uid,"nick"))],[KeyboardButton(text=tr(uid,"qr"))],[KeyboardButton(text=tr(uid,"resume"))],[KeyboardButton(text=tr(uid,"draw"))],[KeyboardButton(text=tr(uid,"help"))]
