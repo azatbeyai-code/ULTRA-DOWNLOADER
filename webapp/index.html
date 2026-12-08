@@ -71,7 +71,7 @@ document.querySelectorAll("[data-ad]").forEach(b=>b.onclick=()=>{let i=+b.datase
 function upgrade(kind,c){if(s.cash<c)return toast("Not enough cash");s.cash-=c;s.expenses+=c;s.upgrades++;xp(10);window.__smeBuild?.();save();render();toast(kind+" upgraded")}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 function spawnCustomer(){if(!window.__smeSpawn)return;window.__smeSpawn()}
-window.__smePurchase=function(){if(s.inventory<=0)return false;let amount=18+s.research.sales*4;s.inventory--;s.cash+=amount;s.revenue+=amount;s.customers++;s.queue=Math.max(0,s.queue-1);s.satisfaction=Math.min(100,s.satisfaction+(s.queue<3?0.1:-.2));xp(1);if(s.customers>=100&&!s.achievements.includes("100 Customers"))s.achievements.push("100 Customers");if(s.revenue>=1000&&!s.achievements.includes("Millionaire"))s.achievements.push("Millionaire");if(s.customers===1)s.achievements.push("First Sale");if(s.customers>=1000&&!s.achievements.includes("1000 Customers"))s.achievements.push("1000 Customers");save();render();return true};
+window.__smePurchase=function(customerSpend=18){if(s.inventory<=0)return false;let amount=Math.max(8,Math.min(customerSpend,customerSpend+s.research.sales*4));s.inventory--;s.cash+=amount;s.revenue+=amount;s.customers++;s.queue=Math.max(0,s.queue-1);s.satisfaction=Math.min(100,s.satisfaction+(s.queue<3?0.1:-.2));xp(1);if(s.customers>=100&&!s.achievements.includes("100 Customers"))s.achievements.push("100 Customers");if(s.revenue>=1000000&&!s.achievements.includes("Millionaire"))s.achievements.push("Millionaire");if(s.customers===1&&!s.achievements.includes("First Sale"))s.achievements.push("First Sale");if(s.customers>=1000&&!s.achievements.includes("1000 Customers"))s.achievements.push("1000 Customers");if(s.city>=5&&s.revenue>=1000000&&!s.achievements.includes("Business King"))s.achievements.push("Business King");let m=s.missions%5,done=[s.customers>=100,s.revenue>=1000,s.departments.length>1,window.__smeWorkerCount()>2,s.parking>4][m];if(done){s.missions++;xp(25);toast("Mission completed! +25 XP")}save();render();return true};
 window.__smeWorkerCount=()=>s.workers.Cashier+s.workers.Stocker+s.workers.Cleaner+s.workers.Manager+s.workers["Security Guard"];
 window.__smeGetDepartments=()=>s.departments.slice();
 window.__smeGetParking=()=>s.parking;
@@ -113,7 +113,7 @@ for(let i=0;i<8;i++){box(scene,.12,.12,5,mat(0xf0e7c8),-8+i*2.2,.04,13)}
 const doorL=box(scene,1.2,2.5,.08,glass,-1.1,1.25,9.84),doorR=box(scene,1.2,2.5,.08,glass,1.1,1.25,9.84);
 const customerMat=[mat(0x3f7791),mat(0x9a5346),mat(0x6c8c56),mat(0x7b6ba1),mat(0xc28a43),mat(0x4d626b)],skin=[mat(0xe1b18b),mat(0xb97e5d),mat(0x8d6048)];
 const customers=[];const states=["Spawn","WalkToEntrance","Browse","SearchProducts","TakeProduct","WalkToCashier","Queue","Pay","Exit","Despawn"];
-function person(i){let g=new T.Group();scene.add(g);let body=new T.Mesh(new T.CapsuleGeometry(.23,.55,4,8),customerMat[i%customerMat.length]);body.position.y=.85;g.add(body);let h=new T.Mesh(new T.SphereGeometry(.19,12,10),skin[i%3]);h.position.y=1.35;g.add(h);let bag=box(g,.22,.3,.1,mat(0x75563b),.28,.82,-.1);g.userData={state:"Spawn",timer:Math.random()*2,target:0,speed:.8+(i%4)*.15,phase:i};g.visible=false;customers.push(g)}
+function person(i){let g=new T.Group();scene.add(g);let body=new T.Mesh(new T.CapsuleGeometry(.23,.55,4,8),customerMat[i%customerMat.length]);body.position.y=.85;g.add(body);let h=new T.Mesh(new T.SphereGeometry(.19,12,10),skin[i%3]);h.position.y=1.35;g.add(h);let bag=box(g,.22,.3,.1,mat(0x75563b),.28,.82,-.1);g.userData={state:"Spawn",timer:Math.random()*2,target:0,speed:.8+(i%4)*.15,phase:i,type:["Student","Office Worker","Mother","Elderly Person","Tourist","VIP Customer","Rich Customer"][i%7],budget:20+Math.random()*55,patience:2.5+Math.random()*4,purchaseAmount:10+Math.random()*30};g.visible=false;customers.push(g)}
 for(let i=0;i<12;i++)person(i);
 const workers=[];for(let i=0;i<5;i++){let g=new T.Group();scene.add(g);let b=new T.Mesh(new T.CapsuleGeometry(.2,.5,4,8),mat(i===0?0x315d70:0x547b58));b.position.y=.8;g.add(b);let h=new T.Mesh(new T.SphereGeometry(.17,10,8),skin[0]);h.position.y=1.3;g.add(h);g.position.set(6+i*.6,0,6.2);workers.push(g)}
 let clock=new T.Clock(),elapsed=0,spawnTimer=0,zoom=1,panX=0,panZ=0;
@@ -135,8 +135,8 @@ case"WalkToEntrance":target=new T.Vector3(-1,0,8.7);break;
 case"Browse":case"SearchProducts":if(d.timer>1.8)nextState(g,"TakeProduct");break;
 case"TakeProduct":if(d.timer>.65)nextState(g,"WalkToCashier");break;
 case"WalkToCashier":target=new T.Vector3(6.5,0,7);break;
-case"Queue":if(d.timer>1.2)nextState(g,"Pay");break;
-case"Pay":if(d.timer>.8){window.__smePurchase?.();nextState(g,"Exit")}break;
+case"Queue":if(d.timer>Math.min(3,d.patience*.45))nextState(g,"Pay");break;
+case"Pay":if(d.timer>.8){window.__smePurchase?.(Math.min(d.budget,d.purchaseAmount));nextState(g,"Exit")}break;
 case"Exit":target=new T.Vector3(-1,0,14);break;
 case"Despawn":g.visible=false;break;
 }
