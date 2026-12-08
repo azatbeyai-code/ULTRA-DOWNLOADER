@@ -217,7 +217,7 @@ for(let i=0;i<2;i++){box(branchGroup,1.4,1.2,.3,wallMat,-4.5+i*9,.6,-4.2);box(br
   const clock=new THREE.Clock();let level=0,crowd=5,lastWidth=0,coinTimer=0;
   function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);lastWidth=w}
   const ro=new ResizeObserver(resize);ro.observe(root);resize();
-  window.__businessSimUpdate=function(l,c){level=Math.max(0,Math.min(4,l||0));crowd=Math.max(2,Math.min(8,c||3));cartGroup.visible=level===0;cafeGroup.visible=level>=2;restaurantGroup.visible=level>=3;branchGroup.visible=level>=4;staffGroup.children.forEach((o,i)=>o.visible=i<Math.min(4,window.__businessSimWorkerCount?window.__businessSimWorkerCount():0));};
+  window.__businessSimUpdate=function(l,c){level=Math.max(0,Math.min(4,l||0));crowd=Math.max(2,Math.min(8,c||3));cartGroup.visible=level===0;cafeGroup.visible=level>=2;restaurantGroup.visible=level>=3;branchGroup.visible=level>=4;staffGroup.children.forEach((o,i)=>o.visible=i<Math.min(4,window.__businessSimWorkerCount?window.__businessSimWorkerCount():0));};window.__businessSimUpdate(level,crowd);
   function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
    customers.forEach((g,i)=>{const d=g.userData;d.phase+=dt*7;const pace=.65+(i%4)*.08;
     if(d.mode==="walk"){g.position.z-=dt*pace;if(g.position.z<=d.to){g.position.z=d.to;d.mode="buy";d.wait=1.6+(i%3)*.7;coinGroup.position.set(g.position.x,2.15,g.position.z-.3);coinGroup.visible=true;coinTimer=.8;if(window.__businessSimCustomerPurchase)window.__businessSimCustomerPurchase();}}
