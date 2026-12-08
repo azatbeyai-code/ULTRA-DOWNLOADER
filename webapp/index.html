@@ -164,10 +164,11 @@ render();if(tg&&tg.BackButton){try{tg.BackButton.hide()}catch(e){}}
   const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.55,.52),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,4.05,-2.17);scene.add(sign);
   // Counter and food display
   box(scene,3.5,1.05,.82,woodMat,0,.58,-.15);box(scene,3.58,.12,.9,mat(0x493326),0,1.14,-.15);
+  const counterTap=counterTap.userData.gameAction="serve";
   box(scene,3.05,.42,.68,mat(0x9cc3c0,.25),0,1.42,-.18);
   for(let i=0;i<7;i++){const samsa=new THREE.Mesh(new THREE.ConeGeometry(.19,.28,4),mat(i%2?0xc98b42:0xe6b45e),);samsa.position.set(-1.22+i*.4,1.42,-.12);samsa.rotation.y=Math.PI/4;samsa.castShadow=true;scene.add(samsa)}
   // Tandoor oven
-  cyl(scene,.56,.68,1.25,mat(0x9b5939),2.65,.62,-1.45,20);cyl(scene,.52,.58,.15,mat(0x382d27),2.65,1.28,-1.45,20);
+  const tandoor=cyl(scene,.56,.68,1.25,mat(0x9b5939),2.65,.62,-1.45,20);tandoor.userData.gameAction="restock";cyl(scene,.52,.58,.15,mat(0x382d27),2.65,1.28,-1.45,20);
   const fire=new THREE.PointLight(0xff8a37,2,3);fire.position.set(2.65,1.05,-1.1);scene.add(fire);
   // Sidewalk planters and benches
   for(const x of [-4.1,4.1]){box(scene,.58,.48,.58,mat(0x80513a),x,.24,-.1);for(let k=0;k<5;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.19,.75,6),mat(k%2?0x477b50:0x65915a));leaf.position.set(x+(Math.random()-.5)*.3,.8+(Math.random()*.2),-.1+(Math.random()-.5)*.3);leaf.rotation.z=(Math.random()-.5)*.7;scene.add(leaf)}}
@@ -223,10 +224,18 @@ for(let i=0;i<2;i++){box(branchGroup,1.4,1.2,.3,wallMat,-4.5+i*9,.6,-4.2);box(br
   const clock=new THREE.Clock();let level=0,crowd=5,lastWidth=0,coinTimer=0;
   function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);lastWidth=w}
   const ro=new ResizeObserver(resize);ro.observe(root);resize();
+  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerdown",function(event){
+   const rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+   raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects([counterTap,tandoor],false)[0];
+   if(hit&&hit.object.userData.gameAction==="serve")document.getElementById("serve").click();
+   else if(hit&&hit.object.userData.gameAction==="restock")document.getElementById("restock").click();
+  },{passive:true});
+
   window.__businessSimUpdate=function(l,c){level=Math.max(0,Math.min(4,l||0));crowd=Math.max(2,Math.min(8,c||3));cartGroup.visible=level===0;shopUpgradeGroup.visible=level>=1;cafeGroup.visible=level>=2;restaurantGroup.visible=level>=3;branchGroup.visible=level>=4;customers.forEach((o,i)=>o.visible=i<Math.max(2,Math.min(7,crowd)));staffGroup.children.forEach((o,i)=>o.visible=i<Math.min(4,window.__businessSimWorkerCount?window.__businessSimWorkerCount():0));};window.__businessSimUpdate(level,crowd);
   function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
    customers.forEach((g,i)=>{const d=g.userData;d.phase+=dt*7;const pace=.65+(i%4)*.08;
-    if(d.mode==="walk"){g.position.z-=dt*pace;if(g.position.z<=d.to){g.position.z=d.to;d.mode="buy";d.wait=1.6+(i%3)*.7;coinGroup.position.set(g.position.x,2.15,g.position.z-.3);coinGroup.visible=true;coinTimer=.8;if(window.__businessSimCustomerPurchase)window.__businessSimCustomerPurchase();}}
+    if(d.mode==="walk"){g.position.z-=dt*pace;if(g.position.z<=d.to){g.position.z=d.to;d.mode="buy";d.wait=1.6+(i%3)*.7;if(window.__businessSimCustomerPurchase&&window.__businessSimCustomerPurchase()){coinGroup.position.set(g.position.x,2.15,g.position.z-.3);coinGroup.visible=true;coinTimer=.8;}}}
     else if(d.mode==="buy"){d.wait-=dt;if(d.wait<=0){d.mode="leave";}}
     else {g.position.z+=dt*pace*1.12;if(g.position.z>d.from){g.position.z=d.from;g.position.x=d.side;d.mode="walk";d.to=.72+(i%3)*.12}}
     const walking=d.mode!=="buy";d.limbs.forEach(o=>{const swing=walking?Math.sin(d.phase)*(o.kind==="leg"?.48:.3):0;o.mesh.rotation.x=swing*(o.side);});
