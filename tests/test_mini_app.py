@@ -7,7 +7,7 @@ def test_mini_app_is_a_business_game_not_a_services_catalog():
     source = page.read_text(encoding="utf-8")
 
     # Services are intentionally kept in the Telegram bot menu, not in the game.
-    assert "Biznesni boshqarish" in source
+    assert "BIZNESNI BOSHQARISH" in source
     assert "BUSINESS MANAGEMENT" in source
     assert "window.__businessSimCustomerPurchase" in source
     assert "localStorage" in source
