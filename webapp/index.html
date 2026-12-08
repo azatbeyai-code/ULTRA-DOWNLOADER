@@ -132,6 +132,7 @@ customers.forEach((g,i)=>{if(!g.visible)return;let d=g.userData;d.timer+=dt;let 
 switch(d.state){
 case"Spawn":nextState(g,"WalkToEntrance");break;
 case"WalkToEntrance":target=new T.Vector3(-1,0,8.7);break;
+case"WalkToShelf":target=new T.Vector3(shelfPos[d.shelfIndex][0],0,shelfPos[d.shelfIndex][1]+.9);break;
 case"Browse":case"SearchProducts":if(d.timer>1.8)nextState(g,"TakeProduct");break;
 case"TakeProduct":if(d.timer>.65)nextState(g,"WalkToCashier");break;
 case"WalkToCashier":target=new T.Vector3(6.5,0,7);break;
